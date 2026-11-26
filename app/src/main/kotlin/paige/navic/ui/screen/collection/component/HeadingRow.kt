@@ -31,7 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -62,7 +62,7 @@ import paige.navic.ui.util.EmphasizedDecelerateEasing
 @Composable
 fun CollectionDetailScreenHeadingRow(
 	collection: DomainSongCollection,
-	titleAlpha: Float,
+	titleAlpha: () -> Float,
 	embedded: Boolean = false,
 	isCoverAbsent: Boolean = false
 ) {
@@ -122,7 +122,7 @@ fun CollectionDetailScreenHeadingRow(
 						)
 					}
 				)
-				.alpha(titleAlpha),
+				.graphicsLayer { alpha = titleAlpha() },
 			crossfadeMs = 0,
 			onClick = if (embedded || showMontage) null else collection.coverArtId?.let { coverArtId ->
 				dropUnlessResumed {
@@ -140,7 +140,7 @@ fun CollectionDetailScreenHeadingRow(
 			modifier = Modifier
 				.padding(horizontal = 31.dp)
 				.padding(top = 10.dp, bottom = 8.dp)
-				.alpha(titleAlpha),
+				.graphicsLayer { alpha = titleAlpha() },
 			horizontalAlignment = Alignment.CenterHorizontally
 		) {
 			StarredTitle(

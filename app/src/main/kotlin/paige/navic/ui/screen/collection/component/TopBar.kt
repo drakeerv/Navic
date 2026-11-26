@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.collections.immutable.toPersistentList
@@ -32,7 +32,7 @@ import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 fun CollectionDetailScreenTopBar(
 	collection: DomainSongCollection?,
 	albumInfo: DomainAlbumInfo?,
-	titleAlpha: Float,
+	titleAlpha: () -> Float,
 	onSetShareId: (shareId: String?) -> Unit,
 	onPlayNext: () -> Unit,
 	onAddToQueue: () -> Unit,
@@ -49,7 +49,7 @@ fun CollectionDetailScreenTopBar(
 		title = {
 			StarredTitle(
 				starred = starred == true,
-				modifier = Modifier.alpha(titleAlpha)
+				modifier = Modifier.graphicsLayer { alpha = titleAlpha() }
 			) {
 				Text(
 					text = collection?.name.orEmpty(),

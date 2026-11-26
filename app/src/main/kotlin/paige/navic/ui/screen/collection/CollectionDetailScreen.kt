@@ -116,7 +116,7 @@ fun CollectionDetailScreen(
 	val downloadsMap = remember(allDownloads) { allDownloads.associateBy { it.songId } }
 	val backStack = LocalNavStack.current
 
-	val titleAlpha by remember(viewModel) {
+	val titleAlpha = remember(viewModel) {
 		derivedStateOf {
 			if (viewModel.listState.firstVisibleItemIndex >= 1) return@derivedStateOf 1f
 			val height =
@@ -165,7 +165,7 @@ fun CollectionDetailScreen(
 					CollectionDetailScreenTopBar(
 						albumInfo = state.data?.albumInfo,
 						collection = collection,
-						titleAlpha = titleAlpha,
+						titleAlpha = { titleAlpha.value },
 						onSetShareId = { shareId = it },
 						onPlayNext = { if (collection != null) player.playNext(collection) },
 						onAddToQueue = { if (collection != null) player.appendQueue(collection) },
@@ -209,7 +209,7 @@ fun CollectionDetailScreen(
 					item {
 						CollectionDetailScreenHeadingRow(
 							collection = collection,
-							titleAlpha = 1f - titleAlpha,
+							titleAlpha = { 1f - titleAlpha.value },
 							embedded = embedded,
 							isCoverAbsent = state.data?.isCoverAbsent == true
 						)

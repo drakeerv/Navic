@@ -20,6 +20,7 @@ import coil3.request.ImageResult
 import coil3.request.crossfade
 import coil3.serviceLoaderEnabled
 import coil3.size.Dimension
+import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.media.CoverArtCache
@@ -41,7 +42,7 @@ class CoilSingleton(
 
 	private val sharedMemoryCache: MemoryCache by lazy {
 		MemoryCache.Builder()
-			.maxSizePercent(context, 0.15)
+			.maxSizePercent(context, 0.10)
 			.build()
 	}
 
@@ -144,6 +145,7 @@ class CoilSingleton(
 			}
 			.diskCache { sharedDiskCache }
 			.memoryCache { sharedMemoryCache }
+			.decoderCoroutineContext(Dispatchers.Default.limitedParallelism(3))
 			.crossfade(true)
 			.build()
 	}
@@ -164,6 +166,7 @@ class CoilSingleton(
 			}
 			.diskCache { sharedDiskCache }
 			.memoryCache { sharedMemoryCache }
+			.decoderCoroutineContext(Dispatchers.Default.limitedParallelism(3))
 			.crossfade(true)
 			.build()
 	}
