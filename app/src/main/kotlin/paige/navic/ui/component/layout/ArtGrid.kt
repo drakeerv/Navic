@@ -129,6 +129,7 @@ fun ArtGridItem(
 			placeholderIcon = placeholderIcon,
 			isArtist = isArtist,
 			contentDescription = title,
+			crossfadeMs = 0,
 			modifier = Modifier.fillMaxWidth(),
 			interactionSource = interactionSource
 		)
