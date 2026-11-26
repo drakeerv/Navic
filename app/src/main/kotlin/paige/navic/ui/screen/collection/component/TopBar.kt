@@ -19,7 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +43,7 @@ import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
 fun CollectionDetailScreenTopBar(
 	collection: DomainSongCollection?,
 	albumInfo: DomainAlbumInfo?,
-	titleAlpha: Float,
+	titleAlpha: () -> Float,
 	onSetShareId: (shareId: String?) -> Unit,
 	onUploadCover: (() -> Unit)? = null,
 	onRemoveCover: (() -> Unit)? = null,
@@ -63,7 +63,7 @@ fun CollectionDetailScreenTopBar(
 			Row(
 				verticalAlignment = Alignment.CenterVertically,
 				horizontalArrangement = Arrangement.spacedBy(4.dp),
-				modifier = Modifier.alpha(titleAlpha)
+				modifier = Modifier.graphicsLayer { alpha = titleAlpha() }
 			) {
 				Text(
 					text = collection?.name.orEmpty(),
