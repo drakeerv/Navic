@@ -85,7 +85,8 @@ fun typography(): Typography {
 
 	val useOneUiSans =
 		preferenceManager.font == FontOption.OneUISans && PlatformSupport.SUPPORTS_ONE_UI_SANS
-	return Typography(
+	return remember(fontFamily, useOneUiSans) {
+		Typography(
 		displayLarge = defaultTypography.displayLarge.withFontFamily(fontFamily, useOneUiSans),
 		displayLargeEmphasized = defaultTypography.displayLargeEmphasized.withFontFamily(
 			fontFamily,
@@ -165,5 +166,6 @@ fun typography(): Typography {
 			fontFamily,
 			useOneUiSans
 		)
-	)
+		)
+	}
 }

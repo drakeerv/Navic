@@ -19,7 +19,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -62,13 +64,18 @@ fun SongRow(
 	val reachability = koinInject<ReachabilityFlow>()
 	val isReachable by reachability.isReachable.collectAsStateWithLifecycle()
 	val player = koinInject<PlayerRepository>()
-	val playerState by player.uiState.collectAsStateWithLifecycle()
+	val playerState = player.uiState.collectAsStateWithLifecycle()
+	val isCurrentTrack by remember(song.id) {
+		derivedStateOf { playerState.value.currentSong?.id == song.id }
+	}
+	val isPaused by remember {
+		derivedStateOf { playerState.value.isPaused }
+	}
 	val downloadManager = koinInject<DownloadManager>()
 	val unavailableSongs by downloadManager.unavailableSongs.collectAsStateWithLifecycle()
 
 	val isDownloaded = download?.status == DownloadStatus.DOWNLOADED
 	val isDownloadUnavailable = isDownloaded && song.id in unavailableSongs
-	val isCurrentTrack = playerState.currentSong?.id == song.id
 	val isExplicit = song.explicitStatus == DomainExplicitStatus.Explicit
 		&& preferenceManager.explicitContentPlayback != ExplicitContentPlayback.Allowed
 	val maybeUnavailable = !isReachable && !isDownloaded
@@ -187,7 +194,7 @@ fun SongRow(
 				if (isCurrentTrack) {
 					Waveform(
 						modifier = Modifier.padding(end = 12.dp),
-						isPlaying = !playerState.isPaused
+						isPlaying = !isPaused
 					)
 				}
 			}

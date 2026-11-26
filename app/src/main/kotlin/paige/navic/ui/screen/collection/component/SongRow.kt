@@ -27,7 +27,9 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -94,13 +96,18 @@ fun CollectionDetailScreenSongRow(
 	val isReachable by reachability.isReachable.collectAsStateWithLifecycle()
 
 	val player = koinInject<PlayerRepository>()
-	val playerState by player.uiState.collectAsStateWithLifecycle()
+	val playerState = player.uiState.collectAsStateWithLifecycle()
+	val isCurrentTrack by remember(song.id) {
+		derivedStateOf { playerState.value.currentSong?.id == song.id }
+	}
+	val isPaused by remember {
+		derivedStateOf { playerState.value.isPaused }
+	}
 	val downloadManager = koinInject<DownloadManager>()
 	val unavailableSongs by downloadManager.unavailableSongs.collectAsStateWithLifecycle()
 
 	val isDownloaded = download?.status == DownloadStatus.DOWNLOADED
 	val isDownloadUnavailable = isDownloaded && song.id in unavailableSongs
-	val isCurrentTrack = playerState.currentSong?.id == song.id
 	val isExplicit = song.explicitStatus == DomainExplicitStatus.Explicit
 		&& preferenceManager.explicitContentPlayback != ExplicitContentPlayback.Allowed
 	val maybeUnavailable = !isReachable && !isDownloaded
@@ -293,7 +300,7 @@ fun CollectionDetailScreenSongRow(
 					if (isCurrentTrack) {
 						Waveform(
 							modifier = Modifier.padding(end = 12.dp),
-							isPlaying = !playerState.isPaused
+							isPlaying = !isPaused
 						)
 					}
 					song.duration.toHoursMinutesSeconds().let {
