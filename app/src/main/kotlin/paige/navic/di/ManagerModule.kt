@@ -7,6 +7,9 @@
 package paige.navic.di
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
@@ -270,6 +273,7 @@ val managerModule = module {
 	}
 	single<PlaybackNotifier> {
 		val snackBarManager = get<SnackBarManager>()
+		val mainHandler = Handler(Looper.getMainLooper())
 		object : PlaybackNotifier {
 			override fun addedToQueue() = snackBarManager.notifyAddedToQueue()
 			override fun playNext() = snackBarManager.notifyPlayNext()
@@ -284,6 +288,12 @@ val managerModule = module {
 
 			override fun instantMixEmpty() =
 				snackBarManager.notify(R.string.notice_instant_mix_empty)
+
+			override fun playbackFailed(reason: String?) {
+				val context = snackBarManager.context
+				val text = reason ?: context.getString(R.string.notice_playback_failed)
+				mainHandler.post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
+			}
 		}
 	}
 	single {

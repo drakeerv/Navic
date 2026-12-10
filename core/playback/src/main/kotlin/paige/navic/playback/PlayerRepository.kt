@@ -478,6 +478,7 @@ class PlayerRepository(
 					songRepository = songRepository,
 					queueRepository = queueRepository,
 					castController = castController,
+					notifier = notifier,
 					requestAutoFill = ::checkAndAutoFillQueue,
 					isRestoring = { isRestoring },
 					isQueueLoading = { isQueueLoading }

@@ -16,6 +16,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
@@ -55,6 +56,7 @@ import paige.navic.domain.model.state.PlaybackSource
 import paige.navic.domain.model.state.PlayerUiState
 import paige.navic.domain.repository.QueueRepository
 import paige.navic.domain.repository.SongRepository
+import paige.navic.playback.PlaybackNotifier
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource.Companion.HQ_ARTWORK_SIZE
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource.Companion.buildCoverUri
@@ -85,6 +87,7 @@ class ExoControllerHandler(
 	private val songRepository: SongRepository,
 	private val queueRepository: QueueRepository,
 	private val castController: CastController,
+	private val notifier: PlaybackNotifier,
 	private val requestAutoFill: () -> Unit,
 	private val isRestoring: () -> Boolean,
 	private val isQueueLoading: () -> Boolean
@@ -485,6 +488,11 @@ class ExoControllerHandler(
 			}
 
 		context.sendBroadcast(intent)
+	}
+
+	override fun onPlayerError(error: PlaybackException) {
+		Logger.e(TAG, "playback failed", error)
+		notifier.playbackFailed(error.cause?.localizedMessage ?: error.localizedMessage)
 	}
 
 	override fun onMediaItemTransition(

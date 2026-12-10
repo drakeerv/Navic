@@ -12,4 +12,5 @@ interface PlaybackNotifier {
 	fun queueCleared(onUndo: () -> Unit)
 	fun instantMixFailed()
 	fun instantMixEmpty()
+	fun playbackFailed(reason: String?)
 }

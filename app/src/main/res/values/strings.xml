@@ -351,6 +351,7 @@
 	<string name="option_disable_rpc_when_power_saving">Disable on power saving mode</string>
 
 	<string name="option_playback_speed">Playback speed</string>
+	<string name="toast_float_output_speed">Playback speed isn\'t available while float output is enabled</string>
 	<string name="option_preserve_pitch">Preserve pitch</string>
 
 	<string name="option_now_playing_toolbar_position">Toolbar position</string>
@@ -508,6 +509,7 @@
 	<string name="notice_restart_required">Restart now to apply this change?</string>
 	<string name="notice_instant_mix_empty">No similar songs found.</string>
 	<string name="notice_instant_mix_failed">Couldn\'t start instant mix.</string>
+	<string name="notice_playback_failed">Playback failed.</string>
 	<string name="notice_added_to_playlist">Added to %1$s.</string>
 	<string name="notice_added_to_multiple_playlists">Added to multiple playlists.</string>
 	<string name="notice_download_started">Download started.</string>

@@ -68,6 +68,7 @@ import paige.navic.ui.component.common.RatingRow
 import paige.navic.ui.component.dialog.DeleteDownloadTarget
 import paige.navic.ui.component.dialog.LinkConfirmationDialog
 import paige.navic.ui.component.dialog.rememberDownloadDeletionHandler
+import paige.navic.ui.theme.ThemeConstants
 
 @Composable
 fun CollectionSheet(
@@ -151,7 +152,11 @@ fun CollectionSheet(
 
 		val lastFmUrl = albumInfo?.lastFmUrl
 		val musicBrainzId = albumInfo?.musicBrainzId
-		Column(Modifier.verticalScroll(rememberScrollState())) {
+		Column(
+			modifier = Modifier
+				.verticalScroll(rememberScrollState())
+				.padding(top = ThemeConstants.TopSpacer)
+		) {
 			if (starred != null && onSetStarred != null) {
 				SheetActionItem(
 					icon = if (starred) Icons.Filled.Star else Icons.Outlined.Star,

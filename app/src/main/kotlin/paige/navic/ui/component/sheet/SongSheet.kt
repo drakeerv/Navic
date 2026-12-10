@@ -6,6 +6,7 @@
 
 package paige.navic.ui.component.sheet
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -23,11 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.dropUnlessResumed
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
@@ -103,6 +104,7 @@ fun SongSheet(
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val sessionManager = koinInject<SessionManager>()
+	val context = LocalContext.current
 
 	val reachability = koinInject<ReachabilityFlow>()
 	val isReachable by reachability.isReachable.collectAsStateWithLifecycle()
@@ -341,12 +343,26 @@ fun SongSheet(
 				}
 
 				if (showPlaybackSpeed) {
+					val blocked = preferenceManager.floatOutputEnabled
+
 					SheetActionItem(
 						icon = Icons.Outlined.Speed,
 						label = stringResource(R.string.option_playback_speed),
 						onDismissRequest = onDismissRequest,
-						onClick = dropUnlessResumed { onPlaybackSpeed?.invoke() },
-						dismissOnClick = false
+						onClick = {
+							if (blocked) {
+								Toast.makeText(
+									context,
+									R.string.toast_float_output_speed,
+									Toast.LENGTH_SHORT
+								).show()
+							} else {
+								onPlaybackSpeed?.invoke()
+							}
+						},
+						dismissOnClick = false,
+						labelColor = if (blocked) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else Color.Unspecified,
+						iconTint = if (blocked) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f) else null
 					)
 				}
 
