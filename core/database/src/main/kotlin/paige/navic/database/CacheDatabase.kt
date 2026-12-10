@@ -53,6 +53,8 @@ import paige.navic.database.entity.SongEntity
 import paige.navic.database.entity.SongPlayHistoryEntity
 import paige.navic.database.entity.SyncActionEntity
 
+const val CACHE_FORMAT_VERSION = 1
+
 @Database(
 	version = 42,
 	entities = [

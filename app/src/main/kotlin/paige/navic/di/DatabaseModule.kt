@@ -12,8 +12,10 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import org.koin.android.ext.koin.androidApplication
 import org.koin.dsl.module
 import paige.navic.core.common.util.Logger
+import paige.navic.database.CACHE_FORMAT_VERSION
 import paige.navic.database.CacheDatabase
 import paige.navic.domain.manager.session.account.AccountStore
+import paige.navic.preferences.AccountSettings
 import java.io.File
 
 private const val ANONYMOUS_ACCOUNT = "anonymous"
@@ -49,6 +51,16 @@ val databaseModule = module {
 		val dbPath = context
 			.getDatabasePath(databaseName(accountId))
 			.absolutePath
+
+		val accountSettings: AccountSettings = get()
+		if (accountSettings.cacheFormatVersion != CACHE_FORMAT_VERSION) {
+			Logger.w("DatabaseModule", "cache format changed, dropping ${databaseName(accountId)}")
+
+			context.deleteDatabase(databaseName(accountId))
+			accountSettings.cacheFormatVersion = CACHE_FORMAT_VERSION
+			accountSettings.lastFullSyncTime = 0
+		}
+
 		Room
 			.databaseBuilder<CacheDatabase>(get(), dbPath)
 			.setDriver(BundledSQLiteDriver())

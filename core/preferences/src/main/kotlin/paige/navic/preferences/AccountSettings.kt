@@ -21,6 +21,7 @@ class AccountSettings(
 	var alternateServerAddresses by jsonPreference(ALTERNATE_ADDRESSES, emptyList<ServerAddress>())
 	var allowInsecureConnections by preference(false)
 	var lastFullSyncTime by preference(0L)
+	var cacheFormatVersion by preference(0)
 
 	fun customHeadersMap(): Map<String, String> = buildMap {
 		for (line in customHeaders.lines()) {
