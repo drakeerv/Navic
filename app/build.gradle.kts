@@ -168,6 +168,9 @@ androidComponents {
 		if (variant.buildType == "debug") {
 			variant.packaging.jniLibs.keepDebugSymbols.add("**/*.so")
 		}
+		if (variant.flavorName == "fdroid") {
+			variant.packaging.jniLibs.keepDebugSymbols.add("**/*.so")
+		}
 		variant.outputs.forEach { output ->
 			output.outputFileName = if (variant.flavorName == "fdroid") {
 				"Navic.fdroid.apk"

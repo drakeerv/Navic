@@ -115,6 +115,7 @@ target_link_options(${CMAKE_PROJECT_NAME}
         PRIVATE "-Wl,--gc-sections"
         PRIVATE "-Wl,--icf=all"
         PRIVATE "-Wl,--strip-debug"
+        PRIVATE "-Wl,--build-id=none"
         PRIVATE "-Wl,-z,max-page-size=16384"
         PRIVATE "-flto")
 

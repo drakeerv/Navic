@@ -1,3 +1,9 @@
+#
+# Navic - https://codeberg.org/paige/Navic
+# Copyright (c) 2026 paige & contributors
+# SPDX-License-Identifier: GPL-3.0-only
+#
+
 set -e
 WORKING_DIR=$1
 echo "Working directory is at $WORKING_DIR"
@@ -13,22 +19,39 @@ NDK_PATH=$2
 # ndk lives at $SDK/ndk/<version>, fall back to it since ANDROID_HOME may be unset
 SDK_DIR=${ANDROID_HOME:-$(cd "$NDK_PATH/../.." && pwd)}
 CMAKE_ROOT=${SDK_DIR}/cmake
-if [ ! -d "$CMAKE_ROOT" ]; then
-	echo "Error: $CMAKE_ROOT does not exist" >&2
-	exit 1
+PINNED_CMAKE_VERSION=3.30.5
+CMAKE_BIN="${CMAKE_ROOT}/${PINNED_CMAKE_VERSION}/bin/cmake"
+
+if [ ! -x "$CMAKE_BIN" ]; then
+	SDKMANAGER=""
+	for candidate in "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager "$SDK_DIR/tools/bin/sdkmanager"; do
+		if [ -x "$candidate" ]; then
+			SDKMANAGER=$candidate
+			break
+		fi
+	done
+	if [ -z "$SDKMANAGER" ] && command -v sdkmanager > /dev/null 2>&1; then
+		SDKMANAGER=$(command -v sdkmanager)
+	fi
+	if [ -n "$SDKMANAGER" ]; then
+		echo "Installing cmake;${PINNED_CMAKE_VERSION} from $SDKMANAGER"
+		if ! yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" "cmake;${PINNED_CMAKE_VERSION}"; then
+			echo "Warning: could not install cmake;${PINNED_CMAKE_VERSION}, falling back" >&2
+		fi
+	fi
 fi
 
-CMAKE_VERSION_DIR=""
-for dir in $(find "$CMAKE_ROOT" -mindepth 1 -maxdepth 1 -type d | sort); do
-	CMAKE_VERSION_DIR=${dir##*/}
-	break
-done
+if [ ! -x "$CMAKE_BIN" ]; then
+	for dir in $(find "$CMAKE_ROOT" -mindepth 1 -maxdepth 1 -type d 2> /dev/null | sort -V -r); do
+		CMAKE_BIN="${dir}/bin/cmake"
+		break
+	done
+fi
 
-if [ -z "$CMAKE_VERSION_DIR" ]; then
-	echo "Error: No CMake version found in $CMAKE_ROOT" >&2
+if [ ! -x "$CMAKE_BIN" ]; then
+	echo "Error: no CMake found in $CMAKE_ROOT; install cmake;${PINNED_CMAKE_VERSION}" >&2
 	exit 1
 fi
-CMAKE_BIN="${CMAKE_ROOT}/${CMAKE_VERSION_DIR}/bin/cmake"
 
 echo "Taglib source is at $TAGLIB_SRC_DIR"
 echo "Taglib build is at $TAGLIB_DST_DIR"
