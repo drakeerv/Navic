@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import paige.navic.ui.component.sheet.ModalBottomSheet
+import paige.navic.ui.component.sheet.SheetDragHandle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +32,8 @@ fun ProviderListSheet(
 	subtitle: String,
 	onDismissRequest: () -> Unit,
 	modifier: Modifier = Modifier,
-	dragHandle: @Composable (() -> Unit)? = null,
+	dragHandle: @Composable (() -> Unit)? = { SheetDragHandle() },
+	sheetGesturesEnabled: Boolean = true,
 	contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
 	contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
 	verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
@@ -44,10 +46,13 @@ fun ProviderListSheet(
 		modifier = modifier,
 		sheetTitle = title,
 		dragHandle = dragHandle,
+		sheetGesturesEnabled = sheetGesturesEnabled,
 		contentWindowInsets = contentWindowInsets
 	) {
 		Column(
-			modifier = Modifier.padding(contentPadding),
+			modifier = Modifier
+				.padding(contentPadding)
+				.padding(top = 16.dp),
 			verticalArrangement = verticalArrangement
 		) {
 			Text(

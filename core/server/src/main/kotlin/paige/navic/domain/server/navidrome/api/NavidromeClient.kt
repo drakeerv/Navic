@@ -9,6 +9,7 @@ package paige.navic.domain.server.navidrome.api
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -258,5 +259,6 @@ class NavidromeClient(
 	}
 }
 
+@Serializable
 private data class NavidromeShareResponse(val id: String)
 

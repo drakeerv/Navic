@@ -47,6 +47,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
+import paige.navic.core.navigation.navigate
 import paige.navic.domain.model.settings.NavbarConfig
 import paige.navic.domain.model.settings.NavbarTab
 import paige.navic.icons.Icons
@@ -147,7 +148,7 @@ private fun SideBarMiniPlayer(
 		color = MaterialTheme.colorScheme.surfaceContainerHigh,
 		shape = RoundedCornerShape(containerRadius),
 		onClick = dropUnlessResumed {
-			backStack.add(Screen.NowPlaying)
+			backStack.navigate(Screen.NowPlaying)
 		}
 	) {
 		Row(

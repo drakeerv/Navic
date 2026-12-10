@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
-  --><resources>
+  -->
+
+<resources>
     <string name="action_add_to_another_playlist">Aggiungi ad un\'altra playlist</string>
     <string name="action_add_to_playlist">Aggiungi alla playlist</string>
     <string name="action_cancel">Annulla</string>
@@ -168,19 +171,19 @@
     <string name="theme_mode_dark">Scuro</string>
     <string name="theme_mode_light">Chiaro</string>
     <plurals name="count_songs">
-        <item quantity="one">%1$d brano</item>
-        <item quantity="many">%1$d brani</item>
-        <item quantity="other">%1$d brani</item>
+		<item quantity="one">%1$s brano</item>
+		<item quantity="many">%1$s brani</item>
+		<item quantity="other">%1$s brani</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="one">%1$d album</item>
-        <item quantity="many">%1$d album</item>
-        <item quantity="other">%1$d album</item>
+		<item quantity="one">%1$s album</item>
+		<item quantity="many">%1$s album</item>
+		<item quantity="other">%1$s album</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="many">%1$d artisti</item>
-        <item quantity="other">%1$d artisti</item>
+		<item quantity="one">%1$s artista</item>
+		<item quantity="many">%1$s artisti</item>
+		<item quantity="other">%1$s artisti</item>
     </plurals>
     <string name="action_reorder">Riordina</string>
     <string name="action_remove_from_queue">Rimuovi dalla coda</string>

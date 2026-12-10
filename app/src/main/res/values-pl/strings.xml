@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -199,22 +199,22 @@
 	<string name="theme_mode_dark">Ciemny</string>
 	<string name="theme_mode_light">Jasny</string>
 	<plurals name="count_songs">
-		<item quantity="one">%1$d utwór</item>
-		<item quantity="few">%1$d utwory</item>
-		<item quantity="many">%1$d utworów</item>
-		<item quantity="other">%1$d utworów</item>
+		<item quantity="one">%1$s utwór</item>
+		<item quantity="few">%1$s utwory</item>
+		<item quantity="many">%1$s utworów</item>
+		<item quantity="other">%1$s utworów</item>
 	</plurals>
 	<plurals name="count_albums">
-		<item quantity="one">%1$d album</item>
-		<item quantity="few">%1$d albumy</item>
-		<item quantity="many">%1$d albumów</item>
-		<item quantity="other">%1$d albumów</item>
+		<item quantity="one">%1$s album</item>
+		<item quantity="few">%1$s albumy</item>
+		<item quantity="many">%1$s albumów</item>
+		<item quantity="other">%1$s albumów</item>
 	</plurals>
 	<plurals name="count_artists">
-		<item quantity="one">%1$d artysta</item>
-		<item quantity="few">%1$d artystów</item>
-		<item quantity="many">%1$d artystów</item>
-		<item quantity="other">%1$d artystów</item>
+		<item quantity="one">%1$s artysta</item>
+		<item quantity="few">%1$s artystów</item>
+		<item quantity="many">%1$s artystów</item>
+		<item quantity="other">%1$s artystów</item>
 	</plurals>
 	<plurals name="count_minutes">
 		<item quantity="one">%1$d minuta</item>

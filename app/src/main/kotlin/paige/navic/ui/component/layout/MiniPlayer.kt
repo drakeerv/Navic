@@ -50,6 +50,7 @@ import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
+import paige.navic.core.navigation.navigate
 import paige.navic.core.ui.component.MarqueeText
 import paige.navic.domain.model.settings.MiniPlayerProgressStyle
 import paige.navic.domain.model.settings.MiniPlayerStyle
@@ -177,7 +178,7 @@ fun MiniPlayer(
 			.clickable(
 				onClick = dropUnlessResumed {
 					if (Screen.NowPlaying !in backStack) {
-						backStack.add(Screen.NowPlaying)
+						backStack.navigate(Screen.NowPlaying)
 					}
 				},
 				enabled = enabled

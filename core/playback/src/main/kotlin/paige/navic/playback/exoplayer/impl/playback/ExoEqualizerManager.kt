@@ -29,6 +29,7 @@ class ExoEqualizerManager(
 	private var equalizerMode = EqualizerMode.Disabled
 	private val scope = CoroutineScope(Dispatchers.Default)
 	private var currentAudioSessionId = C.AUDIO_SESSION_ID_UNSET
+	private var effectSessionId = C.AUDIO_SESSION_ID_UNSET
 	private var equalizer: Equalizer? = null
 
 	override fun onAudioSessionIdChanged(audioSessionId: Int) {
@@ -114,6 +115,7 @@ class ExoEqualizerManager(
 	private fun openAudioEffectSession(sessionId: Int) {
 		if (sessionId == C.AUDIO_SESSION_ID_UNSET) return
 		currentAudioSessionId = sessionId
+		effectSessionId = sessionId
 
 		context.sendBroadcast(
 			Intent(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION).apply {
@@ -126,14 +128,15 @@ class ExoEqualizerManager(
 
 	// Tells external equalizer apps our audio session is going away so they can release their effects
 	private fun closeAudioEffectSession() {
-		if (currentAudioSessionId == C.AUDIO_SESSION_ID_UNSET) return
+		val sessionId = effectSessionId
+		if (sessionId == C.AUDIO_SESSION_ID_UNSET) return
 		context.sendBroadcast(
 			Intent(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION).apply {
-				putExtra(AudioEffect.EXTRA_AUDIO_SESSION, currentAudioSessionId)
+				putExtra(AudioEffect.EXTRA_AUDIO_SESSION, sessionId)
 				putExtra(AudioEffect.EXTRA_PACKAGE_NAME, context.packageName)
 			}
 		)
-		currentAudioSessionId = C.AUDIO_SESSION_ID_UNSET
+		effectSessionId = C.AUDIO_SESSION_ID_UNSET
 	}
 
 	fun releaseEqualizer() {

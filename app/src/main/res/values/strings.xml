@@ -121,7 +121,8 @@
 	<string name="title_cast_password">Receiver code</string>
 	<string name="title_forget_pairings">Forget saved pairings?</string>
 	<string name="title_format_dialog">Choose a format</string>
-	<string name="subtitle_cast_password">Enter the code or password shown on %1$s.</string>
+	<string name="subtitle_cast_password">Enter the password shown on "%1$s".</string>
+	<string name="subtitle_cast_pin">Enter the PIN shown on "%1$s".</string>
 	<string name="subtitle_forget_pairings">Receivers will ask for their code or password again the next time you connect.</string>
 
 	<!-- Subtitles -->

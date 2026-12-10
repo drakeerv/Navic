@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -189,16 +189,16 @@
     <string name="theme_mode_dark">Dunkel</string>
     <string name="theme_mode_light">Hell</string>
     <plurals name="count_songs">
-        <item quantity="one">%1$d Lied</item>
-        <item quantity="other">%1$d Lieder</item>
+		<item quantity="one">%1$s Lied</item>
+		<item quantity="other">%1$s Lieder</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="one">%1$d Album</item>
-        <item quantity="other">%1$d Albums</item>
+		<item quantity="one">%1$s Album</item>
+		<item quantity="other">%1$s Albums</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="one">%1$d Interpret</item>
-        <item quantity="other">%1$d Interpreten</item>
+		<item quantity="one">%1$s Interpret</item>
+		<item quantity="other">%1$s Interpreten</item>
     </plurals>
     <string name="action_download">Herunterladen</string>
     <string name="action_delete_download">Download löschen</string>

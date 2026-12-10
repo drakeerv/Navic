@@ -69,7 +69,8 @@ fun ArtistMetadataProvidersSheet(
 	ProviderListSheet(
 		title = stringResource(R.string.title_artist_metadata_providers),
 		subtitle = stringResource(R.string.subtitle_artist_metadata_providers),
-		onDismissRequest = onDismissRequest
+		onDismissRequest = onDismissRequest,
+		sheetGesturesEnabled = draggableState.draggingItemIndex == null
 	) {
 		LazyColumn(
 			modifier = Modifier

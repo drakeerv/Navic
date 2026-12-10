@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -56,19 +56,19 @@
     <string name="option_playlist_name">Título</string>
     <string name="option_enable_scrobbling">Activar registro de música (scrobble)</string>
     <plurals name="count_songs">
-        <item quantity="one">%1$d canción</item>
-        <item quantity="many">%1$d de canciones</item>
-        <item quantity="other">%1$d canciones</item>
+		<item quantity="one">%1$s canción</item>
+		<item quantity="many">%1$s de canciones</item>
+		<item quantity="other">%1$s canciones</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="one">%1$d álbum</item>
-        <item quantity="many">%1$d de álbumes</item>
-        <item quantity="other">%1$d álbumes</item>
+		<item quantity="one">%1$s álbum</item>
+		<item quantity="many">%1$s de álbumes</item>
+		<item quantity="other">%1$s álbumes</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="one">%1$d artista</item>
-        <item quantity="many">%1$d de artistas</item>
-        <item quantity="other">%1$d artistas</item>
+		<item quantity="one">%1$s artista</item>
+		<item quantity="many">%1$s de artistas</item>
+		<item quantity="other">%1$s artistas</item>
     </plurals>
     <string name="action_ok">Aceptar</string>
     <string name="action_play">Reproducir</string>

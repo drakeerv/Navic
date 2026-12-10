@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -108,13 +108,13 @@
     <string name="theme_mode_dark">深色</string>
     <string name="theme_mode_light">浅色</string>
     <plurals name="count_songs">
-        <item quantity="other">%1$d 首曲目</item>
+        <item quantity="other">%1$s 首曲目</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="other">%1$d 专辑</item>
+        <item quantity="other">%1$s 专辑</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="other">%1$d 位艺术家</item>
+        <item quantity="other">%1$s 位艺术家</item>
     </plurals>
     <string name="action_ok">确定</string>
     <string name="action_play">播放</string>
