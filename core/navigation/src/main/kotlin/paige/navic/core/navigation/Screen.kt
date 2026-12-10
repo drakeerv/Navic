@@ -103,10 +103,6 @@ sealed interface Screen : NavKey {
 
 	@Immutable
 	@Serializable
-	data object PlaybackSpeed : Screen
-
-	@Immutable
-	@Serializable
 	data object Chat : Screen
 
 	@Immutable
@@ -114,10 +110,6 @@ sealed interface Screen : NavKey {
 	data class CollectionDetail(
 		val collectionId: String
 	) : Screen
-
-	@Immutable
-	@Serializable
-	data class SongDetailSheet(val songId: String, val coverArtId: String? = null) : Screen
 
 	@Immutable
 	@Serializable

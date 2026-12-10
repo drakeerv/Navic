@@ -88,8 +88,6 @@ fun NowPlayingScreen() {
 
 	val currentScreen = backStack.lastOrNull()
 	val isPlayerCurrent = currentScreen is Screen.NowPlaying
-		|| currentScreen is Screen.PlaybackSpeed
-		|| currentScreen is Screen.SongDetailSheet
 	var showQueue by rememberSaveable { mutableStateOf(false) }
 
 	val playerState by player.uiState.collectAsStateWithLifecycle()

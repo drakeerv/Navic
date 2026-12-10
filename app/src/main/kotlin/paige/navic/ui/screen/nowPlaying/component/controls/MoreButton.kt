@@ -35,7 +35,9 @@ import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.dialog.ShareSheet
 import paige.navic.ui.component.sheet.SleepTimerSheet
 import paige.navic.ui.component.sheet.SongSheet
+import paige.navic.ui.screen.nowPlaying.PlaybackSpeedSheet
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.song.SongDetailSheet
 import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable
@@ -49,6 +51,8 @@ fun NowPlayingMoreButton(
 	val song = playerState.currentSong
 	var expanded by remember { mutableStateOf(false) }
 	var sleepTimerSheetShown by rememberSaveable { mutableStateOf(false) }
+	var playbackSpeedSheetShown by rememberSaveable { mutableStateOf(false) }
+	var trackInfoSongId by rememberSaveable { mutableStateOf<String?>(null) }
 	var playlistSongId by rememberSaveable { mutableStateOf<String?>(null) }
 	var shareId by remember { mutableStateOf<String?>(null) }
 	val colorScheme = rememberColorSchemeFromCoverArt(song?.coverArtId)
@@ -92,14 +96,9 @@ fun NowPlayingMoreButton(
 				onAddToPlaylist = {
 					playlistSongId = song.id
 				},
-				onTrackInfo = dropUnlessResumed {
+				onTrackInfo = {
 					expanded = false
-					backStack.add(
-						Screen.SongDetailSheet(
-							songId = song.id,
-							coverArtId = song.coverArtId
-						)
-					)
+					trackInfoSongId = song.id
 				},
 				rating = songRating,
 				onSetRating = onSetSongRating,
@@ -111,7 +110,7 @@ fun NowPlayingMoreButton(
 				showPlaybackSpeed = true,
 				onPlaybackSpeed = {
 					expanded = false
-					backStack.add(Screen.PlaybackSpeed)
+					playbackSpeedSheetShown = true
 				}
 			)
 		}
@@ -121,6 +120,23 @@ fun NowPlayingMoreButton(
 		NavicTheme(colorScheme) {
 			SleepTimerSheet(
 				onDismissRequest = { sleepTimerSheetShown = false }
+			)
+		}
+	}
+
+	if (playbackSpeedSheetShown) {
+		NavicTheme(colorScheme) {
+			PlaybackSpeedSheet(
+				onDismissRequest = { playbackSpeedSheetShown = false }
+			)
+		}
+	}
+
+	trackInfoSongId?.let { songId ->
+		NavicTheme(colorScheme) {
+			SongDetailSheet(
+				songId = songId,
+				onDismissRequest = { trackInfoSongId = null }
 			)
 		}
 	}

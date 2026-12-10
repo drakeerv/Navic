@@ -24,9 +24,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessResumed
 import org.koin.compose.koinInject
 import paige.navic.R
@@ -124,15 +129,23 @@ fun AudioEffectsScreen() {
 					)
 					SettingsSliderItem(
 						content = {
-							Row(modifier = Modifier.fillMaxWidth()) {
+							Row(
+								modifier = Modifier.fillMaxWidth(),
+								verticalAlignment = Alignment.CenterVertically
+							) {
 								Text(
 									modifier = Modifier.weight(1f),
 									text = stringResource(R.string.option_crossfade)
 								)
 								Text(
-									if (preferenceManager.crossfadeDuration > 0f)
+									text = if (preferenceManager.crossfadeDuration > 0f)
 										"${preferenceManager.crossfadeDuration.toInt()}s"
-									else stringResource(R.string.option_off)
+									else stringResource(R.string.option_off),
+									style = TextStyle(
+										fontFamily = FontFamily.Monospace,
+										fontWeight = FontWeight(400),
+										fontSize = 13.sp
+									)
 								)
 							}
 						},

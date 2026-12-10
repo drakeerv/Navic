@@ -117,7 +117,6 @@ import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.dialog.QueueReplaceConfirmationDialog
 import paige.navic.ui.component.layout.RootBottomBar
 import paige.navic.ui.component.layout.SideBar
-import paige.navic.ui.navigation.BottomSheetSceneStrategy
 import paige.navic.ui.navigation.NowPlayingSceneStrategy
 import paige.navic.ui.screen.album.AlbumListScreen
 import paige.navic.ui.screen.artist.ArtistDetailScreen
@@ -131,7 +130,6 @@ import paige.navic.ui.screen.library.LibraryScreen
 import paige.navic.ui.screen.login.LoginScreen
 import paige.navic.ui.screen.lyrics.LyricsScreen
 import paige.navic.ui.screen.nowPlaying.NowPlayingScreen
-import paige.navic.ui.screen.nowPlaying.PlaybackSpeedScreen
 import paige.navic.ui.screen.playlist.PlaylistListScreen
 import paige.navic.ui.screen.radio.RadioListScreen
 import paige.navic.ui.screen.search.SearchScreen
@@ -158,7 +156,6 @@ import paige.navic.ui.screen.settings.SettingsStreamingQualityScreen
 import paige.navic.ui.screen.settings.SettingsThemesScreen
 import paige.navic.ui.screen.share.ShareListScreen
 import paige.navic.ui.screen.song.SongDetailScreen
-import paige.navic.ui.screen.song.SongDetailSheet
 import paige.navic.ui.screen.song.SongListScreen
 import paige.navic.ui.screen.starred.StarredScreen
 import paige.navic.ui.screen.stats.StatisticsScreen
@@ -420,7 +417,6 @@ fun App(
 											nowPlayingExpanded = it
 										}
 									},
-									remember { BottomSheetSceneStrategy() },
 									rememberListDetailSceneStrategy()
 								),
 								entryDecorators = listOf(
@@ -581,24 +577,11 @@ private fun entryProvider(
 			val song = playerState.currentSong
 			LyricsScreen(song)
 		}
-		entry<Screen.PlaybackSpeed>(metadata = BottomSheetSceneStrategy.bottomSheet()) {
-			PlaybackSpeedScreen()
-		}
 		entry<Screen.CollectionDetail>(metadata = detailPane("root")) { key ->
 			CollectionDetailScreen(key.collectionId)
 		}
 		entry<Screen.SongDetailScreen> { key ->
 			SongDetailScreen(
-				songId = key.songId,
-				initialCoverArtId = key.coverArtId
-			)
-		}
-		entry<Screen.SongDetailSheet>(
-			metadata = { key ->
-				BottomSheetSceneStrategy.bottomSheet(coverArtId = key.coverArtId)
-			}
-		) { key ->
-			SongDetailSheet(
 				songId = key.songId,
 				initialCoverArtId = key.coverArtId
 			)

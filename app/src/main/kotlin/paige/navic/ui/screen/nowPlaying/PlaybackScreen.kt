@@ -10,19 +10,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -37,31 +27,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.Switch
-import paige.navic.core.ui.util.rememberDraggableListState
 import paige.navic.playback.PlayerRepository
+import paige.navic.ui.component.sheet.ActionSheet
 import kotlin.math.round
 
 @Composable
-fun PlaybackSpeedScreen() {
+fun PlaybackSpeedSheet(onDismissRequest: () -> Unit) {
 	val player = koinInject<PlayerRepository>()
-	val lazyListState = rememberLazyListState()
-	val haptic = LocalHapticFeedback.current
 	val playerState by player.uiState.collectAsStateWithLifecycle()
-
-	val draggableState = rememberDraggableListState(lazyListState) { from, to ->
-		player.moveQueueItem(from, to)
-		haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-	}
 
 	val selectedSpeed = playerState.playbackSpeed
 	val speedSliderState = rememberSliderState(value = selectedSpeed, trackRange = 0.5f..2.0f)
@@ -77,21 +57,24 @@ fun PlaybackSpeedScreen() {
 		speedSliderState.value = selectedSpeed
 	}
 
-	LazyColumn(
-		modifier = Modifier
-			.padding(horizontal = 12.dp, vertical = 4.dp)
-			.fillMaxWidth()
-			.clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)),
-		state = draggableState.listState,
-		contentPadding = WindowInsets.systemBars
-			.only(WindowInsetsSides.Bottom)
-			.asPaddingValues()
+	ActionSheet(
+		onDismissRequest = onDismissRequest,
+		sheetTitle = stringResource(R.string.option_playback_speed)
 	) {
-		item {
+		Column(
+			modifier = Modifier.padding(bottom = 16.dp),
+			verticalArrangement = Arrangement.spacedBy(8.dp)
+		) {
+			Text(
+				text = stringResource(R.string.option_playback_speed),
+				style = MaterialTheme.typography.titleLarge,
+				modifier = Modifier.padding(horizontal = 16.dp)
+			)
+
 			Row(
 				modifier = Modifier
 					.fillMaxWidth()
-					.padding(horizontal = 12.dp),
+					.padding(horizontal = 16.dp),
 				verticalAlignment = Alignment.CenterVertically
 			) {
 				Slider(
@@ -108,46 +91,31 @@ fun PlaybackSpeedScreen() {
 						inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
 					)
 				)
-			}
-
-			Spacer(Modifier.height(8.dp))
-		}
-
-		item {
-			Column(
-				modifier = Modifier
-					.fillMaxWidth()
-					.padding(bottom = 16.dp),
-				horizontalAlignment = Alignment.CenterHorizontally,
-				verticalArrangement = Arrangement.Center
-			) {
 				Text(
 					text = "${selectedSpeed}x",
 					style = MaterialTheme.typography.titleMedium,
-					color = MaterialTheme.colorScheme.primary
+					color = MaterialTheme.colorScheme.primary,
+					modifier = Modifier.padding(start = 12.dp)
 				)
+			}
 
-				Row(
-					modifier = Modifier
-						.fillMaxWidth()
-						.padding(horizontal = 8.dp),
-					verticalAlignment = Alignment.CenterVertically,
-					horizontalArrangement = Arrangement.Center
-				) {
-					playbackSpeeds.forEach { speed ->
-						val isSelected = speed == selectedSpeed
-						SurfaceButton(
-							modifier = Modifier.weight(1f),
-							onClick = { player.setPlaybackSpeed(speed) },
-							text = "$speed",
-							isSelected = isSelected
-						)
-					}
+			Row(
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(horizontal = 16.dp),
+				verticalAlignment = Alignment.CenterVertically,
+				horizontalArrangement = Arrangement.spacedBy(4.dp)
+			) {
+				playbackSpeeds.forEach { speed ->
+					SurfaceButton(
+						modifier = Modifier.weight(1f),
+						onClick = { player.setPlaybackSpeed(speed) },
+						text = "$speed",
+						isSelected = speed == selectedSpeed
+					)
 				}
 			}
-		}
 
-		item {
 			val interactionSource = remember { MutableInteractionSource() }
 			ListItem(
 				onClick = { player.setPreservePitch(!playerState.preservePitch) },
