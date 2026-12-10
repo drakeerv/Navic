@@ -121,7 +121,8 @@
 	<string name="title_cast_password">Receiver code</string>
 	<string name="title_forget_pairings">Forget saved pairings?</string>
 	<string name="title_format_dialog">Choose a format</string>
-	<string name="subtitle_cast_password">Enter the code or password shown on %1$s.</string>
+	<string name="subtitle_cast_password">Enter the password shown on "%1$s".</string>
+	<string name="subtitle_cast_pin">Enter the PIN shown on "%1$s".</string>
 	<string name="subtitle_forget_pairings">Receivers will ask for their code or password again the next time you connect.</string>
 
 	<!-- Subtitles -->
@@ -274,6 +275,7 @@
 	<string name="option_prevent_clipping">Prevent clipping</string>
 	<string name="option_dynamic_replaygain_tip">Setting ReplayGain to Dynamic will use the album gain if an album is playing. Otherwise, the track gain will be used instead.</string>
 	<string name="option_gapless_playback">Gapless playback</string>
+	<string name="option_skip_silence">Skip silence</string>
 	<string name="option_crossfade">Crossfade</string>
 	<string name="option_audio_offload">Audio offload</string>
 	<string name="option_live_status">Live status</string>
@@ -786,5 +788,6 @@
 	<string name="info_sync_m3u_playlists">Keep playlists from music folders updated during library scans</string>
 	<string name="title_local_scan_settings">Scan settings</string>
 	<string name="subtitle_sync_failed">Sync failed</string>
+	<string name="subtitle_playlist_by_author">Playlist by %1$s</string>
 
 </resources>

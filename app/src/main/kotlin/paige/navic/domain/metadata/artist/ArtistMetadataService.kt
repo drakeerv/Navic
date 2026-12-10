@@ -31,7 +31,6 @@ import paige.navic.util.network.buildKtorClient
 import paige.navic.util.network.createOkHttpClient
 
 class ArtistMetadataService(
-	private val client: HttpClient,
 	private val preferenceManager: PreferenceManager,
 	private val storageManager: StorageManager,
 	private val sessionManager: SessionManager,
@@ -40,6 +39,7 @@ class ArtistMetadataService(
 	context: Context
 ) : ArtistMetadataProvider {
 	private val appContext = context.applicationContext
+	private val client: HttpClient = buildKtorClient(createOkHttpClient())
 	private var cachedLastFmHttpLoader: LastFmPageLoader? = null
 	private val lastFmFetcher = LastFmMetadataFetcher(
 		httpLoader = ::lastFmHttpLoader,

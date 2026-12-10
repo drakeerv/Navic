@@ -150,14 +150,17 @@ fun ArtistDetailScreen(
 	var showBioSheet by remember { mutableStateOf(false) }
 	val downloadDeletionHandler = rememberDownloadDeletionHandler()
 
+	val coverArtId = artistState.data?.artist?.coverArtId
 	val colorScheme = if (preferenceManager.dynamicTheming) {
 		rememberColorSchemeFromCoverArt(
-			coverArtId = artistState.data?.artist?.coverArtId,
+			coverArtId = coverArtId,
 			specVersion = ColorSpec.SpecVersion.SPEC_2025
 		)
 	} else {
 		null
 	}
+
+	var statusBarLuminance by remember(coverArtId) { mutableStateOf<Float?>(null) }
 
 	val shortcutManager = koinInject<ShortcutManager>()
 	LaunchedEffect(artistState) {
@@ -171,7 +174,10 @@ fun ArtistDetailScreen(
 		}
 	}
 
-	NavicTheme(colorScheme) {
+	NavicTheme(
+		colorScheme,
+		systemBarsDark = if (scrolled) null else statusBarLuminance?.let { it < 0.5f }
+	) {
 		Scaffold(
 			topBar = {
 				ArtistDetailScreenTopBar(
@@ -254,6 +260,7 @@ fun ArtistDetailScreen(
 									subtitle = state.artist.biography?.stripBioHtml(),
 									innerPadding = contentPadding,
 									scrolled = scrolled,
+									onReadStatusBarLuminance = { statusBarLuminance = it },
 									onReadMoreClick = { showBioSheet = true }
 								)
 								ArtistActionButtons(

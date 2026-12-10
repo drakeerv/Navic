@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -73,6 +74,7 @@ import paige.navic.domain.cast.CastController
 import paige.navic.domain.cast.CastDevice
 import paige.navic.domain.manager.runtime.PermissionManager
 import paige.navic.icons.Icons
+import paige.navic.icons.brand.AirPlay
 import paige.navic.icons.outlined.Cast
 import paige.navic.icons.outlined.Error
 import paige.navic.icons.outlined.Lock
@@ -189,14 +191,31 @@ fun CastSheet(
 				passwordDevice = null
 				receiverPassword = ""
 			},
+			icon = { Icon(Icons.Brand.AirPlay, null) },
 			title = { Text(stringResource(R.string.title_cast_password)) },
 			content = {
-				Text(stringResource(R.string.subtitle_cast_password, device.name))
-				Spacer(Modifier.height(12.dp))
+				Text(
+					text = stringResource(
+						if (!device.secretIsPin)
+							R.string.subtitle_cast_password
+						else
+							R.string.subtitle_cast_pin, device.name
+					),
+					textAlign = TextAlign.Center
+				)
+				Spacer(Modifier.height(16.dp))
 				if (device.secretIsPin) {
 					PinField(
 						modifier = Modifier.fillMaxWidth(),
-						onValueChange = { receiverPassword = it }
+						onValueChange = { password ->
+							receiverPassword = password
+							if (password.length >= 4 && device.secretIsPin) {
+								selectedDevice = device
+								passwordDevice = null
+								castController.connect(device, receiverPassword)
+								receiverPassword = ""
+							}
+						}
 					)
 				} else {
 					OutlinedTextField(
@@ -210,18 +229,23 @@ fun CastSheet(
 				}
 			},
 			buttons = {
-				SegmentedListButton(
-					modifier = Modifier.fillMaxWidth(),
-					enabled = receiverPassword.isNotEmpty(),
-					onClick = {
-						selectedDevice = device
-						passwordDevice = null
-						castController.connect(device, receiverPassword)
-						receiverPassword = ""
-					},
-					shapes = SegmentedListButtonDefaults.shapes(index = 0, count = 2)
-				) {
-					Text(stringResource(R.string.action_connect))
+				if (!device.secretIsPin) {
+					SegmentedListButton(
+						modifier = Modifier.fillMaxWidth(),
+						enabled = receiverPassword.isNotEmpty(),
+						onClick = {
+							selectedDevice = device
+							passwordDevice = null
+							castController.connect(device, receiverPassword)
+							receiverPassword = ""
+						},
+						shapes = SegmentedListButtonDefaults.shapes(
+							index = 0,
+							count = 2
+						)
+					) {
+						Text(stringResource(R.string.action_connect))
+					}
 				}
 				SegmentedListButton(
 					modifier = Modifier.fillMaxWidth(),
@@ -229,7 +253,10 @@ fun CastSheet(
 						passwordDevice = null
 						receiverPassword = ""
 					},
-					shapes = SegmentedListButtonDefaults.shapes(index = 1, count = 2)
+					shapes = SegmentedListButtonDefaults.shapes(
+						index = if (device.secretIsPin) 0 else 1,
+						count = if (device.secretIsPin) 1 else 2
+					)
 				) {
 					Text(stringResource(R.string.action_cancel))
 				}

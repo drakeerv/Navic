@@ -49,7 +49,7 @@ fun NowPlayingMoreButton(
 	val song = playerState.currentSong
 	var expanded by remember { mutableStateOf(false) }
 	var sleepTimerSheetShown by rememberSaveable { mutableStateOf(false) }
-	var playlistDialogShown by rememberSaveable { mutableStateOf(false) }
+	var playlistSongId by rememberSaveable { mutableStateOf<String?>(null) }
 	var shareId by remember { mutableStateOf<String?>(null) }
 	val colorScheme = rememberColorSchemeFromCoverArt(song?.coverArtId)
 
@@ -90,7 +90,7 @@ fun NowPlayingMoreButton(
 					shareId = song.id
 				},
 				onAddToPlaylist = {
-					playlistDialogShown = true
+					playlistSongId = song.id
 				},
 				onTrackInfo = dropUnlessResumed {
 					expanded = false
@@ -125,11 +125,11 @@ fun NowPlayingMoreButton(
 		}
 	}
 
-	if (playlistDialogShown && song != null) {
+	playlistSongId?.let { songId ->
 		NavicTheme(colorScheme) {
 			PlaylistUpdateDialog(
-				songIds = persistentListOf(song.id),
-				onDismissRequest = { playlistDialogShown = false }
+				songIds = persistentListOf(songId),
+				onDismissRequest = { playlistSongId = null }
 			)
 		}
 	}

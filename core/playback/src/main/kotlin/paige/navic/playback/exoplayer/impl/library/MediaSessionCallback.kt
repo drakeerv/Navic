@@ -208,11 +208,9 @@ internal class MediaSessionCallback(
 		controller: MediaSession.ControllerInfo,
 		mediaItems: List<MediaItem>
 	): ListenableFuture<List<MediaItem>> {
-		return if (controller.isAndroidAuto()) {
+		return if (mediaItems.any { it.localConfiguration == null }) {
 			scope.future {
-				mediaItems.firstOrNull()
-					?.let { library.expand(it.mediaId) }
-					.orEmpty()
+				mediaItems.flatMap { library.expand(it.mediaId) }
 			}
 		} else {
 			super.onAddMediaItems(mediaSession, controller, mediaItems)
@@ -226,7 +224,7 @@ internal class MediaSessionCallback(
 		startIndex: Int,
 		startPositionMs: Long
 	): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-		if (!controller.isAndroidAuto() || mediaItems.isEmpty()) {
+		if (mediaItems.isEmpty() || mediaItems.all { it.localConfiguration != null }) {
 			return super.onSetMediaItems(
 				mediaSession,
 				controller,
@@ -343,10 +341,4 @@ internal class MediaSessionCallback(
 				)
 			}
 		}
-
-	private fun MediaSession.ControllerInfo.isAndroidAuto(): Boolean =
-		packageName == "com.google.android.projection.gearhead" ||
-			packageName == "com.google.android.car.media" ||
-			packageName.contains("gearhead") ||
-			packageName.contains("car.media")
 }

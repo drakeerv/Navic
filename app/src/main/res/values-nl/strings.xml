@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -184,16 +184,16 @@
 	<string name="option_audio_offload">Audio offload</string>
 	<string name="option_bottom_bar_collapse_mode_on_scroll">Op scroll</string>
 	<plurals name="count_songs">
-		<item quantity="one">%1$d liedje</item>
-		<item quantity="other">%1$d liedjes</item>
+		<item quantity="one">%1$s liedje</item>
+		<item quantity="other">%1$s liedjes</item>
 	</plurals>
 	<plurals name="count_albums">
-		<item quantity="one">%1$d album</item>
-		<item quantity="other">%1$d albums</item>
+		<item quantity="one">%1$s album</item>
+		<item quantity="other">%1$s albums</item>
 	</plurals>
 	<plurals name="count_artists">
-		<item quantity="one">%1$d artiest</item>
-		<item quantity="other">%1$d artiesten</item>
+		<item quantity="one">%1$s artiest</item>
+		<item quantity="other">%1$s artiesten</item>
 	</plurals>
 	<string name="info_app_version">Navic %1$s</string>
 	<string name="title_data_storage">Data en Opslag</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -125,7 +125,7 @@
 	<string name="title_albums">專輯</string>
 	<string name="title_bulk_download">下載所有專輯</string>
 	<plurals name="count_albums">
-		<item quantity="other">%1$d 張專輯</item>
+		<item quantity="other">%1$s 張專輯</item>
 	</plurals>
 	<string name="action_view_album">檢視專輯</string>
 	<string name="info_track_album">專輯</string>
@@ -133,7 +133,7 @@
 	<string name="info_syncing_albums">同步專輯中…</string>
 	<string name="info_syncing_playlists">同步播放清單中…</string>
 	<plurals name="count_songs">
-		<item quantity="other">%1$d 首歌曲</item>
+		<item quantity="other">%1$s 首歌曲</item>
 	</plurals>
 	<plurals name="count_minutes">
 		<item quantity="other">%1$d 分鐘</item>

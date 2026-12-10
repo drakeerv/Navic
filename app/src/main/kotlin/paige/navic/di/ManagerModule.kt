@@ -8,6 +8,7 @@ package paige.navic.di
 
 import android.content.Context
 import androidx.annotation.OptIn
+import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -51,6 +52,7 @@ import paige.navic.domain.manager.ui.LinkManager
 import paige.navic.domain.manager.ui.LogManager
 import paige.navic.domain.manager.ui.ShareManager
 import paige.navic.domain.manager.ui.SnackBarManager
+import paige.navic.domain.media.CoverArtBitmapLoader
 import paige.navic.domain.media.CoverArtCache
 import paige.navic.domain.metadata.artist.ArtistMetadataService
 import paige.navic.domain.raop.RaopManager
@@ -87,6 +89,7 @@ import paige.navic.util.network.getProxyUrlOrNull
 import paige.navic.util.preferencesFile
 import java.util.concurrent.TimeUnit
 
+@OptIn(UnstableApi::class)
 val managerModule = module {
 	single {
 		val context = androidApplication()
@@ -168,6 +171,7 @@ val managerModule = module {
 	singleOf(::AudioGainManager)
 	singleOf(::ConnectivityManager)
 	singleOf(::CoverArtCache)
+	single<BitmapLoader> { CoverArtBitmapLoader(get()) }
 	singleOf(::CoverArtUploadManager)
 	singleOf(::DownloadManager)
 	single<DownloadState> { get<DownloadManager>() }
@@ -289,5 +293,11 @@ val managerModule = module {
 		)
 	}
 	singleOf(::PlaybackThread)
-	singleOf(::ExoStateHolder)
+	single {
+		ExoStateHolder(
+			get(), get(), get(), get(), get(), get(), get(), get(),
+			get(), get(), get(), get(), get(), get(), get(), get(),
+			get(), get(), get(), get(), get(), get(), get()
+		)
+	}
 }

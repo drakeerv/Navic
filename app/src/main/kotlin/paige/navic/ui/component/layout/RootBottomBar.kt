@@ -35,6 +35,7 @@ import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
+import paige.navic.core.navigation.navigate
 import paige.navic.core.ui.component.Swiper
 import paige.navic.core.ui.util.easedVerticalGradient
 import paige.navic.designsystem.theme.LocalSizeClass
@@ -101,7 +102,7 @@ fun RootBottomBar(
 				onSwipeRight = { if (hasSong) player.previous() },
 				onSwipeUp = dropUnlessResumed {
 					if (Screen.NowPlaying !in backStack) {
-						backStack.add(Screen.NowPlaying)
+						backStack.navigate(Screen.NowPlaying)
 					}
 				},
 				onSwipeDown = { player.clearQueue() },

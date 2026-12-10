@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
-  --><resources>
+  -->
+
+<resources>
     <string name="title_library">ライブラリ</string>
     <string name="title_playlists">プレイリスト</string>
     <string name="title_settings">設定</string>
@@ -235,16 +238,16 @@
     <string name="theme_mode_dark">ダーク</string>
     <string name="theme_mode_light">ライト</string>
     <plurals name="count_songs">
-        <item quantity="other">%1$d曲</item>
+		<item quantity="other">%1$s曲</item>
     </plurals>
     <plurals name="count_remaining_songs">
         <item quantity="other">残り%1$d曲</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="other">%1$d枚のアルバム</item>
+		<item quantity="other">%1$s枚のアルバム</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="other">%1$d組のアーティスト</item>
+		<item quantity="other">%1$s組のアーティスト</item>
     </plurals>
     <plurals name="count_minutes">
         <item quantity="other">%1$d分</item>

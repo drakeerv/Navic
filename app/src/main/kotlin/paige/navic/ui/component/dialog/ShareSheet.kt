@@ -22,7 +22,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -32,14 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import paige.navic.R
@@ -49,9 +46,9 @@ import paige.navic.core.ui.component.SegmentedListButtonDefaults
 import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.Switch
-import paige.navic.di.LocalSnackBarState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.isNavidrome
+import paige.navic.domain.manager.ui.ShareManager
 import paige.navic.domain.model.state.UiState
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Share
@@ -69,28 +66,21 @@ fun ShareSheet(
 ) {
 	val viewModel = koinViewModel<ShareDialogViewModel>()
 	val sessionManager = koinInject<SessionManager>()
+	val shareManager = koinInject<ShareManager>()
 
 	val isNavidrome = sessionManager.isNavidrome()
 
-	// There is not an elegant cross-platform way of making a ClipEntry yet this is deprecated lmao
-	@Suppress("DEPRECATION")
-	val clipboard = LocalClipboardManager.current
-
-	val resources = LocalResources.current
-	val snackBarState = LocalSnackBarState.current
 	val state by viewModel.state.collectAsStateWithLifecycle()
+	val sheetState = rememberBottomSheetState(
+		initialValue = SheetValue.Hidden,
+		enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+	)
 
 	LaunchedEffect(state) {
 		if (state is UiState.Success && id != null) {
-			viewModel.viewModelScope.launch {
-				val link = (state as? UiState.Success<String?>)?.data
-					?: return@launch
-				onDismissRequest()
-				clipboard.setText(AnnotatedString(link))
-				snackBarState.showSnackbar(
-					message = resources.getString(R.string.notice_copied)
-				)
-			}
+			val link = (state as? UiState.Success<String?>)?.data ?: return@LaunchedEffect
+			onDismissRequest()
+			shareManager.shareString(link)
 		}
 	}
 
@@ -100,7 +90,8 @@ fun ShareSheet(
 				if (state !is UiState.Loading) {
 					onDismissRequest()
 				}
-			}
+			},
+			sheetState = sheetState
 		) {
 			Column(
 				modifier = Modifier.padding(24.dp)

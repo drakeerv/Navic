@@ -64,7 +64,8 @@ fun CoverArtProvidersSheet(
 	ProviderListSheet(
 		title = stringResource(R.string.title_cover_art_providers),
 		subtitle = stringResource(R.string.subtitle_cover_art_providers),
-		onDismissRequest = onDismissRequest
+		onDismissRequest = onDismissRequest,
+		sheetGesturesEnabled = draggableState.draggingItemIndex == null
 	) {
 		LazyColumn(
 			modifier = Modifier

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ Navic, a Subsonic music streaming app for Android
-  ~ Copyright (c) 2026 paige
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
@@ -28,7 +28,7 @@
 	<string name="option_custom_headers">Header server kustom</string>
 	<string name="info_no_queue">Tidak ada antrian</string>
 	<plurals name="count_songs">
-		<item quantity="other">%1$d lagu</item>
+		<item quantity="other">%1$s lagu</item>
 	</plurals>
 	<string name="info_sync_just_now">Baru saja</string>
 	<string name="option_now_playing_slider_style_yoyo">Yoyo</string>
@@ -269,7 +269,7 @@
 	<string name="theme_mode_light">Lampu</string>
 	<string name="option_grid_items_per_row">Ukuran kisi</string>
 	<plurals name="count_albums">
-		<item quantity="other">%1$d album</item>
+		<item quantity="other">%1$s album</item>
 	</plurals>
 	<string name="option_now_playing_slider_style">Gaya geser</string>
 	<string name="action_star">Bintang</string>
@@ -287,7 +287,7 @@
 	<string name="option_cover_art_size">Ukuran sampul karya seni</string>
 	<string name="action_cancel">Membatalkan</string>
 	<plurals name="count_artists">
-		<item quantity="other">%1$d artis</item>
+		<item quantity="other">%1$s artis</item>
 	</plurals>
 	<string name="title_layout">Tata Letak</string>
 	<string name="option_sort_by_genre">Berdasarkan genre</string>

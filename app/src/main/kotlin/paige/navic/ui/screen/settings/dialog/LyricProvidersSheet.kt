@@ -30,7 +30,6 @@ import paige.navic.core.ui.util.draggableItems
 import paige.navic.core.ui.util.rememberDraggableListState
 import paige.navic.domain.model.state.UiState
 import paige.navic.ui.component.common.ErrorBox
-import paige.navic.ui.component.sheet.SheetDragHandle
 import paige.navic.ui.screen.settings.component.DraggableProviderRow
 import paige.navic.ui.screen.settings.component.ProviderListSheet
 import paige.navic.ui.screen.settings.viewmodel.LyricsPriorityViewModel
@@ -58,9 +57,7 @@ fun LyricsPrioritySheet(
 		title = stringResource(R.string.title_lyric_providers),
 		subtitle = stringResource(R.string.info_lyric_provider_disclaimer),
 		onDismissRequest = onDismissRequest,
-		dragHandle = {
-			SheetDragHandle()
-		},
+		sheetGesturesEnabled = draggableState.draggingItemIndex == null,
 		contentWindowInsets = {
 			BottomSheetDefaults.modalWindowInsets.add(
 				WindowInsets(

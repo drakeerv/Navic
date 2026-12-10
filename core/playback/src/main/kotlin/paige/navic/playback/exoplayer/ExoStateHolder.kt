@@ -21,6 +21,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessorChain
+import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.decoder.ffmpeg.FfmpegAudioRenderer
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -88,6 +89,7 @@ import paige.navic.playback.exoplayer.impl.listeners.RecommenderFeedbackTracker
 import paige.navic.playback.exoplayer.impl.listeners.ScrobbleExoListener
 import paige.navic.playback.exoplayer.impl.playback.ExoAudioGainProcessor
 import paige.navic.playback.exoplayer.impl.playback.ExoEqualizerManager
+import paige.navic.playback.exoplayer.impl.playback.ExoSilenceSkippingAudioProcessor
 import paige.navic.playback.exoplayer.impl.source.NavicMediaSourceFactory
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Duration.Companion.seconds
@@ -116,7 +118,8 @@ class ExoStateHolder(
 	private val discordFactory: DiscordIntegrationFactory,
 	private val songDao: SongDao,
 	private val feedbackStore: RecommenderFeedbackStore,
-	private val playbackSignals: PlaybackSignals
+	private val playbackSignals: PlaybackSignals,
+	private val artworkLoader: BitmapLoader
 ) {
 	private val mutex = Mutex()
 	private val listenerScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -191,11 +194,12 @@ class ExoStateHolder(
 			// they both don't work with anything that isn't 16 bit pcm,
 			// so exoplayer (our fork) will just happily ignore the replaygain processor
 			// that's why this below is being done
+			val silenceSkipper = ExoSilenceSkippingAudioProcessor()
 			audioSinkBuilder
 				.setEnableFloatOutput(true)
 				.setAudioProcessorChain(object : AudioProcessorChain {
 					override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
-						return audioProcessors
+						return arrayOf(*audioProcessors, silenceSkipper)
 					}
 
 					override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
@@ -203,7 +207,8 @@ class ExoStateHolder(
 					}
 
 					override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean {
-						return false
+						silenceSkipper.setEnabled(skipSilenceEnabled)
+						return skipSilenceEnabled
 					}
 
 					override fun getMediaDuration(playoutDuration: Long): Long {
@@ -211,7 +216,7 @@ class ExoStateHolder(
 					}
 
 					override fun getSkippedOutputFrameCount(): Long {
-						return 0
+						return silenceSkipper.getSkippedFrames()
 					}
 				})
 		} else {
@@ -343,6 +348,7 @@ class ExoStateHolder(
 			setHandleAudioBecomingNoisy(true)
 			setWakeMode(C.WAKE_MODE_NETWORK)
 			setCrossfadeConfiguration(crossfadeConfiguration)
+			setSkipSilenceEnabled(preferenceManager.skipSilence)
 		}.build()
 			.apply {
 				setAudioAttributes(
@@ -440,6 +446,7 @@ class ExoStateHolder(
 					.setPeriodicPositionUpdateEnabled(false) // fix android auto queue randomly jumping to the top
 					.setSessionActivity(sessionPendingIntent)
 					.setCustomLayout(makeButtons(it))
+					.setBitmapLoader(artworkLoader)
 					.build()
 			}
 
@@ -531,6 +538,16 @@ class ExoStateHolder(
 			val configuration = crossfadeConfiguration
 			player.setCrossfadeConfiguration(configuration)
 			Logger.i(TAG, "crossfade ${configuration.durationUs / 1_000_000}s")
+		}
+	}
+
+	fun applySkipSilence() {
+		if (!isInitialized) return
+
+		Handler(playbackThread.looper).post {
+			if (!isInitialized) return@post
+			player.skipSilenceEnabled = preferenceManager.skipSilence
+			Logger.i(TAG, "skip silence ${player.skipSilenceEnabled}")
 		}
 	}
 

@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
+  ~ SPDX-License-Identifier: GPL-3.0-only
+  -->
+
 <resources>
 	<string name="app_name" translatable="false">Navic</string>
     <string name="title_library">liidban</string>
@@ -80,16 +85,16 @@
     <string name="info_track_year">toshi</string>
     <string name="info_proxy_url_placeholder">ttb. http://127.0.0.1:8080</string>
     <plurals name="count_songs">
-        <item quantity="other">%1$d liid</item>
+		<item quantity="other">%1$s liid</item>
     </plurals>
     <plurals name="count_remaining_songs">
         <item quantity="other">imawen jam %1$d liid</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="other">%1$d livre</item>
+		<item quantity="other">%1$s livre</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="other">%1$d liidjin</item>
+		<item quantity="other">%1$s liidjin</item>
     </plurals>
     <plurals name="count_minutes">
         <item quantity="other">%1$d fyn</item>

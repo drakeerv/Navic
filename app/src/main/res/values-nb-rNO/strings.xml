@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
+  ~ SPDX-License-Identifier: GPL-3.0-only
+  -->
+
 <resources>
     <string name="title_library">Bibliotek</string>
     <string name="title_starred">Stjernemerket</string>
@@ -116,16 +121,16 @@
     <string name="theme_mode_light">Lyst</string>
     <string name="theme_mode_system">System</string>
     <plurals name="count_songs">
-        <item quantity="one">%1$d sang</item>
-        <item quantity="other">%1$d sanger</item>
+		<item quantity="one">%1$s sang</item>
+		<item quantity="other">%1$s sanger</item>
     </plurals>
     <plurals name="count_albums">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d album</item>
+		<item quantity="one">%1$s album</item>
+		<item quantity="other">%1$s album</item>
     </plurals>
     <plurals name="count_artists">
-        <item quantity="one">%1$d artist</item>
-        <item quantity="other">%1$d artister</item>
+		<item quantity="one">%1$s artist</item>
+		<item quantity="other">%1$s artister</item>
     </plurals>
     <plurals name="count_minutes">
         <item quantity="one">%1$d minutt</item>

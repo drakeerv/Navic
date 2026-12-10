@@ -89,6 +89,7 @@ import org.koin.compose.koinInject
 import paige.navic.core.common.util.AppIntents
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
+import paige.navic.core.navigation.navigate
 import paige.navic.core.navigation.showsRootBottomBar
 import paige.navic.core.ui.component.ErrorCodeBlock
 import paige.navic.core.ui.component.SyncProgressBar
@@ -212,20 +213,20 @@ fun App(
 			when (destination) {
 				AppIntents.DESTINATION_ARTIST -> {
 					val id = intent.getStringExtra("id")!!
-					backStack.add(Screen.ArtistDetail(artist = id))
+					backStack.navigate(Screen.ArtistDetail(artist = id))
 				}
 
 				AppIntents.DESTINATION_PLAYLIST -> {
 					val id = intent.getStringExtra("id")!!
-					backStack.add(Screen.CollectionDetail(collectionId = id))
+					backStack.navigate(Screen.CollectionDetail(collectionId = id))
 				}
 			}
 		}
 
 		if (intent.getBooleanExtra(ExoStateHolder.EXTRA_OPEN_NOW_PLAYING, false)) {
 			if (sessionState !is SessionState.Unauthenticated) {
-				if (Screen.NowPlaying !in backStack) {
-					backStack.add(Screen.NowPlaying)
+				if (backStack.lastOrNull() !is Screen.Settings) {
+					backStack.navigate(Screen.NowPlaying)
 				}
 				intent.removeExtra(ExoStateHolder.EXTRA_OPEN_NOW_PLAYING)
 				(activeIntentFlow as? MutableStateFlow<Intent?>)?.value = null

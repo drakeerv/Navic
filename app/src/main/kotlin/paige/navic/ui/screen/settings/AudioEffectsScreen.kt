@@ -89,7 +89,7 @@ fun AudioEffectsScreen() {
 								)
 							)
 						},
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 6)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.floatOutputEnabled,
@@ -99,7 +99,7 @@ fun AudioEffectsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_float_output)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_float_output)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 6)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.gaplessPlayback,
@@ -109,7 +109,16 @@ fun AudioEffectsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_gapless_playback)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_gapless_playback)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 6)
+					)
+					SettingsToggleItem(
+						checked = preferenceManager.skipSilence,
+						onCheckedChange = {
+							preferenceManager.skipSilence = it
+							exoStateHolder.applySkipSilence()
+						},
+						content = { Text(stringResource(R.string.option_skip_silence)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 6)
 					)
 					SettingsSliderItem(
 						content = { Text(stringResource(R.string.option_crossfade)) },
@@ -125,7 +134,7 @@ fun AudioEffectsScreen() {
 						steps = 9,
 						onValueChange = { preferenceManager.crossfadeDuration = it.round(0) },
 						onValueChangeFinished = { exoStateHolder.applyCrossfadeConfiguration() },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 6)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.audioOffload,
@@ -135,7 +144,7 @@ fun AudioEffectsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_audio_offload)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_audio_offload)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 6)
 					)
 				}
 
