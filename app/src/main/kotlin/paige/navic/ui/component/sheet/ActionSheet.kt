@@ -26,7 +26,7 @@ fun ActionSheet(
 	onDismissRequest: () -> Unit,
 	modifier: Modifier = Modifier,
 	sheetTitle: String? = null,
-	dragHandle: @Composable (() -> Unit)? = null,
+	dragHandle: @Composable (() -> Unit)? = { SheetDragHandle() },
 	containerColor: Color = BottomSheetDefaults.ContainerColor,
 	expandedOnly: Boolean = true,
 	topSpacer: Boolean = true,

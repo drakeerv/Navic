@@ -45,14 +45,14 @@ fun SongDetailSheet(
 		Column(
 			modifier = Modifier
 				.verticalScroll(rememberScrollState())
-				.padding(bottom = 16.dp)
+				.padding(horizontal = 16.dp, vertical = 16.dp)
 		) {
 			Text(
 				text = stringResource(R.string.title_track_info),
 				style = MaterialTheme.typography.titleLarge,
 				fontWeight = FontWeight.SemiBold,
 				color = MaterialTheme.colorScheme.onSurface,
-				modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)
+				modifier = Modifier.padding(vertical = 8.dp)
 			)
 
 			SongDetailScreenInfoList(info)

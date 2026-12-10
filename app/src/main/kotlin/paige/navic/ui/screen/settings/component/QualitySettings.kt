@@ -6,7 +6,6 @@
 
 package paige.navic.ui.screen.settings.component
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,9 +61,7 @@ fun StreamingQualityRadioButtons(
 			content = { Text(quality.label()) },
 			supportingContent = {
 				quality.description()?.let { description ->
-					AnimatedVisibility(visible = isSelected) {
-						Text(description)
-					}
+					Text(description)
 				}
 			},
 			shapes = SegmentedListItemDefaults.segmentedShapes(
@@ -167,89 +164,99 @@ fun CustomQualityOptions(
 
 	Column(
 		modifier = Modifier.padding(16.dp),
-		verticalArrangement = Arrangement.spacedBy(8.dp)
+		verticalArrangement = Arrangement.spacedBy(SettingsGroupDefaults.GapBetweenGroups)
 	) {
-		Text(buildString {
-			append(stringResource(R.string.title_wifi))
-			if (isReachable && !isMetered) {
-				append(' ' + stringResource(R.string.info_in_use))
-			}
-		})
-
-		OutlinedTextField(
-			value = wifiBitrateInput,
-			onValueChange = { newValue ->
-				if (newValue.isEmpty() || newValue.all { it.isDigit() }) {
-					wifiBitrateInput = newValue
-					onWifiMaxBitrateChanged(newValue.toIntOrNull() ?: 0)
-				}
+		SettingsGroup(
+			title = {
+				Text(buildString {
+					append(stringResource(R.string.title_wifi))
+					if (isReachable && !isMetered) {
+						append(' ' + stringResource(R.string.info_in_use))
+					}
+				})
 			},
-			label = { Text(stringResource(R.string.option_max_bitrate)) },
-			placeholder = { Text("0") },
-			keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-			modifier = Modifier.fillMaxWidth(),
-			enabled = enabled,
-			singleLine = true
-		)
-
-		ExposedDropdownMenuBox(
-			expanded = false,
-			onExpandedChange = { wifiFormatDialogOpen = true }
+			verticalArrangement = Arrangement.spacedBy(8.dp)
 		) {
 			OutlinedTextField(
-				value = wifiFormat,
-				onValueChange = onWifiFormatChanged,
-				label = { Text(formatLabel) },
-				trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(false) },
-				modifier = Modifier
-					.fillMaxWidth()
-					.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+				value = wifiBitrateInput,
+				onValueChange = { newValue ->
+					if (newValue.isEmpty() || newValue.all { it.isDigit() }) {
+						wifiBitrateInput = newValue
+						onWifiMaxBitrateChanged(newValue.toIntOrNull() ?: 0)
+					}
+				},
+				label = { Text(stringResource(R.string.option_max_bitrate)) },
+				placeholder = { Text("0") },
+				keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+				modifier = Modifier.fillMaxWidth(),
 				enabled = enabled,
-				singleLine = true,
-				readOnly = true
+				singleLine = true
 			)
+
+			ExposedDropdownMenuBox(
+				expanded = false,
+				onExpandedChange = { wifiFormatDialogOpen = true }
+			) {
+				OutlinedTextField(
+					value = wifiFormat,
+					onValueChange = onWifiFormatChanged,
+					label = { Text(formatLabel) },
+					trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(false) },
+					modifier = Modifier
+						.fillMaxWidth()
+						.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+					enabled = enabled,
+					singleLine = true,
+					readOnly = true
+				)
+			}
 		}
 
-		Text(buildString {
-			append(stringResource(R.string.title_cellular))
-			if (isReachable && isMetered) {
-				append(' ' + stringResource(R.string.info_in_use))
-			}
-		})
-
-		OutlinedTextField(
-			value = cellularBitrateInput,
-			onValueChange = { newValue ->
-				if (newValue.isEmpty() || newValue.all { it.isDigit() }) {
-					cellularBitrateInput = newValue
-					onCellularMaxBitrateChanged(newValue.toIntOrNull() ?: 0)
-				}
+		SettingsGroup(
+			title = {
+				Text(buildString {
+					append(stringResource(R.string.title_cellular))
+					if (isReachable && isMetered) {
+						append(' ' + stringResource(R.string.info_in_use))
+					}
+				})
 			},
-			label = { Text(stringResource(R.string.option_max_bitrate)) },
-			placeholder = { Text("0") },
-			keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-			modifier = Modifier.fillMaxWidth(),
-			enabled = enabled,
-			singleLine = true
-		)
-
-		ExposedDropdownMenuBox(
-			expanded = false,
-			onExpandedChange = { cellularFormatDialogOpen = true }
+			verticalArrangement = Arrangement.spacedBy(8.dp)
 		) {
 			OutlinedTextField(
-				value = cellularFormat,
-				onValueChange = onCellularFormatChanged,
-				label = { Text(formatLabel) },
-				supportingText = formatSupportingText?.let { { Text(it) } },
-				trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(false) },
-				modifier = Modifier
-					.fillMaxWidth()
-					.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+				value = cellularBitrateInput,
+				onValueChange = { newValue ->
+					if (newValue.isEmpty() || newValue.all { it.isDigit() }) {
+						cellularBitrateInput = newValue
+						onCellularMaxBitrateChanged(newValue.toIntOrNull() ?: 0)
+					}
+				},
+				label = { Text(stringResource(R.string.option_max_bitrate)) },
+				placeholder = { Text("0") },
+				keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+				modifier = Modifier.fillMaxWidth(),
 				enabled = enabled,
-				singleLine = true,
-				readOnly = true
+				singleLine = true
 			)
+
+			ExposedDropdownMenuBox(
+				expanded = false,
+				onExpandedChange = { cellularFormatDialogOpen = true }
+			) {
+				OutlinedTextField(
+					value = cellularFormat,
+					onValueChange = onCellularFormatChanged,
+					label = { Text(formatLabel) },
+					supportingText = formatSupportingText?.let { { Text(it) } },
+					trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(false) },
+					modifier = Modifier
+						.fillMaxWidth()
+						.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+					enabled = enabled,
+					singleLine = true,
+					readOnly = true
+				)
+			}
 		}
 	}
 
