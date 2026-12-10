@@ -45,8 +45,8 @@ android {
 	defaultConfig {
 		applicationId = "paige.navic"
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
-		versionCode = 62
-		versionName = "v1.0.0-beta03"
+		versionCode = 63
+		versionName = "v1.0.0-beta04"
 
 		buildConfigField("boolean", "CI_BUILD", "false")
 
