@@ -7,6 +7,7 @@
 package paige.navic.database
 
 import androidx.room3.ColumnTypeConverter
+import kotlinx.serialization.json.Json
 import paige.navic.domain.model.DomainContributor
 import paige.navic.domain.model.DomainDiscTitle
 import paige.navic.domain.model.DomainExplicitStatus
@@ -39,104 +40,67 @@ class Converters {
 		return millis?.let { Instant.fromEpochMilliseconds(it) }
 	}
 
+	private val json = Json
+
 	// List<String>
 	@ColumnTypeConverter
 	fun fromStringList(list: List<String>?): String? {
-		return list?.joinToString(separator = "||")
+		return list?.let { json.encodeToString(it) }
 	}
 
 	@ColumnTypeConverter
 	fun toStringList(data: String?): List<String>? {
-		return data?.split("||")?.filter { it.isNotEmpty() }
+		return data?.let {
+			runCatching { json.decodeFromString<List<String>>(it) }.getOrNull()
+		}
 	}
 
-	// List<Contributor>
+	// List<DomainContributor>
 	@ColumnTypeConverter
 	fun fromContributorList(list: List<DomainContributor>?): String? {
-		return list?.joinToString(separator = ";") { c ->
-			"${c.role}^${c.subRole ?: ""}^${c.artistId}^${c.artistName}"
-		}
+		return list?.let { json.encodeToString(it) }
 	}
 
 	@ColumnTypeConverter
 	fun toContributorList(data: String?): List<DomainContributor>? {
-		if (data.isNullOrEmpty()) return if (data == null) null else emptyList()
-
-		return data.split(";").filter { it.isNotEmpty() }.map { item ->
-			val parts = item.split("^")
-			DomainContributor(
-				role = parts.getOrNull(0)?.ifEmpty { null } ?: "",
-				subRole = parts.getOrNull(1)?.ifEmpty { null },
-				artistId = parts.getOrNull(2)?.ifEmpty { null } ?: "",
-				artistName = parts.getOrNull(3)?.ifEmpty { null } ?: ""
-			)
-		}
+		return data?.let { runCatching { json.decodeFromString<List<DomainContributor>>(it) }.getOrElse { emptyList() } }
 	}
 
 	// List<DomainSongArtist>
 	@ColumnTypeConverter
 	fun fromDomainSongArtistList(list: List<DomainSongArtist>?): String? {
-		return list?.joinToString(separator = ";") { c ->
-			"${c.id}^${c.name}"
-		}
+		return list?.let { json.encodeToString(it) }
 	}
 
 	@ColumnTypeConverter
 	fun toDomainSongArtistList(data: String?): List<DomainSongArtist>? {
-		if (data.isNullOrEmpty()) return if (data == null) null else emptyList()
-
-		return data.split(";").filter { it.isNotEmpty() }.map { item ->
-			val parts = item.split("^")
-			DomainSongArtist(
-				id = parts.getOrNull(0)?.ifEmpty { null } ?: "",
-				name = parts.getOrNull(1)?.ifEmpty { null } ?: ""
-			)
-		}
+		return data?.let { runCatching { json.decodeFromString<List<DomainSongArtist>>(it) }.getOrElse { emptyList() } }
 	}
 
 	// List<DomainDiscTitle>
 	@ColumnTypeConverter
 	fun fromDomainDiscTitleList(list: List<DomainDiscTitle>?): String? {
-		return list?.joinToString(separator = ";") { c ->
-			"${c.title}^${c.disc}^${c.coverArtId ?: ""}"
-		}
+		return list?.let { json.encodeToString(it) }
 	}
 
 	@ColumnTypeConverter
 	fun toDomainDiscTitleList(data: String?): List<DomainDiscTitle>? {
-		if (data.isNullOrEmpty()) return if (data == null) null else emptyList()
-
-		return data.split(";").filter { it.isNotEmpty() }.map { item ->
-			val parts = item.split("^")
-			DomainDiscTitle(
-				title = parts.getOrNull(0)?.ifEmpty { null } ?: "",
-				disc = parts.getOrNull(1)?.ifEmpty { null }?.toIntOrNull() ?: 0,
-				coverArtId = parts.getOrNull(2)?.ifEmpty { null } ?: ""
-			)
-		}
+		return data?.let { runCatching { json.decodeFromString<List<DomainDiscTitle>>(it) }.getOrElse { emptyList() } }
 	}
 
 	// ReplayGain
 	@ColumnTypeConverter
 	fun fromReplayGain(rg: DomainReplayGain?): String? {
-		if (rg == null) return null
-		return "${rg.albumGain ?: ""},${rg.albumPeak ?: ""},${rg.trackGain ?: ""},${rg.trackPeak ?: ""},${rg.baseGain ?: ""},${rg.fallbackGain ?: ""}"
+		return rg?.let { json.encodeToString(it) }
 	}
 
 	@ColumnTypeConverter
 	fun toReplayGain(data: String?): DomainReplayGain? {
-		if (data.isNullOrEmpty()) return null
-		val parts = data.split(",")
-		if (parts.size < 6) return null
-
-		return DomainReplayGain(
-			albumGain = parts[0].toFloatOrNull(),
-			albumPeak = parts[1].toFloatOrNull(),
-			trackGain = parts[2].toFloatOrNull(),
-			trackPeak = parts[3].toFloatOrNull(),
-			baseGain = parts[4].toFloatOrNull(),
-			fallbackGain = parts[5].toFloatOrNull()
-		)
+		return data?.let {
+			runCatching {
+				json.decodeFromString<DomainReplayGain>(it)
+			}.getOrNull()
+		}
 	}
 
 	// DomainExplicitStatus
