@@ -45,6 +45,7 @@ import paige.navic.domain.model.DomainRadio
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.domain.model.queue.QueueState
+import paige.navic.domain.model.queue.createShuffleOrder
 import paige.navic.domain.model.state.PlayerUiState
 import paige.navic.domain.repository.PlayerStateRepository
 import paige.navic.domain.repository.QueueRepository
@@ -241,6 +242,14 @@ class PlayerRepository(
 		}
 
 		if (token != queueLoadGeneration) return@launch
+		val handler = controllerHandler
+		if (player.shuffleModeEnabled && handler != null) {
+			val order = createShuffleOrder(songs.size, seedIndex)
+			handler.pushOrder(order)
+			withTimeoutOrNull(2.seconds) {
+				queueRepository.state.first { it.shuffleOrder == order }
+			}
+		}
 		controllerHandler?.refreshQueue()
 		checkAndAutoFillQueue()
 	}
@@ -648,7 +657,6 @@ class PlayerRepository(
 
 		queueRepository.rememberSong(song)
 		player.addMediaItem(insertAt, item)
-		controllerHandler?.pushOrder(queueRepository.state.value.shuffleOrder)
 		markQueueModified(true)
 		notifier.playNext()
 	}
@@ -669,7 +677,6 @@ class PlayerRepository(
 
 		queueRepository.rememberSongs(songs)
 		player.addMediaItems(insertAt, items)
-		controllerHandler?.pushOrder(queueRepository.state.value.shuffleOrder)
 		markQueueModified(true)
 		notifier.playNext()
 	}
@@ -682,7 +689,6 @@ class PlayerRepository(
 
 		queueRepository.rememberSongs(songs)
 		player.addMediaItems(insertAt, items)
-		controllerHandler?.pushOrder(queueRepository.state.value.shuffleOrder)
 		markQueueModified(true)
 		notifier.playNext()
 	}

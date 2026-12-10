@@ -426,10 +426,7 @@ class ExoControllerHandler(
 	fun pushOrder(order: List<Int>) {
 		if (order.isEmpty() || order == playerShuffleOrder()) return
 		pendingShuffleOrder = order
-		val pending = pendingShuffleOrder ?: return
-		if (pending.size != controller.mediaItemCount) return
-		pendingShuffleOrder = null
-		sendShuffleCommand(pending)
+		if (order.size == controller.mediaItemCount) sendShuffleCommand(order)
 	}
 
 	private fun sendShuffleCommand(order: List<Int>) {
@@ -535,14 +532,15 @@ class ExoControllerHandler(
 	override fun onTimelineChanged(timeline: Timeline, reason: Int) {
 		val currentId = controller.currentMediaItem?.mediaId
 		val pending = pendingShuffleOrder
-			?.takeIf { it.size == controller.mediaItemCount }
-
+		val applied = pending?.takeIf { it.size == controller.mediaItemCount }
 		if (pending != null) {
-			pendingShuffleOrder = null
-			sendShuffleCommand(pending)
+			when {
+				pending == playerShuffleOrder() -> pendingShuffleOrder = null
+				applied != null -> sendShuffleCommand(pending)
+			}
 		}
 
-		refreshPlayerQueue(pending)
+		refreshPlayerQueue(applied)
 
 		if (currentId != null && queueRepository.songForId(currentId) == null) {
 			resolveCurrentSong(currentId)
