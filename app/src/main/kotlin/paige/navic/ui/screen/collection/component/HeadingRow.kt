@@ -193,11 +193,13 @@ fun CollectionDetailScreenHeadingRow(
 			Text(
 				text = buildAnnotatedString {
 					if (collection is DomainAlbum) {
-						"${collection.genre ?: stringResource(R.string.info_unknown_genre)} • ${
-							collection.year ?: stringResource(
-								R.string.info_unknown_year
-							)
-						}"
+						append(
+							"${collection.genre ?: stringResource(R.string.info_unknown_genre)} • ${
+								collection.year ?: stringResource(
+									R.string.info_unknown_year
+								)
+							}"
+						)
 					} else {
 						val owner = (collection as DomainPlaylist).owner
 
