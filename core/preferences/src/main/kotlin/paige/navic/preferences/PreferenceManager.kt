@@ -8,6 +8,7 @@ package paige.navic.preferences
 
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import paige.navic.core.common.compat.PlatformSupport
 import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainArtistListType
 import paige.navic.domain.model.DomainPlaylistListType
@@ -53,7 +54,9 @@ class PreferenceManager(
 ) : BasePreferenceManager(settings, migrations = listOf(::shiftQualityOrdinals)) {
 	var queueInfoType by preference(QueueInfoType.Full)
 	var appIconVariant by preference(AppIconVariant.Default)
-	var font by preference(FontOption.GoogleSans)
+	var font by preference(
+		if (PlatformSupport.SUPPORTS_ONE_UI_SANS) FontOption.OneUISans else FontOption.GoogleSans
+	)
 	var fontPath by preference("")
 	var animationStyle by preference(AnimationStyle.Expressive)
 	var nowPlayingBackgroundStyle by preference(NowPlayingBackgroundStyle.Dynamic)
@@ -160,7 +163,9 @@ class PreferenceManager(
 	var themeMode by preference(ThemeMode.getDefaultMode())
 	var amoled by preference(false)
 	var dynamicTheming by preference(false)
-	var paletteStyle by preference(PaletteStyle.TonalSpot)
+	var paletteStyle by preference(
+		if (PlatformSupport.SUPPORTS_DYNAMIC_THEME) PaletteStyle.TonalSpot else PaletteStyle.Monochrome
+	)
 	var paletteSpec by preference(ColorSpec.SpecVersion.SPEC_2025)
 	var paletteAccentH by preference(0f)
 	var paletteAccentS by preference(1f)
