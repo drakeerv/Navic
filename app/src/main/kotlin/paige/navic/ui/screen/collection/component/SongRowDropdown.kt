@@ -24,6 +24,7 @@ import paige.navic.ui.component.dialog.QueueDuplicateActionDialog
 import paige.navic.ui.component.dialog.rememberQueueDuplicateAction
 import paige.navic.ui.component.sheet.SongSheet
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.song.SongDetailSheet
 
 @Composable
 fun CollectionDetailScreenSongRowDropdown(
@@ -49,6 +50,7 @@ fun CollectionDetailScreenSongRowDropdown(
 	val player = koinInject<PlayerRepository>()
 	val backStack = LocalNavStack.current
 	var playlistDialogShown by rememberSaveable { mutableStateOf(false) }
+	var trackInfoSongId by rememberSaveable { mutableStateOf<String?>(null) }
 
 	val queueDuplicateAction = rememberQueueDuplicateAction(song)
 
@@ -70,8 +72,8 @@ fun CollectionDetailScreenSongRowDropdown(
 				queueDuplicateAction.request(playNext = false, action = onAddToQueue)
 			},
 			onInstantMix = { player.playInstantMix(song.toQueueSong()) },
-			onTrackInfo = dropUnlessResumed {
-				backStack.add(Screen.SongDetailScreen(song.id, song.coverArtId))
+			onTrackInfo = {
+				trackInfoSongId = song.id
 			},
 			onViewAlbum = if (isPlaylist && albumId != null) {
 				dropUnlessResumed {
@@ -103,6 +105,14 @@ fun CollectionDetailScreenSongRowDropdown(
 			songIds = persistentListOf(song.id),
 			playlistToExclude = if (isPlaylist) collectionId else null,
 			onDismissRequest = { playlistDialogShown = false }
+		)
+	}
+
+	trackInfoSongId?.let {
+		SongDetailSheet(
+			songId = it,
+			coverArtId = song.coverArtId,
+			onDismissRequest = { trackInfoSongId = null }
 		)
 	}
 

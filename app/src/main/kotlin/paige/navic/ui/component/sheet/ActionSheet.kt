@@ -7,10 +7,8 @@
 package paige.navic.ui.component.sheet
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
@@ -29,7 +27,6 @@ fun ActionSheet(
 	dragHandle: @Composable (() -> Unit)? = { SheetDragHandle() },
 	containerColor: Color = BottomSheetDefaults.ContainerColor,
 	expandedOnly: Boolean = true,
-	topSpacer: Boolean = true,
 	content: @Composable ColumnScope.() -> Unit
 ) {
 	ModalBottomSheet(
@@ -52,7 +49,6 @@ fun ActionSheet(
 			)
 		}
 	) {
-		if (topSpacer) Spacer(Modifier.height(16.dp))
 		content()
 	}
 }

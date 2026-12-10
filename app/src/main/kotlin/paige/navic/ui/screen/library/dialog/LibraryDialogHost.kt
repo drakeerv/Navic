@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -31,6 +32,7 @@ import paige.navic.ui.component.sheet.CollectionSheet
 import paige.navic.ui.component.sheet.SongSheet
 import paige.navic.ui.screen.playlist.dialog.PlaylistCreateDialog
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.song.SongDetailSheet
 
 @Composable
 fun LibraryDialogHost(
@@ -41,6 +43,11 @@ fun LibraryDialogHost(
 ) {
 	// sheets call their action and then dismiss; keep the chained dialog alive
 	var chaining by remember(dialog) { mutableStateOf(false) }
+
+	// survives the host's early return when the dialog closes
+	var trackInfoSongId by rememberSaveable { mutableStateOf<String?>(null) }
+	var trackInfoCoverArtId by rememberSaveable { mutableStateOf<String?>(null) }
+
 	if (dialog == null) return
 
 	val player = koinInject<PlayerRepository>()
@@ -59,6 +66,17 @@ fun LibraryDialogHost(
 	}
 	val dismiss: () -> Unit = {
 		if (chaining) chaining = false else onDismiss()
+	}
+
+	trackInfoSongId?.let { songId ->
+		SongDetailSheet(
+			songId = songId,
+			coverArtId = trackInfoCoverArtId,
+			onDismissRequest = {
+				trackInfoSongId = null
+				trackInfoCoverArtId = null
+			}
+		)
 	}
 
 	when (dialog) {
@@ -144,8 +162,9 @@ fun LibraryDialogHost(
 					}
 				},
 				onInstantMix = { player.playInstantMix(song.toQueueSong()) },
-				onTrackInfo = dropUnlessResumed {
-					backStack.add(Screen.SongDetailScreen(song.id, song.coverArtId))
+				onTrackInfo = {
+					trackInfoSongId = song.id
+					trackInfoCoverArtId = song.coverArtId
 				},
 				onViewAlbum = song.albumId?.let { albumId ->
 					dropUnlessResumed { backStack.add(Screen.CollectionDetail(albumId)) }

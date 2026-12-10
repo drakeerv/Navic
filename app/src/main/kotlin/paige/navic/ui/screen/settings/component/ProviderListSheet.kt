@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import paige.navic.ui.component.sheet.ModalBottomSheet
 import paige.navic.ui.component.sheet.SheetDragHandle
+import paige.navic.ui.theme.ThemeConstants
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +53,7 @@ fun ProviderListSheet(
 		Column(
 			modifier = Modifier
 				.padding(contentPadding)
-				.padding(top = 16.dp),
+				.padding(top = ThemeConstants.TopSpacer),
 			verticalArrangement = verticalArrangement
 		) {
 			Text(

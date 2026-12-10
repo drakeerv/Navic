@@ -155,7 +155,6 @@ import paige.navic.ui.screen.settings.SettingsScrobblingScreen
 import paige.navic.ui.screen.settings.SettingsStreamingQualityScreen
 import paige.navic.ui.screen.settings.SettingsThemesScreen
 import paige.navic.ui.screen.share.ShareListScreen
-import paige.navic.ui.screen.song.SongDetailScreen
 import paige.navic.ui.screen.song.SongListScreen
 import paige.navic.ui.screen.starred.StarredScreen
 import paige.navic.ui.screen.stats.StatisticsScreen
@@ -579,12 +578,6 @@ private fun entryProvider(
 		}
 		entry<Screen.CollectionDetail>(metadata = detailPane("root")) { key ->
 			CollectionDetailScreen(key.collectionId)
-		}
-		entry<Screen.SongDetailScreen> { key ->
-			SongDetailScreen(
-				songId = key.songId,
-				initialCoverArtId = key.coverArtId
-			)
 		}
 		entry<Screen.Search>(metadata = navtabMetadata) { key ->
 			SearchScreen(key.nested)

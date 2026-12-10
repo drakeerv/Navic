@@ -36,6 +36,7 @@ import paige.navic.R
 import paige.navic.core.ui.component.Switch
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.sheet.ActionSheet
+import paige.navic.ui.theme.ThemeConstants
 import kotlin.math.round
 
 @Composable
@@ -62,7 +63,11 @@ fun PlaybackSpeedSheet(onDismissRequest: () -> Unit) {
 		sheetTitle = stringResource(R.string.option_playback_speed)
 	) {
 		Column(
-			modifier = Modifier.padding(bottom = 16.dp),
+			modifier = Modifier
+				.padding(
+					top = ThemeConstants.TopSpacer,
+					bottom = 16.dp
+				),
 			verticalArrangement = Arrangement.spacedBy(8.dp)
 		) {
 			Text(
@@ -135,7 +140,7 @@ fun PlaybackSpeedSheet(onDismissRequest: () -> Unit) {
 }
 
 @Composable
-fun SurfaceButton(
+private fun SurfaceButton(
 	modifier: Modifier,
 	onClick: () -> Unit,
 	text: String,

@@ -133,12 +133,10 @@ fun NowPlayingMoreButton(
 	}
 
 	trackInfoSongId?.let { songId ->
-		NavicTheme(colorScheme) {
-			SongDetailSheet(
-				songId = songId,
-				onDismissRequest = { trackInfoSongId = null }
-			)
-		}
+		SongDetailSheet(
+			songId = songId,
+			onDismissRequest = { trackInfoSongId = null }
+		)
 	}
 
 	playlistSongId?.let { songId ->

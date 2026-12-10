@@ -70,6 +70,7 @@ import paige.navic.ui.component.layout.ArtCarouselItem
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
 import paige.navic.ui.component.sheet.ArtistSheet
+import paige.navic.ui.screen.song.SongDetailSheet
 import paige.navic.ui.screen.stats.component.StatSummaryCard
 import paige.navic.ui.screen.stats.component.TopArtistItem
 import paige.navic.ui.screen.stats.viewmodel.StatisticsViewModel
@@ -87,6 +88,8 @@ fun StatisticsScreen(
 	val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
 	var selectedArtist by remember { mutableStateOf<DomainArtist?>(null) }
+	var trackInfoSongId by rememberSaveable { mutableStateOf<String?>(null) }
+	var trackInfoCoverArtId by rememberSaveable { mutableStateOf<String?>(null) }
 
 	val topBarActions: @Composable RowScope.() -> Unit = {
 		Box {
@@ -319,12 +322,8 @@ fun StatisticsScreen(
 								duration = song.listeningTime,
 								contentDescription = null,
 								onClick = {
-									backStack.add(
-										Screen.SongDetailScreen(
-											song.song.id,
-											song.song.coverArtId
-										)
-									)
+									trackInfoSongId = song.song.id
+									trackInfoCoverArtId = song.song.coverArtId
 								}
 							)
 						}
@@ -337,6 +336,17 @@ fun StatisticsScreen(
 			ArtistSheet(
 				onDismissRequest = { selectedArtist = null },
 				artist = it
+			)
+		}
+
+		trackInfoSongId?.let { songId ->
+			SongDetailSheet(
+				songId = songId,
+				coverArtId = trackInfoCoverArtId,
+				onDismissRequest = {
+					trackInfoSongId = null
+					trackInfoCoverArtId = null
+				}
 			)
 		}
 	}

@@ -84,7 +84,6 @@ fun SleepTimerSheet(
 	ActionSheet(
 		onDismissRequest = { onDismissRequest(false) },
 		dragHandle = { BottomSheetDefaults.DragHandle() },
-		topSpacer = false
 	) {
 		Column(
 			modifier = Modifier

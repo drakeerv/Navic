@@ -113,10 +113,6 @@ sealed interface Screen : NavKey {
 
 	@Immutable
 	@Serializable
-	data class SongDetailScreen(val songId: String, val coverArtId: String? = null) : Screen
-
-	@Immutable
-	@Serializable
 	data class Search(
 		val nested: Boolean = false
 	) : Screen
