@@ -789,5 +789,6 @@
 	<string name="title_local_scan_settings">Scan settings</string>
 	<string name="subtitle_sync_failed">Sync failed</string>
 	<string name="subtitle_playlist_by_author">Playlist by %1$s</string>
+	<string name="subtitle_skip_silence">Skip audio when it\'s perceptibly silent. This option doesn\'t work when audio offloading is enabled</string>
 
 </resources>

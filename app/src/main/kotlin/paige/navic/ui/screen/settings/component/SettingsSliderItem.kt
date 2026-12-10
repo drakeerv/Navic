@@ -31,7 +31,7 @@ fun SettingsSliderItem(
 	enabled: Boolean = true,
 	shapes: ListItemShapes,
 	contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
-	trailingContent: @Composable () -> Unit,
+	trailingContent: @Composable () -> Unit = {},
 	content: @Composable () -> Unit
 ) {
 	val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)

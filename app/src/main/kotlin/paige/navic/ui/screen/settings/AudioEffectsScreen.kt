@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -118,16 +119,22 @@ fun AudioEffectsScreen() {
 							exoStateHolder.applySkipSilence()
 						},
 						content = { Text(stringResource(R.string.option_skip_silence)) },
+						supportingContent = { Text(stringResource(R.string.subtitle_skip_silence)) },
 						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 6)
 					)
 					SettingsSliderItem(
-						content = { Text(stringResource(R.string.option_crossfade)) },
-						trailingContent = {
-							Text(
-								if (preferenceManager.crossfadeDuration > 0f)
-									"${preferenceManager.crossfadeDuration.toInt()}s"
-								else stringResource(R.string.option_off)
-							)
+						content = {
+							Row(modifier = Modifier.fillMaxWidth()) {
+								Text(
+									modifier = Modifier.weight(1f),
+									text = stringResource(R.string.option_crossfade)
+								)
+								Text(
+									if (preferenceManager.crossfadeDuration > 0f)
+										"${preferenceManager.crossfadeDuration.toInt()}s"
+									else stringResource(R.string.option_off)
+								)
+							}
 						},
 						value = preferenceManager.crossfadeDuration,
 						valueRange = 0f..10f,
