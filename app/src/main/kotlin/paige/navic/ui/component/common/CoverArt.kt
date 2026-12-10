@@ -27,6 +27,7 @@ import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.request.crossfade
 import org.koin.compose.koinInject
 import paige.navic.core.ui.modifier.fakeShadow
@@ -51,7 +52,8 @@ fun CoverArt(
 	fakeShadowElevation: Dp = 0.dp,
 	rotationZ: Float = 0f,
 	interactionSource: MutableInteractionSource? = null,
-	shape: Shape? = null
+	shape: Shape? = null,
+	allowHardware: Boolean = true
 ) {
 	val coilPlatformContext = LocalCoilPlatformContext.current
 
@@ -65,7 +67,7 @@ fun CoverArt(
 		preferenceManager.coverArtShape.shape
 	}
 
-	val model = remember(coverArtId, coverVersion) {
+	val model = remember(coverArtId, coverVersion, allowHardware) {
 		val cacheKey = listOfNotNull(coverArtId, coverVersion).joinToString("_")
 		ImageRequest.Builder(coilPlatformContext)
 			.data(coverArtId?.let { sessionManager.getCoverArtUrl(it) })
@@ -74,6 +76,7 @@ fun CoverArt(
 			.diskCachePolicy(CachePolicy.ENABLED)
 			.memoryCachePolicy(CachePolicy.ENABLED)
 			.crossfade(crossfadeMs)
+			.allowHardware(allowHardware)
 			.build()
 	}
 

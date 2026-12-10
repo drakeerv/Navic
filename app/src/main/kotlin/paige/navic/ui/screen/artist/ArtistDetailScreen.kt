@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +29,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -42,11 +45,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
@@ -160,7 +166,7 @@ fun ArtistDetailScreen(
 		null
 	}
 
-	var statusBarLuminance by remember(coverArtId) { mutableStateOf<Float?>(null) }
+	var statusBarLuminance by remember(coverArtId) { mutableFloatStateOf(0f) }
 
 	val shortcutManager = koinInject<ShortcutManager>()
 	LaunchedEffect(artistState) {
@@ -176,10 +182,25 @@ fun ArtistDetailScreen(
 
 	NavicTheme(
 		colorScheme,
-		systemBarsDark = if (scrolled) null else statusBarLuminance?.let { it < 0.5f }
+		systemBarsDark = if (scrolled) null else statusBarLuminance < 0.5f
 	) {
 		Scaffold(
 			topBar = {
+				if (!scrolled && statusBarLuminance in 0.1f..0.5f) {
+					Box(
+						modifier = Modifier
+							.fillMaxWidth()
+							.windowInsetsTopHeight(WindowInsets.statusBars)
+							.background(
+								Brush.verticalGradient(
+									0.0f to Color.Black.copy(
+										alpha = 0.95f
+									),
+									1.0f to Color.Transparent
+								)
+							)
+					)
+				}
 				ArtistDetailScreenTopBar(
 					scrolled = scrolled,
 					artistState = artistState,
