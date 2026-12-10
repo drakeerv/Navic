@@ -44,11 +44,11 @@ fun QualityFormatDialog(
 	val presets = remember {
 		listOf(
 			autoString to "",
-			"Raw" to "raw",
 			"MP3" to "mp3",
-			"FLAC" to "flac",
-			"ALAC" to "alac",
+			"AAC" to "aac",
 			"OPUS" to "opus",
+			"OGG Vorbis" to "ogg",
+			"FLAC" to "flac",
 			customString to ""
 		)
 	}

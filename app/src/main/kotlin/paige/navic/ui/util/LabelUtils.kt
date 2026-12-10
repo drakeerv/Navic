@@ -16,8 +16,8 @@ import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainSongListType
 import paige.navic.domain.model.lyrics.LyricsProvider
 import paige.navic.domain.model.settings.AnimationStyle
-import paige.navic.domain.model.settings.ArtistMetadataHost
 import paige.navic.domain.model.settings.ArtistAlbumViewMode
+import paige.navic.domain.model.settings.ArtistMetadataHost
 import paige.navic.domain.model.settings.BottomBarCollapseMode
 import paige.navic.domain.model.settings.BottomBarVisibilityMode
 import paige.navic.domain.model.settings.CoverArtQuality
@@ -257,7 +257,8 @@ fun StreamingQuality.label() = when (this) {
 	StreamingQuality.Low -> stringResource(R.string.option_quality_low)
 	StreamingQuality.Medium -> stringResource(R.string.option_quality_medium)
 	StreamingQuality.High -> stringResource(R.string.option_quality_high)
-	StreamingQuality.Lossless -> stringResource(R.string.option_quality_lossless)
+	StreamingQuality.Automatic -> stringResource(R.string.option_quality_automatic)
+	StreamingQuality.Original -> stringResource(R.string.option_quality_lossless)
 }
 
 @Composable

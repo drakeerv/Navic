@@ -56,6 +56,9 @@ fun SettingsStreamingQualityScreen() {
 	val supportsTranscodeOffset = remember {
 		sessionManager.supportsFeature(ServerFeature.TRANSCODE_OFFSET)
 	}
+	val supportsTranscodeDecision = remember {
+		sessionManager.supportsFeature(ServerFeature.TRANSCODE_DECISION)
+	}
 
 	Scaffold(
 		topBar = { NestedTopBar({ Text(stringResource(R.string.title_streaming_quality)) }) }
@@ -104,6 +107,7 @@ fun SettingsStreamingQualityScreen() {
 						StreamingQualityRadioButtons(
 							value = preferenceManager.streamingQualityWifi,
 							enabled = supportsTranscodeOffset,
+							supportsAutomatic = supportsTranscodeDecision,
 							onChangeValue = {
 								preferenceManager.streamingQualityWifi = it
 								streamCacheManager.clear()
@@ -129,6 +133,7 @@ fun SettingsStreamingQualityScreen() {
 						StreamingQualityRadioButtons(
 							value = preferenceManager.streamingQualityCellular,
 							enabled = supportsTranscodeOffset,
+							supportsAutomatic = supportsTranscodeDecision,
 							onChangeValue = {
 								preferenceManager.streamingQualityCellular = it
 								streamCacheManager.clear()

@@ -362,20 +362,21 @@ class SubsonicMusicServer(
 		val requestedTranscode = bitrateKbps > 0 || format != null
 		// only worth asking the server when we actually asked for a transcode, this
 		// mirrors the condition NavicMediaSourceFactory uses to pick its seeking strategy
-		if (skipTranscodeDecisions || !requestedTranscode) {
+		val askServer = requestedTranscode || bitrateKbps < 0
+		if (skipTranscodeDecisions || !askServer) {
 			return PlaybackStream(directUrl, isTranscode = requestedTranscode)
 		}
 
 		val supportedFeatures = features ?: serverInfo().features
 		if (ServerFeature.TRANSCODE_DECISION !in supportedFeatures) {
-			return PlaybackStream(directUrl, isTranscode = true)
+			return PlaybackStream(directUrl, isTranscode = requestedTranscode)
 		}
 
 		val decision = call {
 			client.getTranscodeDecision(
 				id,
 				MediaType.SONG,
-				SubsonicClientInfo.buildClientInfo(bitrateKbps, format)
+				SubsonicClientInfo.buildClientInfo(bitrateKbps.coerceAtLeast(0), format)
 			)
 		}
 		val shouldTranscode = !decision.canDirectPlay &&
@@ -389,11 +390,13 @@ class SubsonicMusicServer(
 					0,
 					decision.transcodeParams!!
 				),
-				isTranscode = true
+				isTranscode = true,
+				container = decision.transcodeStream?.container,
+				bitrateKbps = decision.transcodeStream?.audioBitrate ?: 0
 			)
 		} else {
 			// the requested quality params still make /rest/stream transcode
-			PlaybackStream(directUrl, isTranscode = true)
+			PlaybackStream(directUrl, isTranscode = requestedTranscode)
 		}
 	}
 

@@ -171,8 +171,9 @@ class NavicDataSource(
 								preferenceManager,
 								connectivityManager
 							)
+							val mayTranscode = isTranscode || bitrateKbps < 0
 							val cachedTranscode =
-								if (isTranscode && timeOffsetSeconds == 0) {
+								if (mayTranscode && timeOffsetSeconds == 0) {
 									streamCacheManager.transcodeFileFor(it, bitrateKbps, format)
 								} else {
 									null
@@ -184,16 +185,20 @@ class NavicDataSource(
 									Uri.fromFile(cachedTranscode)
 								}
 
-								!isTranscode -> {
-									cacheKey = streamCacheManager.keyFor(it, bitrateKbps, format)
-									resolveStreamUrl(it).withSeekOffset(timeOffsetSeconds)
-								}
-
 								else -> {
-									// a stream from the start gets written to a whole file so
-									// later plays can be served locally instead of transcoded
-									if (cachedTranscode != null) transcodeFile = cachedTranscode
-									resolveStreamUrl(it).withSeekOffset(timeOffsetSeconds)
+									val resolved = resolveStreamUrl(it)
+									if (isTranscode || (bitrateKbps < 0 && PlaybackTranscodeTracker.isTranscode(
+											it
+										))
+									) {
+										// a stream from the start gets written to a whole file so
+										// later plays can be served locally instead of transcoded
+										if (cachedTranscode != null) transcodeFile = cachedTranscode
+									} else {
+										cacheKey =
+											streamCacheManager.keyFor(it, bitrateKbps, format)
+									}
+									resolved.withSeekOffset(timeOffsetSeconds)
 								}
 							}
 						}

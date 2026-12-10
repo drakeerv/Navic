@@ -32,6 +32,7 @@ import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.manager.session.supportsFeature
+import paige.navic.domain.server.PlaybackStream
 import paige.navic.domain.server.ServerFeature
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource.Companion.buildSongUri
@@ -133,15 +134,11 @@ class LocalMediaServer(
 		if (downloaded != null) return songMime
 		val (bitrateKbps, format) =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
-		if (bitrateKbps <= 0 && format == null) return songMime
-		return when (format?.trim()?.lowercase()) {
-			null -> "audio/mpeg"
-			"opus" -> "audio/ogg"
-			"mp3" -> "audio/mpeg"
-			"aac", "m4a" -> "audio/aac"
-			"flac" -> "audio/flac"
-			"wav" -> "audio/wav"
-			else -> "audio/mpeg"
+		val decided = serverDecision(songId)?.takeIf { it.isTranscode }
+		return when {
+			decided != null -> contentTypeFor(decided.container)
+			bitrateKbps <= 0 && format == null -> songMime
+			else -> contentTypeFor(format)
 		}
 	}
 
@@ -212,6 +209,31 @@ class LocalMediaServer(
 		runCatching { sessionManager.getCoverArtUrl(coverId) }.getOrNull()
 			?.takeIf(::isValidHttpUrl)
 
+	@Volatile
+	private var serverDecision: Pair<String, PlaybackStream?>? = null
+
+	private suspend fun serverDecision(songId: String): PlaybackStream? {
+		val (bitrateKbps, format) =
+			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
+		if (bitrateKbps >= 0) return null
+		serverDecision?.takeIf { it.first == songId }?.let { return it.second }
+
+		val stream = runCatching {
+			sessionManager.provider.getPlaybackStream(songId, bitrateKbps, format)
+		}.getOrNull()
+		serverDecision = songId to stream
+		return stream
+	}
+
+	private fun contentTypeFor(format: String?): String = when (format?.trim()?.lowercase()) {
+		"opus", "ogg" -> "audio/ogg"
+		"mp3" -> "audio/mpeg"
+		"aac", "m4a" -> "audio/aac"
+		"flac" -> "audio/flac"
+		"wav" -> "audio/wav"
+		else -> "audio/mpeg"
+	}
+
 	suspend fun getDirectStreamUrl(songId: String): String? {
 		val (bitrateKbps, format) =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
@@ -280,14 +302,18 @@ class LocalMediaServer(
 		if (songId.isNullOrEmpty()) return response.badRequest("Missing id")
 
 		val song = runCatching { songDao.getSongById(songId) }.getOrNull()
-		val mimeType = song?.mimeType ?: "audio/mpeg"
 
 		val downloaded = runCatching { downloadManager.getDownloadedFilePath(songId) }.getOrNull()
-		if (downloaded != null) return serveFile(File(downloaded), range, mimeType, response)
+		if (downloaded != null) {
+			return serveFile(File(downloaded), range, song?.mimeType ?: "audio/mpeg", response)
+		}
 
 		val (bitrateKbps, format) =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
-		val transcodeRequested = bitrateKbps > 0 || format != null
+		val decided = serverDecision(songId)?.takeIf { it.isTranscode }
+		val mimeType = if (decided != null) contentTypeFor(decided.container) else song?.mimeType
+			?: "audio/mpeg"
+		val transcodeRequested = bitrateKbps > 0 || format != null || decided != null
 		val cachedTranscode = if (transcodeRequested) {
 			streamCacheManager.transcodeFileFor(songId, bitrateKbps, format)
 				.takeIf { it.exists() }
@@ -299,8 +325,9 @@ class LocalMediaServer(
 		}
 
 		val durationSeconds = song?.duration?.inWholeSeconds ?: 0L
-		val estimatedLength = if (bitrateKbps > 0 && durationSeconds > 0) {
-			durationSeconds * bitrateKbps * 125L
+		val targetBitrate = if (bitrateKbps > 0) bitrateKbps else decided?.bitrateKbps ?: 0
+		val estimatedLength = if (targetBitrate > 0 && durationSeconds > 0) {
+			durationSeconds * targetBitrate * 125L
 		} else {
 			null
 		}

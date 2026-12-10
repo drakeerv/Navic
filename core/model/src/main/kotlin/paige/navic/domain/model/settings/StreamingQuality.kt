@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -12,6 +12,10 @@ enum class StreamingQuality(
 	val bitrate: Int,
 	val container: String?
 ) {
+	Automatic(
+		bitrate = -1,
+		container = null
+	),
 	Low(
 		bitrate = 80,
 		container = "opus"
@@ -24,7 +28,7 @@ enum class StreamingQuality(
 		bitrate = 192,
 		container = "opus"
 	),
-	Lossless(
+	Original(
 		bitrate = 0,
 		container = null
 	)

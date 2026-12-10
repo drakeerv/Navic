@@ -50,7 +50,7 @@ const val DEFAULT_LISTENBRAINZ_URL = "https://api.listenbrainz.org"
 
 class PreferenceManager(
 	settings: KmpSettings
-) : BasePreferenceManager(settings) {
+) : BasePreferenceManager(settings, migrations = listOf(::shiftQualityOrdinals)) {
 	var queueInfoType by preference(QueueInfoType.Full)
 	var appIconVariant by preference(AppIconVariant.Default)
 	var font by preference(FontOption.GoogleSans)
@@ -99,8 +99,8 @@ class PreferenceManager(
 	var floatOutputEnabled by preference(false)
 
 	// TODO: better names and strings for these transcoding settings
-	var streamingQualityWifi by preference(StreamingQuality.Lossless)
-	var streamingQualityCellular by preference(StreamingQuality.Lossless)
+	var streamingQualityWifi by preference(StreamingQuality.Automatic)
+	var streamingQualityCellular by preference(StreamingQuality.Automatic)
 	var isAdvancedTranscodingActive by preference(false)
 
 	var customWifiMaxBitrate by preference(0)
@@ -112,7 +112,7 @@ class PreferenceManager(
 	var transcodeCacheMaxMb by preference(64)
 
 	var downloadStorage by preference(DownloadStorage.Internal)
-	var downloadQuality by preference(StreamingQuality.Lossless)
+	var downloadQuality by preference(StreamingQuality.Original)
 	var pauseDownloadsOnMetered by preference(false)
 	var isAdvancedDownloadTranscodingActive by preference(false)
 	var customDownloadMaxBitrate by preference(0)
@@ -204,4 +204,11 @@ class PreferenceManager(
 	var proxyUrl by preference("")
 	var dangerousSslNoopEnabled by preference(false)
 	var cronetEnabled by preference(false)
+}
+
+private fun shiftQualityOrdinals(settings: KmpSettings) {
+	for (key in listOf("streamingQualityWifi", "streamingQualityCellular", "downloadQuality")) {
+		val ordinal = settings.getInt(key, -1)
+		if (ordinal >= 0) settings.putInt(key, ordinal + 1)
+	}
 }

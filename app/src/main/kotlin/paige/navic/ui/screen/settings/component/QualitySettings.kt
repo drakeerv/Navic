@@ -45,26 +45,31 @@ import paige.navic.ui.util.label
 fun StreamingQualityRadioButtons(
 	value: StreamingQuality,
 	enabled: Boolean = true,
+	supportsAutomatic: Boolean = false,
 	onChangeValue: (StreamingQuality) -> Unit
 ) {
-	StreamingQuality.entries.forEachIndexed { index, quality ->
-		val selected = value == quality
+	val qualities =
+		StreamingQuality.entries.filter { supportsAutomatic || it != StreamingQuality.Automatic }
+	val selected = value.takeIf { it in qualities } ?: StreamingQuality.Original
+
+	qualities.forEachIndexed { index, quality ->
+		val isSelected = selected == quality
 
 		SettingsRadioItem(
-			selected = selected,
+			selected = isSelected,
 			onClick = { onChangeValue(quality) },
 			enabled = enabled,
 			content = { Text(quality.label()) },
 			supportingContent = {
 				quality.description()?.let { description ->
-					AnimatedVisibility(visible = selected) {
+					AnimatedVisibility(visible = isSelected) {
 						Text(description)
 					}
 				}
 			},
 			shapes = SegmentedListItemDefaults.segmentedShapes(
 				index = index,
-				count = StreamingQuality.entries.count()
+				count = qualities.count()
 			)
 		)
 	}

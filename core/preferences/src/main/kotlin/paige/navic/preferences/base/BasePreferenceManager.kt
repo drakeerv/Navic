@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -13,11 +13,14 @@ import com.russhwolf.settings.Settings
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
 import kotlinx.serialization.json.Json
+import paige.navic.core.common.util.Logger
 import kotlin.enums.enumEntries
 import kotlin.reflect.KProperty
 
 private typealias Getter<T> = (key: String, defaultValue: T) -> T
 private typealias Setter<T> = (key: String, newValue: T) -> Unit
+
+private const val SETTINGS_VERSION_KEY = "settings_version"
 
 /**
  * Base class for managing preferences.
@@ -30,8 +33,26 @@ abstract class BasePreferenceManager(
 	@PublishedApi
 	internal val settings: Settings,
 	@PublishedApi
-	internal val keyPrefix: String = ""
+	internal val keyPrefix: String = "",
+	migrations: List<(Settings) -> Unit> = emptyList()
 ) {
+	init {
+		val versionKey = keyPrefix + SETTINGS_VERSION_KEY
+		var version = settings.getInt(versionKey, 0)
+
+		migrations.drop(version).forEach { migration ->
+			runCatching { migration(settings) }
+				.onFailure {
+					Logger.e(
+						"PreferenceMigrations",
+						"settings migration ${version + 1} failed",
+						it
+					)
+				}
+			settings.putInt(versionKey, ++version)
+		}
+	}
+
 	protected fun preference(
 		key: String?,
 		defaultValue: String

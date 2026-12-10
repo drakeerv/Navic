@@ -10,7 +10,9 @@ import paige.navic.domain.model.DomainUser
 
 data class PlaybackStream(
 	val url: String,
-	val isTranscode: Boolean
+	val isTranscode: Boolean,
+	val container: String? = null,
+	val bitrateKbps: Int = 0
 )
 
 interface MusicProvider {
