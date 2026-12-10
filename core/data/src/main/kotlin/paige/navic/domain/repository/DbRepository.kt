@@ -546,7 +546,7 @@ class DbRepository(
 			userRating = userRating ?: existing.userRating,
 			playCount = if (playCount == 0) existing.playCount else playCount,
 			averageRating = averageRating ?: existing.averageRating,
-			moods = if (moods.isEmpty()) existing.moods else moods
+			moods = moods.ifEmpty { existing.moods }
 		)
 	}
 

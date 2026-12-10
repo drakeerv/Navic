@@ -16,8 +16,8 @@ import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.repository.DbRepository
 import paige.navic.preferences.PreferenceManager
+import kotlin.time.Duration.Companion.milliseconds
 
-// fills in artist metadata in the background so opening an artist page doesn't have to
 class ArtistMetadataWorker(
 	context: Context,
 	params: WorkerParameters,
@@ -28,7 +28,7 @@ class ArtistMetadataWorker(
 ) : CoroutineWorker(context, params) {
 	private companion object {
 		const val TAG = "ArtistMetadataWorker"
-		const val BATCH_SIZE = 20
+		const val BATCH_SIZE = 100
 		const val REQUEST_SPACING_MS = 2_000L
 	}
 
@@ -43,7 +43,7 @@ class ArtistMetadataWorker(
 
 		for ((index, artist) in artists.withIndex()) {
 			if (isStopped) return Result.success()
-			if (index > 0) delay(REQUEST_SPACING_MS)
+			if (index > 0) delay(REQUEST_SPACING_MS.milliseconds)
 			repository.fetchArtistMetadata(artist.artistId)
 		}
 

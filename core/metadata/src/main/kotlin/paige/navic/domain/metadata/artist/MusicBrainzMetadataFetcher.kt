@@ -126,13 +126,15 @@ class MusicBrainzMetadataFetcher(
 			}
 
 			root["tags"]?.jsonArray
-				?.mapNotNull { it.jsonObject }
+				?.asSequence()
+				?.map { it.jsonObject }
 				?.sortedByDescending {
 					it["count"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
 				}
 				?.mapNotNull { it["name"]?.jsonPrimitive?.contentOrNull?.trim() }
 				?.filter { it.isNotBlank() }
 				?.take(5)
+				?.toList()
 				?.forEach(genres::add)
 
 			val relations = root["relations"]?.jsonArray
