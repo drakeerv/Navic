@@ -787,5 +787,6 @@
 	<string name="info_sync_m3u_playlists">Keep playlists from music folders updated during library scans</string>
 	<string name="title_local_scan_settings">Scan settings</string>
 	<string name="subtitle_sync_failed">Sync failed</string>
+	<string name="subtitle_playlist_by_author">Playlist by %1$s</string>
 
 </resources>

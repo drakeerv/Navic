@@ -9,18 +9,31 @@ package paige.navic.ui.screen.collection.component
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,8 +49,10 @@ import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.sheet.ModalBottomSheet
 import paige.navic.ui.util.EmphasizedDecelerateEasing
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionDetailScreenHeadingRow(
 	collection: DomainSongCollection,
@@ -103,33 +118,110 @@ fun CollectionDetailScreenHeadingRow(
 				is DomainPlaylist -> collection.comment
 			}
 			subtitle?.let { subtitle ->
-				Text(
-					text = subtitle,
-					color = MaterialTheme.colorScheme.primary,
-					modifier = Modifier
-						.clickable(
-							enabled = collection is DomainAlbum,
-							onClick = dropUnlessResumed {
-								(collection as? DomainAlbum)?.artistId?.let { id ->
-									backStack.add(Screen.ArtistDetail(id))
+				if (collection is DomainAlbum) {
+					Text(
+						text = subtitle,
+						color = MaterialTheme.colorScheme.primary,
+						modifier = Modifier
+							.clickable(
+								onClick = dropUnlessResumed {
+									collection.artistId.let { id ->
+										backStack.add(Screen.ArtistDetail(id))
+									}
 								}
-							}
+							)
+							.sizeIn(maxWidth = 300.dp),
+						style = MaterialTheme.typography.bodyMedium,
+						fontFamily = defaultFont(grade = 100, round = 100f),
+						overflow = TextOverflow.Ellipsis,
+						maxLines = 1
+					)
+				} else {
+					val preview = subtitle.replace('\n', ' ')
+					var overflowing by remember(preview) { mutableStateOf(false) }
+					var showDescription by remember(preview) { mutableStateOf(false) }
+					Row(
+						modifier = Modifier.sizeIn(maxWidth = 300.dp),
+						verticalAlignment = Alignment.CenterVertically,
+						horizontalArrangement = Arrangement.spacedBy(4.dp)
+					) {
+						Text(
+							text = preview,
+							color = MaterialTheme.colorScheme.onSurfaceVariant,
+							modifier = Modifier.weight(1f, fill = false),
+							style = MaterialTheme.typography.bodyMedium,
+							fontFamily = defaultFont(grade = 100, round = 100f),
+							overflow = TextOverflow.Ellipsis,
+							maxLines = 1,
+							onTextLayout = { result -> overflowing = result.hasVisualOverflow }
 						)
-						.sizeIn(maxWidth = 300.dp),
-					style = MaterialTheme.typography.bodyMedium,
-					fontFamily = defaultFont(grade = 100, round = 100f),
-					overflow = TextOverflow.Ellipsis,
-					maxLines = 1
-				)
+						if (overflowing) {
+							Text(
+								text = stringResource(R.string.action_more),
+								color = MaterialTheme.colorScheme.primary,
+								style = MaterialTheme.typography.bodyMedium,
+								fontFamily = defaultFont(grade = 100, round = 100f),
+								modifier = Modifier.clickable { showDescription = true }
+							)
+						}
+					}
+					if (showDescription) {
+						ModalBottomSheet(
+							onDismissRequest = { showDescription = false },
+							sheetTitle = collection.name
+						) {
+							SelectionContainer(
+								modifier = Modifier
+									.padding(
+										start = 24.dp,
+										end = 24.dp,
+										bottom = 24.dp
+									)
+									.fillMaxWidth()
+									.verticalScroll(rememberScrollState())
+							) {
+								Text(
+									text = subtitle,
+									modifier = Modifier.fillMaxWidth(),
+									style = MaterialTheme.typography.bodyMedium
+								)
+							}
+						}
+					}
+				}
 			}
 			Text(
-				text = if (collection is DomainAlbum)
-					"${collection.genre ?: stringResource(R.string.info_unknown_genre)} • ${
-						collection.year ?: stringResource(
-							R.string.info_unknown_year
-						)
-					}"
-				else stringResource(R.string.subtitle_playlist),
+				text = buildAnnotatedString {
+					if (collection is DomainAlbum) {
+						"${collection.genre ?: stringResource(R.string.info_unknown_genre)} • ${
+							collection.year ?: stringResource(
+								R.string.info_unknown_year
+							)
+						}"
+					} else {
+						val owner = (collection as DomainPlaylist).owner
+
+						if (owner != null) {
+							val byAuthor = stringResource(
+								R.string.subtitle_playlist_by_author,
+								owner
+							)
+							append(byAuthor)
+							val start = byAuthor.indexOf(owner)
+							if (start >= 0) {
+								addStyle(
+									SpanStyle(color = MaterialTheme.colorScheme.primary),
+									start,
+									start + owner.length
+								)
+							}
+						} else {
+							append(
+								stringResource(R.string.subtitle_playlist)
+							)
+						}
+					}
+				},
 				color = MaterialTheme.colorScheme.onSurfaceVariant,
 				style = MaterialTheme.typography.bodySmall,
 				fontFamily = defaultFont(grade = 100, round = 100f),
