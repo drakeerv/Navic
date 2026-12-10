@@ -34,6 +34,10 @@ sealed class DomainSongListType {
 
 	@Serializable
 	@Immutable
+	data object RecentlyPlayed : DomainSongListType()
+
+	@Serializable
+	@Immutable
 	data class ByGenre(val genre: String) : DomainSongListType()
 
 	@Serializable

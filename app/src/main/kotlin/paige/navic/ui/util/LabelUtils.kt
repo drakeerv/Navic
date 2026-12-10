@@ -85,6 +85,7 @@ fun DomainSongListType.label() = when (this) {
 	is DomainSongListType.ByArtist -> stringResource(R.string.option_sort_by_genre)
 	is DomainSongListType.ByGenre -> stringResource(R.string.option_sort_by_genre)
 	DomainSongListType.FrequentlyPlayed -> stringResource(R.string.option_sort_frequent)
+	DomainSongListType.RecentlyPlayed -> stringResource(R.string.option_sort_recent)
 	DomainSongListType.Newest -> stringResource(R.string.option_sort_newest)
 	DomainSongListType.Random -> stringResource(R.string.option_sort_random)
 	DomainSongListType.Rating -> stringResource(R.string.option_sort_rating)

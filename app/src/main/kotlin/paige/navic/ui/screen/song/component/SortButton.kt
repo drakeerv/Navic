@@ -28,6 +28,7 @@ fun SongListScreenSortButton(
 	val entries = remember {
 		persistentListOf(
 			DomainSongListType.FrequentlyPlayed,
+			DomainSongListType.RecentlyPlayed,
 			DomainSongListType.Newest,
 			DomainSongListType.Random,
 			DomainSongListType.Rating,

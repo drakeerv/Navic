@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import paige.navic.core.common.util.Logger
 import paige.navic.database.entity.QueueSong
 import paige.navic.database.entity.SongEntity
+import paige.navic.database.entity.SongPlayHistoryEntity
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -85,6 +86,9 @@ interface SongDao {
 	@Query("SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity WHERE starredAt IS NOT NULL ORDER BY starredAt DESC, title COLLATE NOCASE LIMIT :limit OFFSET :offset")
 	suspend fun getStarredPlayableSongsPage(limit: Int, offset: Int): List<QueueSong>
 
+	@Query("SELECT SongEntity.songId AS id, SongEntity.title, SongEntity.artistName, SongEntity.artistId, SongEntity.albumTitle, SongEntity.belongsToAlbumId AS albumId, SongEntity.artists, SongEntity.albumArtists, SongEntity.duration, SongEntity.coverArtId, SongEntity.filePath, SongEntity.fileExtension, SongEntity.bitRate, SongEntity.bitDepth, SongEntity.sampleRate, SongEntity.year, SongEntity.playCount, SongEntity.isExternal, SongEntity.explicitStatus, SongEntity.replayGain FROM SongEntity INNER JOIN SongPlayHistoryEntity ON SongPlayHistoryEntity.songId = SongEntity.songId ORDER BY SongPlayHistoryEntity.playedAt DESC, SongEntity.title COLLATE NOCASE LIMIT :limit OFFSET :offset")
+	suspend fun getRecentlyPlayedSongsPage(limit: Int, offset: Int): List<QueueSong>
+
 	@Query("SELECT COUNT(*) FROM SongEntity")
 	suspend fun getSongCount(): Int
 
@@ -96,6 +100,9 @@ interface SongDao {
 
 	@Insert(onConflict = OnConflictStrategy.IGNORE)
 	suspend fun insertSongsIgnoringConflicts(songs: List<SongEntity>)
+
+	@Upsert
+	suspend fun recordPlay(play: SongPlayHistoryEntity)
 
 	@Query("SELECT SUM(playCount) FROM SongEntity")
 	fun getTotalPlayCount(): Flow<Int?>
@@ -227,6 +234,9 @@ interface SongDao {
 
 	@Query("DELETE FROM SongEntity")
 	suspend fun clearAllSongs()
+
+	@Query("DELETE FROM SongPlayHistoryEntity")
+	suspend fun clearAllPlayHistory()
 
 	@Query("SELECT songId FROM SongEntity")
 	suspend fun getAllSongIds(): List<String>

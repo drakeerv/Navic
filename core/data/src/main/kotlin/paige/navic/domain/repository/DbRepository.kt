@@ -662,6 +662,7 @@ class DbRepository(
 		albumDao.clearAllAlbums()
 		playlistDao.clearAllPlaylists()
 		songDao.clearAllSongs()
+		songDao.clearAllPlayHistory()
 		genreDao.clearAllGenres()
 		artistDao.clearAllArtists()
 		radioDao.clearAllRadios()

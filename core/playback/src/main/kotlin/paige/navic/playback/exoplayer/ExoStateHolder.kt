@@ -475,7 +475,8 @@ class ExoStateHolder(
 			syncActions,
 			sessionManager,
 			preferenceManager,
-			scrobbleService
+			scrobbleService,
+			songDao
 		)
 		recommenderFeedbackTracker = RecommenderFeedbackTracker(
 			routingPlayer,

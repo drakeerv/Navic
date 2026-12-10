@@ -17,6 +17,8 @@ import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import paige.navic.database.dao.SongDao
+import paige.navic.database.entity.SongPlayHistoryEntity
 import paige.navic.database.entity.SyncActionType
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
@@ -31,6 +33,7 @@ import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class ScrobbleExoListener(
 	private val player: Player,
@@ -38,12 +41,14 @@ class ScrobbleExoListener(
 	val syncManager: SyncActionQueue,
 	val sessionManager: SessionManager,
 	val preferenceManager: PreferenceManager,
-	val scrobbleService: ScrobbleService
+	val scrobbleService: ScrobbleService,
+	private val songDao: SongDao
 ) : Player.Listener {
 	private var currentMediaId: String? = null
 	private var hasScrobbledCurrent = false
 	private var hasSentNowPlaying = false
 	private var hasRecordedLocalPlay = false
+	private var hasRecordedPlay = false
 	private var progressJob: Job? = null
 	private var accumulatedPlayTime: Long = 0
 	private val scope = CoroutineScope(Dispatchers.IO)
@@ -110,14 +115,26 @@ class ScrobbleExoListener(
 		}
 	}
 
+	private fun recordPlayHistory(songId: String?, playedAt: Instant = Clock.System.now()) {
+		if (songId == null || hasRecordedPlay) return
+		hasRecordedPlay = true
+		scope.launch {
+			runCatching {
+				songDao.recordPlay(SongPlayHistoryEntity(songId, playedAt))
+			}
+		}
+	}
+
 	private fun recordLocalPlay(songId: String?) {
 		if (songId == null || hasRecordedLocalPlay || !sessionManager.isLocal()) return
 		if (accumulatedPlayTime < LOCAL_PLAY_MINIMUM_MS) return
 		hasRecordedLocalPlay = true
+		val playedAt = Clock.System.now()
+		recordPlayHistory(songId, playedAt)
 		val playHistory = sessionManager.provider as? PlayHistoryRecorder ?: return
 		scope.launch {
 			runCatching {
-				playHistory.recordPlay(songId, Clock.System.now())
+				playHistory.recordPlay(songId, playedAt)
 			}
 		}
 	}
@@ -150,6 +167,7 @@ class ScrobbleExoListener(
 		hasScrobbledCurrent = false
 		hasSentNowPlaying = false
 		hasRecordedLocalPlay = false
+		hasRecordedPlay = false
 		accumulatedPlayTime = 0
 		progressJob?.cancel()
 
@@ -222,6 +240,7 @@ class ScrobbleExoListener(
 		val isValidSong = duration >= preferenceManager.minDurationToScrobble * 1000
 
 		if (isValidSong && playedEnoughPercent) {
+			recordPlayHistory(currentMediaId)
 			scrobbleSubmission(currentMediaId)
 			hasScrobbledCurrent = true
 		}

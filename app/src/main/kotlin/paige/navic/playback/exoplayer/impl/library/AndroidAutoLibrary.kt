@@ -60,6 +60,10 @@ class AndroidAutoLibrary(
 				FREQUENT_ALBUMS_ID, application.getString(R.string.option_sort_frequent)
 			)
 
+			id == RECENT_SONGS_ID -> browsable(
+				RECENT_SONGS_ID, application.getString(R.string.option_sort_recent)
+			)
+
 			id == STARRED_SONGS_ID -> browsable(
 				STARRED_SONGS_ID, application.getString(R.string.title_songs)
 			)
@@ -124,6 +128,10 @@ class AndroidAutoLibrary(
 					FREQUENT_ALBUMS_ID,
 					title = application.getString(R.string.option_sort_frequent)
 				),
+				browsable(
+					RECENT_SONGS_ID,
+					title = application.getString(R.string.option_sort_recent)
+				),
 				browsable(ARTISTS_ID, title = application.getString(R.string.title_artists)),
 				browsable(ALBUMS_ID, title = application.getString(R.string.title_albums)),
 				browsable(SONGS_ID, title = application.getString(R.string.title_songs)),
@@ -141,6 +149,9 @@ class AndroidAutoLibrary(
 
 			FREQUENT_ALBUMS_ID -> albumDao.getFrequentAlbumsPage(pageLimit, 0)
 				.map { it.toBrowsable() }
+
+			RECENT_SONGS_ID -> songDao.getRecentlyPlayedSongsPage(pageLimit, 0)
+				.map { it.toMediaItem(application) }
 
 			STARRED_ID -> listOf(
 				browsable(STARRED_SONGS_ID, title = application.getString(R.string.title_songs)),
@@ -276,6 +287,10 @@ class AndroidAutoLibrary(
 				songDao.getStarredPlayableSongsPage(maxQueueSize, 0)
 			}
 
+			mediaId == RECENT_SONGS_ID -> {
+				songDao.getRecentlyPlayedSongsPage(maxQueueSize, 0)
+			}
+
 			mediaId == SONGS_ID -> {
 				songDao.getPlayableSongsPage(maxQueueSize, 0)
 			}
@@ -369,6 +384,7 @@ class AndroidAutoLibrary(
 		private const val NEWEST_ALBUMS_ID = "home_newest"
 		private const val RANDOM_ALBUMS_ID = "home_random"
 		private const val FREQUENT_ALBUMS_ID = "home_frequent"
+		private const val RECENT_SONGS_ID = "home_recent_songs"
 		private const val STARRED_ID = "home_starred"
 		private const val STARRED_SONGS_ID = "home_starred_songs"
 		private const val STARRED_ALBUMS_ID = "home_starred_albums"

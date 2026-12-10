@@ -50,10 +50,11 @@ import paige.navic.database.entity.PlaylistEntity
 import paige.navic.database.entity.PlaylistSongCrossRef
 import paige.navic.database.entity.RadioEntity
 import paige.navic.database.entity.SongEntity
+import paige.navic.database.entity.SongPlayHistoryEntity
 import paige.navic.database.entity.SyncActionEntity
 
 @Database(
-	version = 41,
+	version = 42,
 	entities = [
 		AlbumEntity::class,
 		ArtistEntity::class,
@@ -76,6 +77,7 @@ import paige.navic.database.entity.SyncActionEntity
 		PendingScrobbleEntity::class,
 		RadioEntity::class,
 		SongEntity::class,
+		SongPlayHistoryEntity::class,
 		SyncActionEntity::class
 	],
 	autoMigrations = [
@@ -95,7 +97,8 @@ import paige.navic.database.entity.SyncActionEntity
 		AutoMigration(from = 37, to = 38),
 		AutoMigration(from = 38, to = 39, spec = ArtistMetadataColumns::class),
 		AutoMigration(from = 39, to = 40),
-		AutoMigration(from = 40, to = 41, spec = ArtistBiographyColumns::class)
+		AutoMigration(from = 40, to = 41, spec = ArtistBiographyColumns::class),
+		AutoMigration(from = 41, to = 42)
 	]
 )
 @ColumnTypeConverters(Converters::class)
