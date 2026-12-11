@@ -101,6 +101,9 @@ interface SongDao {
 	@Insert(onConflict = OnConflictStrategy.IGNORE)
 	suspend fun insertSongsIgnoringConflicts(songs: List<SongEntity>)
 
+	@Query("UPDATE SongEntity SET coverArtId = (SELECT AlbumEntity.coverArtId FROM AlbumEntity WHERE AlbumEntity.albumId = SongEntity.belongsToAlbumId) WHERE belongsToAlbumId IS NOT NULL AND (coverArtId IS NULL OR coverArtId = '' OR coverArtId LIKE 'al-%') AND EXISTS (SELECT 1 FROM AlbumEntity WHERE AlbumEntity.albumId = SongEntity.belongsToAlbumId AND AlbumEntity.coverArtId IS NOT NULL AND AlbumEntity.coverArtId != '')")
+	suspend fun backfillAlbumCoverArtIds()
+
 	@Upsert
 	suspend fun recordPlay(play: SongPlayHistoryEntity)
 

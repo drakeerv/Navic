@@ -163,9 +163,17 @@ class DbRepository(
 		onProgress: suspend (SyncProgressStatus) -> Unit
 	): Pair<Set<String>, Set<String>> {
 		val bulk = server as? BulkLibraryServer
-		if (bulk != null) return syncLibraryBulk(bulk, onProgress)
+		val result = if (bulk != null) {
+			syncLibraryBulk(bulk, onProgress)
+		} else {
+			syncLibraryPerAlbum(onProgress)
+		}
 
-		return syncLibraryPerAlbum(onProgress)
+		// navidrome only reports a song's own cover, so songs without embedded art
+		// have no cover until they inherit their album's
+		songDao.backfillAlbumCoverArtIds()
+
+		return result
 	}
 
 	private suspend fun syncLibraryPerAlbum(
