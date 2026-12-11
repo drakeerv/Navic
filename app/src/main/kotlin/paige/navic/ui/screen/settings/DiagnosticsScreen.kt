@@ -52,56 +52,67 @@ fun SettingsDiagnosticsScreen() {
 	val memoryInfo = remember { viewModel.getMemoryInfo() }
 	val usedMemory = remember { viewModel.getUsedVmMemory() }
 
-	val deviceStats = buildList {
-		add(stringResource(R.string.info_diagnostics_android_sdk) to Build.VERSION.SDK_INT)
-		add(stringResource(R.string.info_diagnostics_device) to Build.DEVICE)
-		add(stringResource(R.string.info_diagnostics_model) to Build.MODEL)
-		add(stringResource(R.string.info_diagnostics_brand) to Build.BRAND)
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-			add(stringResource(R.string.info_diagnostics_soc_model) to Build.SOC_MODEL)
+	val deviceStats = remember {
+		buildList {
+			add(R.string.info_diagnostics_android_sdk to Build.VERSION.SDK_INT)
+			add(R.string.info_diagnostics_device to Build.DEVICE)
+			add(R.string.info_diagnostics_model to Build.MODEL)
+			add(R.string.info_diagnostics_brand to Build.BRAND)
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+				add(R.string.info_diagnostics_soc_model to Build.SOC_MODEL)
+			}
+			add(R.string.info_diagnostics_total_memory to memoryInfo.totalMem.toFileSize())
+			add(R.string.info_diagnostics_used_memory to usedMemory)
+			add(R.string.info_diagnostics_user_is_monkey to ActivityManager.isUserAMonkey())
 		}
-		add(stringResource(R.string.info_diagnostics_total_memory) to memoryInfo.totalMem.toFileSize())
-		add(stringResource(R.string.info_diagnostics_used_memory) to usedMemory)
-		add(stringResource(R.string.info_diagnostics_user_is_monkey) to ActivityManager.isUserAMonkey())
 	}
-	val libraryStats = buildList {
-		add(stringResource(R.string.info_diagnostics_song_count) to songCount)
-		add(stringResource(R.string.info_diagnostics_album_count) to albumCount)
-		add(stringResource(R.string.info_diagnostics_playlist_count) to playlistCount)
+	val libraryStats = remember(songCount, albumCount, playlistCount) {
+		buildList {
+			add(R.string.info_diagnostics_song_count to songCount)
+			add(R.string.info_diagnostics_album_count to albumCount)
+			add(R.string.info_diagnostics_playlist_count to playlistCount)
+		}
 	}
 
 	Scaffold(
 		topBar = {
-			NestedTopBar(title = { Text(stringResource(R.string.title_diagnostics)) }, actions = {
-				TopBarButton(
-					onClick = {
-						val string = buildString {
-							append(deviceStats.joinToString("\n") { (key, value) ->
-								"$key: $value"
-							})
-							append("\n")
-							append(libraryStats.joinToString("\n") { (key, value) ->
-								"$key: $value"
-							})
+			NestedTopBar(
+				title = { Text(stringResource(R.string.title_diagnostics)) },
+				actions = {
+					TopBarButton(
+						onClick = {
+							val string = buildString {
+								append(deviceStats.joinToString("\n") { (key, value) ->
+									"$key: $value"
+								})
+								append("\n")
+								append(libraryStats.joinToString("\n") { (key, value) ->
+									"$key: $value"
+								})
+							}
+							clipboardManager.setText(AnnotatedString(string))
 						}
-						clipboardManager.setText(AnnotatedString(string))
-					}) {
-					Icon(
-						imageVector = Icons.Outlined.Copy,
-						contentDescription = stringResource(R.string.action_copy)
-					)
+					) {
+						Icon(
+							imageVector = Icons.Outlined.Copy,
+							contentDescription = stringResource(R.string.action_copy)
+						)
+					}
 				}
-			})
-		}) { innerPadding ->
+			)
+		}
+	) { innerPadding ->
 		Column(
-			modifier = Modifier.padding(innerPadding).verticalScroll(rememberScrollState())
+			modifier = Modifier
+				.padding(innerPadding)
+				.verticalScroll(rememberScrollState())
 				.padding(horizontal = 16.dp),
 			verticalArrangement = Arrangement.spacedBy(SettingsGroupDefaults.GapBetweenGroups)
 		) {
 			SettingsGroup {
 				deviceStats.forEachIndexed { index, (key, value) ->
 					SegmentedListItem(
-						content = { Text(key) },
+						content = { Text(stringResource(key)) },
 						supportingContent = { Text("$value") },
 						shapes = SegmentedListItemDefaults.segmentedShapes(index, deviceStats.size)
 					)
@@ -111,7 +122,7 @@ fun SettingsDiagnosticsScreen() {
 			SettingsGroup {
 				libraryStats.forEachIndexed { index, (key, value) ->
 					SegmentedListItem(
-						content = { Text(key) },
+						content = { Text(stringResource(key)) },
 						supportingContent = { Text("$value") },
 						shapes = SegmentedListItemDefaults.segmentedShapes(index, libraryStats.size)
 					)
