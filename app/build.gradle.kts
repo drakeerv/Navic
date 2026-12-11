@@ -7,12 +7,6 @@
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 
-/*
- * Navic - https://codeberg.org/paige/Navic
- * Copyright (c) 2026 paige & contributors
- * SPDX-License-Identifier: GPL-3.0-only
- */
-
 plugins {
 	alias(libs.plugins.navic.application)
 	alias(libs.plugins.navic.application.compose)

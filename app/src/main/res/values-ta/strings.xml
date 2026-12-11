@@ -1,11 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
+  ~ SPDX-License-Identifier: GPL-3.0-only
+  -->
+
 <resources>
-    <string name="title_settings">அமைப்புகள்</string>
-    <string name="title_appearance">தோற்றம்</string>
-    <string name="title_search">தேடுக</string>
-    <string name="title_library">லைப்ரரி</string>
-    <string name="title_playlists">பிளேலிஸ்ட்ஸ்</string>
-    <string name="title_account">கணக்கு</string>
-    <string name="title_behaviour">நடத்தை</string>
-    <string name="title_playback">பிளேபேக்</string>
+	<string name="title_settings">அமைப்புகள்</string>
+	<string name="title_appearance">தோற்றம்</string>
+	<string name="title_search">தேடுக</string>
+	<string name="title_library">லைப்ரரி</string>
+	<string name="title_playlists">பிளேலிஸ்ட்ஸ்</string>
+	<string name="title_account">கணக்கு</string>
+	<string name="title_behaviour">நடத்தை</string>
+	<string name="title_playback">பிளேபேக்</string>
 </resources>
