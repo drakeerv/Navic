@@ -153,6 +153,10 @@ sealed interface Screen : NavKey {
 
 		@Immutable
 		@Serializable
+		data object Diagnostics : Settings
+
+		@Immutable
+		@Serializable
 		data object BottomAppBar : Settings
 
 		@Immutable

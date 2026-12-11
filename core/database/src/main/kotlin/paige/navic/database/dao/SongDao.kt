@@ -90,7 +90,7 @@ interface SongDao {
 	suspend fun getRecentlyPlayedSongsPage(limit: Int, offset: Int): List<QueueSong>
 
 	@Query("SELECT COUNT(*) FROM SongEntity")
-	suspend fun getSongCount(): Int
+	fun getSongCountFlow(): Flow<Int>
 
 	@Upsert
 	suspend fun insertSong(song: SongEntity)

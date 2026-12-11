@@ -15,6 +15,7 @@ import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
 import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
 import paige.navic.core.common.util.Logger
 import paige.navic.database.entity.PendingPlaylistEntryEntity
 import paige.navic.database.entity.PlaylistEntity
@@ -40,7 +41,7 @@ interface PlaylistDao {
 	suspend fun getPlaylistsPage(limit: Int, offset: Int): List<PlaylistEntity>
 
 	@Query("SELECT COUNT(*) FROM PlaylistEntity")
-	suspend fun getPlaylistCount(): Int
+	fun getPlaylistCountFlow(): Flow<Int>
 
 	@Insert(onConflict = OnConflictStrategy.REPLACE)
 	suspend fun insertPlaylist(playlist: PlaylistEntity)

@@ -92,7 +92,7 @@ fun SettingsDeveloperScreen() {
 							preferenceManager.shushQueueDuplicateDialog = false
 						},
 						content = { Text(stringResource(R.string.action_reset_dont_show_agains)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 2)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 3)
 					)
 
 					SettingsNavItem(
@@ -104,7 +104,19 @@ fun SettingsDeveloperScreen() {
 							}
 						},
 						content = { Text(stringResource(R.string.title_logs)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 2)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 3)
+					)
+
+					SettingsNavItem(
+						onClick = dropUnlessResumed {
+							backStack.lastOrNull()?.let {
+								if (it is Screen.Settings.Developer) {
+									backStack.add(Screen.Settings.Diagnostics)
+								}
+							}
+						},
+						content = { Text(stringResource(R.string.title_diagnostics)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 3)
 					)
 				}
 

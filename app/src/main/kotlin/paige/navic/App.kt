@@ -144,6 +144,7 @@ import paige.navic.ui.screen.settings.SettingsConnectionOptionsScreen
 import paige.navic.ui.screen.settings.SettingsCustomHeadersScreen
 import paige.navic.ui.screen.settings.SettingsDataStorageScreen
 import paige.navic.ui.screen.settings.SettingsDeveloperScreen
+import paige.navic.ui.screen.settings.SettingsDiagnosticsScreen
 import paige.navic.ui.screen.settings.SettingsDownloadQualityScreen
 import paige.navic.ui.screen.settings.SettingsEqualizerScreen
 import paige.navic.ui.screen.settings.SettingsLocalLibraryScreen
@@ -614,6 +615,9 @@ private fun entryProvider(
 		}
 		entry<Screen.Settings.Developer>(metadata = detailPane("settings")) {
 			SettingsDeveloperScreen()
+		}
+		entry<Screen.Settings.Diagnostics> {
+			SettingsDiagnosticsScreen()
 		}
 		entry<Screen.Settings.About>(metadata = detailPane("settings")) {
 			SettingsAboutScreen()

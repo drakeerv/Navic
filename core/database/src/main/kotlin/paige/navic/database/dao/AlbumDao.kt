@@ -33,6 +33,10 @@ interface AlbumDao {
 
 	@Transaction
 	@Query("SELECT COUNT(albumId) FROM AlbumEntity")
+	fun getAlbumCountFlow(): Flow<Int>
+
+	@Transaction
+	@Query("SELECT COUNT(albumId) FROM AlbumEntity")
 	suspend fun getAlbumCount(): Int
 
 	@Transaction

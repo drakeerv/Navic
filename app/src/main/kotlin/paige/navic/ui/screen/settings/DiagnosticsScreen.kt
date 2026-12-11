@@ -1,0 +1,133 @@
+/*
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package paige.navic.ui.screen.settings
+
+import android.app.ActivityManager
+import android.os.Build
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
+import paige.navic.R
+import paige.navic.core.common.util.toFileSize
+import paige.navic.core.ui.component.SegmentedListItem
+import paige.navic.core.ui.component.SegmentedListItemDefaults
+import paige.navic.core.ui.component.toolbar.NestedTopBar
+import paige.navic.core.ui.component.toolbar.TopBarButton
+import paige.navic.icons.Icons
+import paige.navic.icons.outlined.Copy
+import paige.navic.ui.screen.settings.component.SettingsGroup
+import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
+import paige.navic.ui.screen.settings.viewmodel.DiagnosticsViewModel
+
+@Composable
+fun SettingsDiagnosticsScreen() {
+	@Suppress("DEPRECATION")
+	val clipboardManager = LocalClipboardManager.current
+
+	val viewModel = koinViewModel<DiagnosticsViewModel>()
+
+	val songCount by viewModel.songCount.collectAsStateWithLifecycle(0)
+	val albumCount by viewModel.albumCount.collectAsStateWithLifecycle(0)
+	val playlistCount by viewModel.playlistCount.collectAsStateWithLifecycle(0)
+
+	val memoryInfo = remember { viewModel.getMemoryInfo() }
+	val usedMemory = remember { viewModel.getUsedVmMemory() }
+
+	val deviceStats = remember {
+		buildList {
+			add("Android SDK" to Build.VERSION.SDK_INT)
+			add("Device" to Build.DEVICE)
+			add("Model" to Build.MODEL)
+			add("Brand" to Build.BRAND)
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+				add("SOC Model" to Build.SOC_MODEL)
+			}
+			add("Total memory" to memoryInfo.totalMem.toFileSize())
+			add("Used memory" to usedMemory)
+			add("Is user a monkey" to ActivityManager.isUserAMonkey())
+		}
+	}
+	val libraryStats = remember(songCount, albumCount, playlistCount) {
+		buildList {
+			add("Song count" to songCount)
+			add("Album count" to albumCount)
+			add("Playlist count" to playlistCount)
+		}
+	}
+
+	Scaffold(
+		topBar = {
+			NestedTopBar(
+				title = { Text(stringResource(R.string.title_diagnostics)) },
+				actions = {
+					TopBarButton(
+						onClick = {
+							val string = buildString {
+								append(deviceStats.joinToString("\n") { (key, value) ->
+									"$key: $value"
+								})
+								append("\n")
+								append(libraryStats.joinToString("\n") { (key, value) ->
+									"$key: $value"
+								})
+							}
+							clipboardManager.setText(AnnotatedString(string))
+						}
+					) {
+						Icon(
+							imageVector = Icons.Outlined.Copy,
+							contentDescription = stringResource(R.string.action_copy)
+						)
+					}
+				}
+			)
+		}
+	) { innerPadding ->
+		Column(
+			modifier = Modifier
+				.padding(innerPadding)
+				.verticalScroll(rememberScrollState())
+				.padding(horizontal = 16.dp),
+			verticalArrangement = Arrangement.spacedBy(SettingsGroupDefaults.GapBetweenGroups)
+		) {
+			SettingsGroup {
+				deviceStats.forEachIndexed { index, (key, value) ->
+					SegmentedListItem(
+						content = { Text(key) },
+						supportingContent = { Text("$value") },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index, deviceStats.size)
+					)
+				}
+			}
+
+			SettingsGroup {
+				libraryStats.forEachIndexed { index, (key, value) ->
+					SegmentedListItem(
+						content = { Text(key) },
+						supportingContent = { Text("$value") },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index, libraryStats.size)
+					)
+				}
+			}
+		}
+	}
+}

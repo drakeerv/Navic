@@ -25,6 +25,7 @@
 	<string name="title_cache">Cache</string>
 	<string name="title_danger_zone">Danger zone</string>
 	<string name="title_developer">Developer options</string>
+	<string name="title_diagnostics">Diagnostics</string>
 	<string name="title_about">About</string>
 	<string name="title_delete_playlist">Delete playlist?</string>
 	<string name="title_delete_share">Delete share?</string>
