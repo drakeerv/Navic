@@ -51,7 +51,6 @@ import paige.navic.core.navigation.navigate
 import paige.navic.domain.model.settings.NavbarConfig
 import paige.navic.domain.model.settings.NavbarTab
 import paige.navic.icons.Icons
-import paige.navic.icons.filled.Note
 import paige.navic.icons.outlined.Menu
 import paige.navic.icons.outlined.MenuOpen
 import paige.navic.playback.PlayerRepository
@@ -164,13 +163,6 @@ private fun SideBarMiniPlayer(
 					contentDescription = song?.title,
 					shape = RoundedCornerShape(12.dp)
 				)
-				if (song?.coverArtId == null) {
-					Icon(
-						imageVector = Icons.Filled.Note,
-						contentDescription = null,
-						tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
-					)
-				}
 			}
 			AnimatedVisibility(
 				visible = railExpanded,

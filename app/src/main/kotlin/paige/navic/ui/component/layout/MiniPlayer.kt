@@ -55,7 +55,6 @@ import paige.navic.core.ui.component.MarqueeText
 import paige.navic.domain.model.settings.MiniPlayerProgressStyle
 import paige.navic.domain.model.settings.MiniPlayerStyle
 import paige.navic.icons.Icons
-import paige.navic.icons.filled.Note
 import paige.navic.icons.filled.SkipNext
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
@@ -222,13 +221,6 @@ fun MiniPlayer(
 					coverArtId = song?.coverArtId,
 					shape = coverArtShape
 				)
-				if (song?.coverArtId == null) {
-					Icon(
-						imageVector = Icons.Filled.Note,
-						contentDescription = null,
-						tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
-					)
-				}
 				this@Row.AnimatedVisibility(
 					visible = playerState.isLoading,
 					modifier = Modifier.matchParentSize(),
