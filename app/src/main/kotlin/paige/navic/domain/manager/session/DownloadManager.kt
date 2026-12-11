@@ -40,6 +40,7 @@ import paige.navic.domain.download.DownloadingSong
 import paige.navic.domain.manager.runtime.NotificationIds
 import paige.navic.domain.manager.runtime.NotificationManager
 import paige.navic.domain.manager.runtime.StorageManager
+import paige.navic.domain.manager.runtime.StorageOperationState
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.domain.work.DownloadMigrationWorker
 import paige.navic.domain.work.DownloadWorker
@@ -328,14 +329,25 @@ class DownloadManager(
 	fun clearAllDownloads() {
 		isDownloadingLibrary.value = false
 		libraryDownloadProgress.value = 0f
-
 		scope.launch {
 			cancelActiveDownloadsInternal()
-			storageManager.clearDownloads()
 			storageManager.clearCoverArts()
 			downloadDao.clearAllDownloads()
-			Logger.i("DownloadManager", "cleared all downloads")
+			storageManager.clearDownloads().collect {
+				Logger.i("DownloadManager", "$it")
+			}
 		}
+	}
+
+	fun clearAllDownloadsFlow(): Flow<StorageOperationState> {
+		isDownloadingLibrary.value = false
+		libraryDownloadProgress.value = 0f
+		scope.launch {
+			cancelActiveDownloadsInternal()
+			storageManager.clearCoverArts()
+			downloadDao.clearAllDownloads()
+		}
+		return storageManager.clearDownloads()
 	}
 
 	fun migrateDownloads(target: DownloadStorage) {
