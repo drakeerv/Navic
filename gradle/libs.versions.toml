@@ -9,23 +9,24 @@ junit = "4.13.2"
 juniversalchardet = "2.5.2"
 jsoup = "1.24.1"
 kxml2 = "2.3.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # Androidx
 androidx-activity = "1.13.0"
-androidx-lifecycle = "2.11.0"
+androidx-lifecycle = "2.11.1"
 androidx-datastore = "1.3.0"
 androidx-room3 = "3.0.3"
-androidx-navigation3 = "1.3.0-alpha01"
+androidx-navigation3 = "1.3.0-alpha06"
 androidx-media3 = "1.11.1"
 androidx-glance = "1.3.0-alpha02"
 androidx-work = "2.12.0"
 androidx-core = "1.19.1"
-androidx-room = "2.7.0"
+# TODO: why the fuck is there 2 room versions
+androidx-room = "2.8.5"
 
 # Compose/UI
-compose = "1.13.0-beta02"
-material3 = "1.5.0-beta02"
+compose = "1.14.0-alpha02"
+material3 = "1.5.0"
 #noinspection GradleDependency,NewerVersionAvailable do not update this to alpha05 it makes the detail pane always visible
 material3-adaptive = "1.3.0-alpha04"
 
@@ -33,18 +34,18 @@ material3-adaptive = "1.3.0-alpha04"
 kmpalette = "3.1.0"
 
 # Networking
-ktor = "3.6.1"
-coil = "3.6.3"
+ktor = "3.6.2"
+coil = "3.7.0"
 jellyfin-sdk = "1.9.4"
 
 # Misc
 koin = "4.2.2"
 kotlinxCoroutines = "1.11.0"
-mockk = "1.14.12"
+mockk = "1.14.13"
 pagingCommon = "3.5.3"
 playServicesCronet = "18.1.1"
 recyclerview = "1.4.0"
-robolectric = "4.18"
+robolectric = "4.18.1"
 fcast = "0.6.1"
 jna = "5.19.1"
 eddsa = "0.3.0"
@@ -70,7 +71,7 @@ androidx-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmode
 androidx-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidx-lifecycle" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
-androidx-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics", version = "1.12.1" }
+androidx-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics", version = "1.13.1" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.7.1" }
 androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "androidx-room3" }
 androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "androidx-room3" }
