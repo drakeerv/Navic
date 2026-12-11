@@ -40,6 +40,7 @@ import paige.navic.ui.screen.settings.component.SettingsChoiceItem
 import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 import paige.navic.ui.screen.settings.component.SettingsNavItem
+import paige.navic.ui.screen.settings.component.SettingsSliderItem
 import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.screen.settings.dialog.LyricsPrioritySheet
 import paige.navic.ui.screen.settings.dialog.NowPlayingSliderStyleDialog
@@ -118,38 +119,46 @@ fun SettingsNowPlayingScreen() {
 						checked = preferenceManager.lyricsAutoscroll,
 						onCheckedChange = { preferenceManager.lyricsAutoscroll = it },
 						content = { Text(stringResource(R.string.option_lyrics_autoscroll)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 8)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.lyricsBeatByBeat,
 						onCheckedChange = { preferenceManager.lyricsBeatByBeat = it },
 						content = { Text(stringResource(R.string.option_lyrics_beat_by_beat)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 8)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.lyricsFakeBeatByBeat,
 						onCheckedChange = { preferenceManager.lyricsFakeBeatByBeat = it },
 						content = { Text(stringResource(R.string.option_lyrics_fake_beat_by_beat)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_lyrics_fake_beat_by_beat)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 8)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.lyricsKeepAlive,
 						onCheckedChange = { preferenceManager.lyricsKeepAlive = it },
 						content = { Text(stringResource(R.string.option_lyrics_keep_alive)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 8)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.lyricsBlur,
 						onCheckedChange = { preferenceManager.lyricsBlur = it },
 						content = { Text(stringResource(R.string.option_lyrics_blur)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 8)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.lyricsBrightInactive,
 						onCheckedChange = { preferenceManager.lyricsBrightInactive = it },
 						content = { Text(stringResource(R.string.option_lyrics_bright_inactive)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 6, count = 7)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 6, count = 8)
+					)
+					SettingsSliderItem(
+						value = preferenceManager.lyricsOffsetMs.toFloat(),
+						onValueChange = { preferenceManager.lyricsOffsetMs = it.toInt() },
+						valueRange = -5000f..5000f,
+						content = { Text(stringResource(R.string.option_lyrics_offset)) },
+						trailingContent = { Text("${preferenceManager.lyricsOffsetMs}ms".padStart(7)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 7, count = 8)
 					)
 				}
 

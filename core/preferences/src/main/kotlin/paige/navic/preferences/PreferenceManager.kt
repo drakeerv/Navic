@@ -78,6 +78,7 @@ class PreferenceManager(
 	var lyricsKeepAlive by preference(true)
 	var lyricsBlur by preference(false)
 	var lyricsBrightInactive by preference(false)
+	var lyricsOffsetMs by preference(250)
 	var enableScrobbling by preference(true)
 	var scrobbleToServer by preference(true)
 	var scrobblePercentage by preference(.5f)

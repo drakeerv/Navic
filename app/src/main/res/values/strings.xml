@@ -218,6 +218,7 @@
 	<string name="option_lyrics_autoscroll">Auto-scrolling view</string>
 	<string name="option_lyrics_beat_by_beat">Beat-by-beat sync mode</string>
 	<string name="option_lyrics_fake_beat_by_beat">Fake beat-by-beat effect</string>
+	<string name="option_lyrics_offset">Lyric timing offset</string>
 	<string name="option_sort_random">Random</string>
 	<string name="option_sort_newest">Recently added</string>
 	<string name="option_sort_rating">Rating</string>

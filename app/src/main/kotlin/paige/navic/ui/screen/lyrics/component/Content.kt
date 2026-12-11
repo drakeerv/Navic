@@ -77,7 +77,7 @@ fun LyricsScreenContent(
 
 	if (lyrics.isNullOrEmpty()) return LyricsScreenPlaceholder(onRefresh = onRefresh)
 
-	val anticipationOffset = 250.milliseconds
+	val anticipationOffset = preferenceManager.lyricsOffsetMs.milliseconds
 	val activeIndex = if (isSynced) {
 		lyrics.indexOfLast { line ->
 			val time = line.time
