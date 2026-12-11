@@ -52,60 +52,49 @@ fun SettingsDiagnosticsScreen() {
 	val memoryInfo = remember { viewModel.getMemoryInfo() }
 	val usedMemory = remember { viewModel.getUsedVmMemory() }
 
-	val deviceStats = remember {
-		buildList {
-			add("Android SDK" to Build.VERSION.SDK_INT)
-			add("Device" to Build.DEVICE)
-			add("Model" to Build.MODEL)
-			add("Brand" to Build.BRAND)
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-				add("SOC Model" to Build.SOC_MODEL)
-			}
-			add("Total memory" to memoryInfo.totalMem.toFileSize())
-			add("Used memory" to usedMemory)
-			add("Is user a monkey" to ActivityManager.isUserAMonkey())
+	val deviceStats = buildList {
+		add(stringResource(R.string.info_diagnostics_android_sdk) to Build.VERSION.SDK_INT)
+		add(stringResource(R.string.info_diagnostics_device) to Build.DEVICE)
+		add(stringResource(R.string.info_diagnostics_model) to Build.MODEL)
+		add(stringResource(R.string.info_diagnostics_brand) to Build.BRAND)
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			add(stringResource(R.string.info_diagnostics_soc_model) to Build.SOC_MODEL)
 		}
+		add(stringResource(R.string.info_diagnostics_total_memory) to memoryInfo.totalMem.toFileSize())
+		add(stringResource(R.string.info_diagnostics_used_memory) to usedMemory)
+		add(stringResource(R.string.info_diagnostics_user_is_monkey) to ActivityManager.isUserAMonkey())
 	}
-	val libraryStats = remember(songCount, albumCount, playlistCount) {
-		buildList {
-			add("Song count" to songCount)
-			add("Album count" to albumCount)
-			add("Playlist count" to playlistCount)
-		}
+	val libraryStats = buildList {
+		add(stringResource(R.string.info_diagnostics_song_count) to songCount)
+		add(stringResource(R.string.info_diagnostics_album_count) to albumCount)
+		add(stringResource(R.string.info_diagnostics_playlist_count) to playlistCount)
 	}
 
 	Scaffold(
 		topBar = {
-			NestedTopBar(
-				title = { Text(stringResource(R.string.title_diagnostics)) },
-				actions = {
-					TopBarButton(
-						onClick = {
-							val string = buildString {
-								append(deviceStats.joinToString("\n") { (key, value) ->
-									"$key: $value"
-								})
-								append("\n")
-								append(libraryStats.joinToString("\n") { (key, value) ->
-									"$key: $value"
-								})
-							}
-							clipboardManager.setText(AnnotatedString(string))
+			NestedTopBar(title = { Text(stringResource(R.string.title_diagnostics)) }, actions = {
+				TopBarButton(
+					onClick = {
+						val string = buildString {
+							append(deviceStats.joinToString("\n") { (key, value) ->
+								"$key: $value"
+							})
+							append("\n")
+							append(libraryStats.joinToString("\n") { (key, value) ->
+								"$key: $value"
+							})
 						}
-					) {
-						Icon(
-							imageVector = Icons.Outlined.Copy,
-							contentDescription = stringResource(R.string.action_copy)
-						)
-					}
+						clipboardManager.setText(AnnotatedString(string))
+					}) {
+					Icon(
+						imageVector = Icons.Outlined.Copy,
+						contentDescription = stringResource(R.string.action_copy)
+					)
 				}
-			)
-		}
-	) { innerPadding ->
+			})
+		}) { innerPadding ->
 		Column(
-			modifier = Modifier
-				.padding(innerPadding)
-				.verticalScroll(rememberScrollState())
+			modifier = Modifier.padding(innerPadding).verticalScroll(rememberScrollState())
 				.padding(horizontal = 16.dp),
 			verticalArrangement = Arrangement.spacedBy(SettingsGroupDefaults.GapBetweenGroups)
 		) {

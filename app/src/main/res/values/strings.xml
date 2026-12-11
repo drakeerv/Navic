@@ -644,6 +644,18 @@
 	<string name="info_cast_connected">Connected</string>
 	<string name="info_playlist_owned_by">Owned by \"%1$s\"</string>
 
+	<string name="info_diagnostics_android_sdk">Android SDK</string>
+	<string name="info_diagnostics_device">Device</string>
+	<string name="info_diagnostics_model">Model</string>
+	<string name="info_diagnostics_brand">Brand</string>
+	<string name="info_diagnostics_soc_model">SOC Model</string>
+	<string name="info_diagnostics_total_memory">Total memory</string>
+	<string name="info_diagnostics_used_memory">Used memory</string>
+	<string name="info_diagnostics_user_is_monkey">Is user a monkey</string>
+	<string name="info_diagnostics_song_count">Song count</string>
+	<string name="info_diagnostics_album_count">Album count</string>
+	<string name="info_diagnostics_playlist_count">Playlist count</string>
+
 	<string name="alt_addresses_edit_address">Edit address</string>
 	<string name="alt_addresses_dialog_hint">Insert a bare IP or hostname:</string>
 	<string name="alt_addresses_host">Host</string>
