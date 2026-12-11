@@ -814,5 +814,6 @@
 	<string name="info_diagnostics_is_background_restricted">Is background restricted</string>
 	<string name="info_diagnostics_memory_class">Memory class</string>
 	<string name="info_diagnostics_available_processors">Available processors</string>
+	<string name="option_disable_all_animations">Disable all animations</string>
 
 </resources>

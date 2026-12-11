@@ -59,6 +59,7 @@ class PreferenceManager(
 	)
 	var fontPath by preference("")
 	var animationStyle by preference(AnimationStyle.Expressive)
+	var disableAnimations by preference(false)
 	var nowPlayingBackgroundStyle by preference(NowPlayingBackgroundStyle.Dynamic)
 	var swipeToSkip by preference(true)
 	var miniPlayerSwipeToDismiss by preference(true)

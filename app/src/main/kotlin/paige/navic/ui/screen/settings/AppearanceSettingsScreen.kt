@@ -43,6 +43,7 @@ import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.core.ui.component.toolbar.NestedTopBarDefaults
 import paige.navic.designsystem.theme.LocalSizeClass
+import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.AnimationStyle
 import paige.navic.domain.model.settings.MarqueeSpeed
 import paige.navic.preferences.PreferenceManager
@@ -64,6 +65,7 @@ import java.util.Locale.getDefault
 @Composable
 fun AppearanceSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
+	val snackBarManager = koinInject<SnackBarManager>()
 
 	val backStack = LocalNavStack.current
 	val sizeClass = LocalSizeClass.current
@@ -227,33 +229,41 @@ fun AppearanceSettingsScreen() {
 						)
 					}
 				}
-
 				SettingsGroup(title = { Text(stringResource(R.string.title_miscellaneous)) }) {
+					SettingsToggleItem(
+						content = { Text(stringResource(R.string.option_disable_all_animations)) },
+						checked = preferenceManager.disableAnimations,
+						onCheckedChange = {
+							preferenceManager.disableAnimations = it
+							snackBarManager.notifyRestartRequired()
+						},
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 7)
+					)
 					SettingsToggleItem(
 						content = { Text(stringResource(R.string.option_dynamic_theming)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_dynamic_theming)) },
 						checked = preferenceManager.dynamicTheming,
 						onCheckedChange = { preferenceManager.dynamicTheming = it },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 7)
 					)
 					SettingsToggleItem(
 						content = { Text(stringResource(R.string.option_alphabetical_scroll)) },
 						checked = preferenceManager.alphabeticalScroll,
 						onCheckedChange = { preferenceManager.alphabeticalScroll = it },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 7)
 					)
 					SettingsToggleItem(
 						content = { Text(stringResource(R.string.option_enable_predictive_back_animations)) },
 						checked = preferenceManager.enablePredictiveBackAnimations,
 						onCheckedChange = { preferenceManager.enablePredictiveBackAnimations = it },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 7)
 					)
 					SettingsToggleItem(
 						content = { Text(stringResource(R.string.option_enable_ratings)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_enable_ratings)) },
 						checked = preferenceManager.enableRatings,
 						onCheckedChange = { preferenceManager.enableRatings = it },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 7)
 					)
 					SettingsChoiceItem(
 						content = { Text(stringResource(R.string.option_use_marquee_text)) },
@@ -261,7 +271,7 @@ fun AppearanceSettingsScreen() {
 						selectedChoice = preferenceManager.marqueeSpeed,
 						onChoiceSelected = { preferenceManager.marqueeSpeed = it },
 						label = { it.name },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 7)
 					)
 					SettingsChoiceItem(
 						content = { Text(stringResource(R.string.option_animation_style)) },
@@ -269,7 +279,7 @@ fun AppearanceSettingsScreen() {
 						selectedChoice = preferenceManager.animationStyle,
 						onChoiceSelected = { preferenceManager.animationStyle = it },
 						label = { it.name },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 6, count = 7)
 					)
 				}
 			}

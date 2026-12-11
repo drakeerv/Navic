@@ -15,10 +15,13 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import paige.navic.di.ActivityProvider
 import paige.navic.di.initKoin
+import paige.navic.preferences.PreferenceManager
+import paige.navic.util.installNoAnimationMode
 import paige.navic.util.network.CronetSupportImpl
 import paige.navic.util.withAppLocale
 import kotlin.system.exitProcess
@@ -57,6 +60,10 @@ class Application : android.app.Application(), KoinComponent {
 			androidContext(this@Application)
 			workManagerFactory()
 			androidLogger()
+		}
+
+		if (inject<PreferenceManager>().value.disableAnimations) {
+			installNoAnimationMode()
 		}
 	}
 
