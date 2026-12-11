@@ -95,7 +95,7 @@
 	<string name="title_change_download_location">Move downloads?</string>
 	<string name="title_cover_art_providers">Cover art hosting providers</string>
 	<string name="title_artist_metadata_providers">Artist metadata providers</string>
-	<string name="option_provider_server" translatable="false">Server</string>
+	<string name="option_provider_server">Server</string>
 	<string name="option_provider_lastfm" translatable="false">Last.fm</string>
 	<string name="option_provider_deezer" translatable="false">Deezer</string>
 	<string name="option_provider_applemusic" translatable="false">Apple Music</string>
