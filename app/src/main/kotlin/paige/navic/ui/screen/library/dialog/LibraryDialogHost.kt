@@ -32,6 +32,7 @@ import paige.navic.ui.component.sheet.CollectionSheet
 import paige.navic.ui.component.sheet.SongSheet
 import paige.navic.ui.screen.playlist.dialog.PlaylistCreateDialog
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.screen.song.SongDetailSheet
 
 @Composable
@@ -41,10 +42,7 @@ fun LibraryDialogHost(
 	onShow: (LibraryDialog) -> Unit,
 	actions: LibraryDialogActions = LibraryDialogActions()
 ) {
-	// sheets call their action and then dismiss; keep the chained dialog alive
 	var chaining by remember(dialog) { mutableStateOf(false) }
-
-	// survives the host's early return when the dialog closes
 	var trackInfoSongId by rememberSaveable { mutableStateOf<String?>(null) }
 	var trackInfoCoverArtId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -123,7 +121,17 @@ fun LibraryDialogHost(
 			onSetStarred = actions.setPlaylistStarred?.let { action ->
 				{ starred -> action(dialog.playlist.id, starred) }
 			},
+			onEditSongs = if (dialog.playlist.readOnly != true &&
+				!dialog.playlist.id.startsWith("local_m3u_")
+			) {
+				{ show(LibraryDialog.EditPlaylist(dialog.playlist.id)) }
+			} else null,
 			onDelete = { show(LibraryDialog.DeletePlaylist(dialog.playlist.id)) }
+		)
+
+		is LibraryDialog.EditPlaylist -> PlaylistEditSheet(
+			playlistId = dialog.id,
+			onDismissRequest = dismiss
 		)
 
 		is LibraryDialog.ArtistSheet -> ArtistSheet(

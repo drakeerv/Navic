@@ -27,6 +27,7 @@ sealed interface LibraryDialog {
 
 	data class AlbumSheet(val album: DomainAlbum) : LibraryDialog
 	data class PlaylistSheet(val playlist: DomainPlaylist) : LibraryDialog
+	data class EditPlaylist(val id: String) : LibraryDialog
 	data class ArtistSheet(val artist: DomainArtist) : LibraryDialog
 	data class SongSheet(val song: DomainSong) : LibraryDialog
 	data class QueueDuplicate(val song: DomainSong, val playNext: Boolean) : LibraryDialog

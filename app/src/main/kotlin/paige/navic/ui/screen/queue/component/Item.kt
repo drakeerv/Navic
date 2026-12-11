@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.queue.component
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -67,7 +69,11 @@ fun QueueScreenItem(
 	onDrag: () -> Unit,
 	onClick: () -> Unit,
 	onRemove: () -> Unit,
-	isDownloaded: Boolean = false
+	isDownloaded: Boolean = false,
+	isSelectionEnabled: Boolean = false,
+	isChecked: Boolean = false,
+	enabled: Boolean = true,
+	@StringRes removeLabelRes: Int = R.string.action_remove_from_queue
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val reachability = koinInject<ReachabilityFlow>()
@@ -92,6 +98,7 @@ fun QueueScreenItem(
 
 	SwipeToDismissBox(
 		state = dismissState,
+		gesturesEnabled = enabled,
 		onDismiss = {
 			onRemove()
 			scope.launch {
@@ -108,7 +115,7 @@ fun QueueScreenItem(
 			) {
 				Icon(
 					imageVector = Icons.Outlined.Delete,
-					contentDescription = stringResource(R.string.action_remove_from_queue),
+					contentDescription = stringResource(removeLabelRes),
 					tint = MaterialTheme.colorScheme.onErrorContainer,
 					modifier = Modifier.align(
 						when (dismissState.dismissDirection) {
@@ -126,8 +133,8 @@ fun QueueScreenItem(
 			) {
 				SegmentedListItem(
 					onClick = onClick,
-					enabled = !isExplicit,
-					selected = isSelected,
+					enabled = !isExplicit && enabled,
+					selected = isSelected || isChecked,
 					colors = SegmentedListItemDefaults.segmentedColors(
 						selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
 						selectedContentColor = MaterialTheme.colorScheme.primary,
@@ -159,12 +166,23 @@ fun QueueScreenItem(
 						)
 					},
 					leadingContent = {
-						CoverArt(
-							modifier = Modifier.size(48.dp),
-							placeholderIcon = CoverArtPlaceholderIcon.Song,
-							coverArtId = song.coverArtId,
-							shape = RoundedCornerShape(10.dp)
-						)
+						Row(
+							horizontalArrangement = Arrangement.spacedBy(10.dp),
+							verticalAlignment = Alignment.CenterVertically
+						) {
+							if (isSelectionEnabled) {
+								Checkbox(
+									checked = isChecked,
+									onCheckedChange = null
+								)
+							}
+							CoverArt(
+								modifier = Modifier.size(48.dp),
+								placeholderIcon = CoverArtPlaceholderIcon.Song,
+								coverArtId = song.coverArtId,
+								shape = RoundedCornerShape(10.dp)
+							)
+						}
 					},
 					trailingContent = {
 						Row(
@@ -191,12 +209,18 @@ fun QueueScreenItem(
 							Box(
 								modifier = Modifier
 									.size(40.dp)
-									.pointerInput(onDrag) {
-										awaitEachGesture {
-											awaitFirstDown(requireUnconsumed = false)
-											onDrag()
+									.then(
+										if (enabled) {
+											Modifier.pointerInput(onDrag) {
+												awaitEachGesture {
+													awaitFirstDown(requireUnconsumed = false)
+													onDrag()
+												}
+											}
+										} else {
+											Modifier
 										}
-									},
+									),
 								contentAlignment = Alignment.Center
 							) {
 								Icon(

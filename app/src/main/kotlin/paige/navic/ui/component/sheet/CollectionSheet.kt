@@ -38,8 +38,6 @@ import paige.navic.database.entity.DownloadStatus
 import paige.navic.domain.manager.session.DownloadManager
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.canUserShare
-import paige.navic.domain.manager.session.isJellyfin
-import paige.navic.domain.manager.session.isNavidrome
 import paige.navic.domain.manager.session.supportsDownloads
 import paige.navic.domain.manager.session.supportsRatings
 import paige.navic.domain.model.DomainAlbum
@@ -55,7 +53,7 @@ import paige.navic.icons.outlined.Close
 import paige.navic.icons.outlined.Delete
 import paige.navic.icons.outlined.Download
 import paige.navic.icons.outlined.DownloadOff
-import paige.navic.icons.outlined.ImageArrowUp
+import paige.navic.icons.outlined.Edit
 import paige.navic.icons.outlined.PlaylistAdd
 import paige.navic.icons.outlined.PlaylistRemove
 import paige.navic.icons.outlined.Queue
@@ -77,18 +75,16 @@ fun CollectionSheet(
 	collection: DomainSongCollection,
 	albumInfo: DomainAlbumInfo? = null,
 	onShare: (() -> Unit)? = null,
-	onUploadCover: (() -> Unit)? = null,
-	onRemoveCover: (() -> Unit)? = null,
 	onPlayNext: (() -> Unit)? = null,
 	onAddToQueue: (() -> Unit)? = null,
 	onAddAllToPlaylist: (() -> Unit)? = null,
 	onViewArtist: (() -> Unit)? = null,
+	onEditSongs: (() -> Unit)? = null,
 	starred: Boolean? = null,
 	onSetStarred: ((Boolean) -> Unit)? = null,
 	onDelete: (() -> Unit)? = null,
 	rating: Int? = null,
-	onSetRating: ((Int) -> Unit)? = null,
-	isImageAbsent: Boolean = false
+	onSetRating: ((Int) -> Unit)? = null
 ) {
 	val downloadManager = koinInject<DownloadManager>()
 	val preferenceManager = koinInject<PreferenceManager>()
@@ -104,9 +100,6 @@ fun CollectionSheet(
 		headlineColor = MaterialTheme.colorScheme.onSurface
 	)
 	var linkToOpen by rememberSaveable { mutableStateOf<String?>(null) }
-	val canEditCover = collection is DomainPlaylist &&
-		collection.readOnly != true &&
-		(sessionManager.isNavidrome() || sessionManager.isJellyfin())
 	val downloadDeletionHandler = rememberDownloadDeletionHandler()
 
 	ActionSheet(
@@ -202,27 +195,12 @@ fun CollectionSheet(
 				)
 			}
 
-			if (canEditCover && onUploadCover != null) {
+			if (onEditSongs != null) {
 				SheetActionItem(
-					icon = Icons.Outlined.ImageArrowUp,
-					label = stringResource(
-						if (isImageAbsent) {
-							R.string.action_upload_cover
-						} else {
-							R.string.action_replace_cover
-						}
-					),
+					icon = Icons.Outlined.Edit,
+					label = stringResource(R.string.action_edit),
 					onDismissRequest = onDismissRequest,
-					onClick = { onUploadCover() }
-				)
-			}
-
-			if (canEditCover && onRemoveCover != null && !isImageAbsent) {
-				SheetActionItem(
-					icon = Icons.Outlined.Delete,
-					label = stringResource(R.string.action_remove_cover),
-					onDismissRequest = onDismissRequest,
-					onClick = { onRemoveCover() }
+					onClick = { onEditSongs() }
 				)
 			}
 

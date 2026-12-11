@@ -34,15 +34,13 @@ fun CollectionDetailScreenTopBar(
 	albumInfo: DomainAlbumInfo?,
 	titleAlpha: Float,
 	onSetShareId: (shareId: String?) -> Unit,
-	onUploadCover: (() -> Unit)? = null,
-	onRemoveCover: (() -> Unit)? = null,
 	onPlayNext: () -> Unit,
 	onAddToQueue: () -> Unit,
 	rating: Int?,
 	onSetRating: ((Int) -> Unit)?,
 	starred: Boolean?,
 	onSetStarred: ((Boolean) -> Unit)? = null,
-	refreshCollection: () -> Unit
+	onEditSongs: (() -> Unit)? = null
 ) {
 	var playlistDialogShown by rememberSaveable { mutableStateOf(false) }
 	val backStack = LocalNavStack.current
@@ -62,18 +60,17 @@ fun CollectionDetailScreenTopBar(
 			}
 		},
 		actions = {
-			OverflowMenuButton(onOpen = { refreshCollection() }) { onDismissRequest ->
+			OverflowMenuButton { onDismissRequest ->
 				if (collection != null) {
 					CollectionSheet(
 						onDismissRequest = onDismissRequest,
 						collection = collection,
 						albumInfo = albumInfo,
 						onShare = { onSetShareId(collection.id) },
-						onUploadCover = onUploadCover,
-						onRemoveCover = onRemoveCover,
 						onPlayNext = onPlayNext,
 						onAddToQueue = onAddToQueue,
 						onAddAllToPlaylist = { playlistDialogShown = true },
+						onEditSongs = onEditSongs,
 						onViewArtist =
 							if (collection is DomainAlbum)
 								dropUnlessResumed { backStack.add(Screen.ArtistDetail(collection.artistId)) }

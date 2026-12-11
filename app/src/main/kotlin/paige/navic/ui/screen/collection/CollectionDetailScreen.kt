@@ -6,10 +6,6 @@
 
 package paige.navic.ui.screen.collection
 
-import android.graphics.Bitmap
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -27,13 +23,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.decodeToImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -41,9 +33,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.materialkolor.dynamiccolor.ColorSpec
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -65,10 +54,6 @@ import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.domain.model.state.UiState
-import paige.navic.feature.imagemanip.component.ImageCropperDialog
-import paige.navic.feature.imagemanip.controller.rememberCropController
-import paige.navic.feature.imagemanip.model.CropDefaults
-import paige.navic.feature.imagemanip.model.CropShape
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.ContentUnavailable
@@ -86,6 +71,7 @@ import paige.navic.ui.screen.collection.component.CollectionDetailScreenTopBar
 import paige.navic.ui.screen.collection.component.DiscTitleHeading
 import paige.navic.ui.screen.collection.viewmodel.CollectionDetailViewModel
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable
@@ -110,23 +96,7 @@ fun CollectionDetailScreen(
 	val selectedAlbum = state.data?.selectedAlbum
 
 	var shareId by remember { mutableStateOf<String?>(null) }
-
-	val context = LocalContext.current
-	val scope = rememberCoroutineScope()
-	var coverBitmap by remember { mutableStateOf<Bitmap?>(null) }
-	val coverPicker = rememberLauncherForActivityResult(
-		ActivityResultContracts.PickVisualMedia()
-	) { uri ->
-		if (uri == null) return@rememberLauncherForActivityResult
-		scope.launch {
-			val bytes = runCatching {
-				withContext(Dispatchers.IO) {
-					context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-				}
-			}.getOrNull() ?: return@launch
-			coverBitmap = bytes.decodeToImageBitmap().asAndroidBitmap()
-		}
-	}
+	var editSheetShown by remember { mutableStateOf(false) }
 
 	val otherAlbums by viewModel.otherAlbums.collectAsStateWithLifecycle()
 	val downloadManager = koinInject<DownloadManager>()
@@ -181,12 +151,6 @@ fun CollectionDetailScreen(
 					collection = collection,
 					titleAlpha = titleAlpha,
 					onSetShareId = { shareId = it },
-					onUploadCover = {
-						coverPicker.launch(
-							PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-						)
-					},
-					onRemoveCover = viewModel::removePlaylistCover,
 					onPlayNext = { if (collection != null) player.playNext(collection) },
 					onAddToQueue = { if (collection != null) player.appendQueue(collection) },
 					rating = state.data?.rating,
@@ -195,7 +159,12 @@ fun CollectionDetailScreen(
 					} else null,
 					starred = state.data?.starred,
 					onSetStarred = { viewModel.starCollection(it) },
-					refreshCollection = { viewModel.refreshCollection(false) }
+					onEditSongs = if (collection is DomainPlaylist &&
+						collection.readOnly != true &&
+						!collection.id.startsWith("local_m3u_")
+					) {
+						{ editSheetShown = true }
+					} else null
 				)
 			},
 			bottomBar = { RootBottomBarSpace() }
@@ -426,8 +395,7 @@ fun CollectionDetailScreen(
 										starred = isStarred,
 										onSetStarred = {
 											viewModel.starSelectedAlbum(!isStarred)
-										},
-										isImageAbsent = state.data?.isCoverAbsent ?: false
+										}
 									)
 								}
 							}
@@ -454,22 +422,11 @@ fun CollectionDetailScreen(
 			}
 		)
 
-		coverBitmap?.let {
-			var cropShape by remember { mutableStateOf<CropShape>(CropShape.AspectRatio(1f)) }
-			val cropOptions = remember(cropShape) {
-				CropDefaults.cropOptions(cropShape)
-			}
-			val cropController = rememberCropController(it, cropOptions)
-			ImageCropperDialog(
-				cropController = cropController,
-				onShapeChanged = { shape -> cropShape = shape },
-				onConfirm = {
-					viewModel.uploadPlaylistCover(cropController.crop())
-					coverBitmap = null
-				},
-				onDismissRequest = {
-					coverBitmap = null
-				}
+		if (editSheetShown) {
+			PlaylistEditSheet(
+				playlistId = collectionId,
+				onSaved = { viewModel.refreshCollection(false) },
+				onDismissRequest = { editSheetShown = false }
 			)
 		}
 	}

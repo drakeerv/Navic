@@ -30,6 +30,7 @@ import paige.navic.ui.screen.login.viewmodel.LoginViewModel
 import paige.navic.ui.screen.lyrics.viewmodel.LyricsScreenViewModel
 import paige.navic.ui.screen.nowPlaying.viewmodel.NowPlayingViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistCreateDialogViewModel
+import paige.navic.ui.screen.playlist.viewmodel.PlaylistEditSheetViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistListViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistUpdateDialogViewModel
 import paige.navic.ui.screen.queue.viewmodel.QueueViewModel
@@ -109,6 +110,17 @@ val viewModelModule = module {
 			playlistDao = get(),
 			sessionManager = get(),
 			snackBarManager = get()
+		)
+	}
+
+	viewModel { [playlistId: String] ->
+		PlaylistEditSheetViewModel(
+			playlistId = playlistId,
+			repository = get(),
+			playlistDao = get(),
+			sessionManager = get(),
+			snackBarManager = get(),
+			downloadManager = get()
 		)
 	}
 
