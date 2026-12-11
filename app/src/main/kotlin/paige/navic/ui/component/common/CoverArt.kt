@@ -148,7 +148,7 @@ fun CoverArt(
 					.align(Alignment.Center)
 					.fillMaxWidth(0.5f)
 					.fillMaxHeight(0.5f),
-				tint = MaterialTheme.colorScheme.onSurfaceVariant
+				tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
 			)
 		}
 	}
