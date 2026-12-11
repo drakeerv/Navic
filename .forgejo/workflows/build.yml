@@ -130,6 +130,7 @@ jobs:
           SIGNING_STORE_FILE: ${{ forgejo.workspace }}/release.keystore
           IS_RELEASE: ${{ startsWith(forgejo.ref, 'refs/tags/v') }}
         run: |
+          export CMAKE_BUILD_PARALLEL_LEVEL=$(nproc)
           echo "${{ secrets.KEYSTORE }}" | base64 -d > release.keystore
           if [ "$IS_RELEASE" = true ] ; then
             ./gradlew :app:packageDefaultRelease
