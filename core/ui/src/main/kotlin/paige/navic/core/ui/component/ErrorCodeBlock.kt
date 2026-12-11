@@ -22,15 +22,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Check
 import paige.navic.icons.outlined.Copy
@@ -38,9 +40,8 @@ import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun ErrorCodeBlock(error: Throwable) {
-
-	@Suppress("DEPRECATION")
-	val clipboard = LocalClipboardManager.current
+	val clipboard = LocalClipboard.current
+	val clipboardScope = rememberCoroutineScope()
 	var copied by remember { mutableStateOf(false) }
 
 	LaunchedEffect(copied) {
@@ -74,8 +75,10 @@ fun ErrorCodeBlock(error: Throwable) {
 				.align(Alignment.TopEnd)
 				.padding(6.dp),
 			onClick = {
-				clipboard.setText(AnnotatedString(error.stackTraceToString()))
-				copied = true
+				clipboardScope.launch {
+					clipboard.setClipEntry(ClipEntry.withText(error.stackTraceToString()))
+					copied = true
+				}
 			},
 			content = {
 				Icon(

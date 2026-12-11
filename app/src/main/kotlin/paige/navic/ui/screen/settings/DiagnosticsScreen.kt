@@ -20,13 +20,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import paige.navic.R
 import paige.navic.core.common.util.toFileSize
@@ -44,8 +46,8 @@ import paige.navic.ui.screen.settings.viewmodel.DiagnosticsSettingsViewModel
 fun DiagnosticsSettingsScreen() {
 	val context = LocalContext.current
 
-	@Suppress("DEPRECATION")
-	val clipboardManager = LocalClipboardManager.current
+	val clipboard = LocalClipboard.current
+	val clipboardScope = rememberCoroutineScope()
 
 	val viewModel = koinViewModel<DiagnosticsSettingsViewModel>()
 
@@ -95,7 +97,9 @@ fun DiagnosticsSettingsScreen() {
 									"${context.getString(key)}: $value"
 								})
 							}
-							clipboardManager.setText(AnnotatedString(string))
+							clipboardScope.launch {
+								clipboard.setClipEntry(ClipEntry.withText(string))
+							}
 						}
 					) {
 						Icon(

@@ -40,10 +40,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,8 +68,7 @@ import java.util.Date
 
 @Composable
 fun LogsSettingsScreen() {
-	@Suppress("DEPRECATION")
-	val clipboardManager = LocalClipboardManager.current
+	val clipboard = LocalClipboard.current
 
 	val logManager = koinInject<LogManager>()
 	val lines = remember { mutableStateListOf<LogLine>() }
@@ -164,7 +163,9 @@ fun LogsSettingsScreen() {
 				onClick = dropUnlessResumed {
 					if (isSelecting) {
 						val text = selectedLines.joinToString("\n") { it.rawText }
-						clipboardManager.setText(AnnotatedString(text))
+						scope.launch {
+							clipboard.setClipEntry(ClipEntry.withText(text))
+						}
 					} else {
 						scope.launch {
 							listState.animateScrollToItem(lines.lastIndex)
@@ -232,15 +233,18 @@ private fun LogLineRow(
 	isSelecting: Boolean,
 	onLongClick: () -> Unit
 ) {
-	@Suppress("DEPRECATION")
-	val clipboardManager = LocalClipboardManager.current
+	val clipboard = LocalClipboard.current
+	val clipboardScope = rememberCoroutineScope()
+
 	Surface(
 		modifier = Modifier.combinedClickable(
 			onClick = {
 				if (isSelecting) {
 					onLongClick()
 				} else {
-					clipboardManager.setText(AnnotatedString(line.rawText))
+					clipboardScope.launch {
+						clipboard.setClipEntry(ClipEntry.withText(line.rawText))
+					}
 				}
 			},
 			onLongClick = onLongClick

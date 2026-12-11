@@ -17,13 +17,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import paige.navic.R
@@ -41,6 +43,9 @@ fun SongDetailSheet(
 	coverArtId: String? = null,
 	onDismissRequest: () -> Unit
 ) {
+	val clipboard = LocalClipboard.current
+	val clipboardScope = rememberCoroutineScope()
+
 	val viewModel = koinViewModel<SongDetailViewModel>(
 		key = songId,
 		parameters = { parametersOf(songId) }
@@ -53,9 +58,6 @@ fun SongDetailSheet(
 	val colorScheme = rememberColorSchemeFromCoverArt(
 		coverArtId ?: songState.data?.coverArtId
 	)
-
-	@Suppress("DEPRECATION")
-	val clipboard = LocalClipboardManager.current
 
 	NavicTheme(colorScheme) {
 		ActionSheet(
@@ -103,7 +105,9 @@ fun SongDetailSheet(
 							},
 							onClick = {
 								if (value == null) return@SegmentedListItem
-								clipboard.setText(AnnotatedString(text = value))
+								clipboardScope.launch {
+									clipboard.setClipEntry(ClipEntry.withText(value))
+								}
 							}
 						)
 					}
