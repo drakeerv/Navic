@@ -179,6 +179,8 @@ class ScrobbleService(
 		if (artist.isNullOrBlank() || song.title.isBlank()) return null
 		return ScrobbleListen(
 			artist = artist,
+			// i don't know if there's a better way to handle multiple artists so this will do, probably
+			albumArtist = song.albumArtists.joinToString(", ") { it.name },
 			track = song.title,
 			album = song.albumTitle,
 			musicBrainzId = song.musicBrainzId,

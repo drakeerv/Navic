@@ -57,6 +57,7 @@ class LastFmTarget(
 			val params = buildMap {
 				batch.forEachIndexed { index, listen ->
 					put("artist[$index]", listen.artist)
+					put("albumArtist[$index]", listen.albumArtist)
 					put("track[$index]", listen.track)
 					put("timestamp[$index]", listen.listenedAt.toString())
 				}

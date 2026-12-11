@@ -8,6 +8,7 @@ package paige.navic.domain.scrobble
 
 data class ScrobbleListen(
 	val artist: String,
+	val albumArtist: String? = null,
 	val track: String,
 	val album: String? = null,
 	val musicBrainzId: String? = null,
