@@ -22,6 +22,7 @@ internal object AirPlayPlist {
 			is java.util.Date -> objects.size.also {
 				objects.add(Node.Date(value.time / 1000.0 - APPLE_EPOCH_OFFSET))
 			}
+
 			is Boolean -> objects.size.also { objects.add(Node.Flag(value)) }
 			is ByteArray -> objects.size.also { objects.add(Node.Blob(value)) }
 			is List<*> -> {
@@ -120,10 +121,10 @@ internal object AirPlayPlist {
 		}
 	}
 
-	private fun widthFor(value: Long): Int = when {
-		value in 0..0xff -> 1
-		value in 0..0xffff -> 2
-		value in 0..0xffff_ffffL -> 4
+	private fun widthFor(value: Long): Int = when (value) {
+		in 0..0xff -> 1
+		in 0..0xffff -> 2
+		in 0..0xffff_ffffL -> 4
 		else -> 8
 	}
 

@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -9,10 +9,8 @@ package paige.navic.database.dao
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
-import paige.navic.database.entity.LocalScanAlbumKeyEntity
 import paige.navic.database.entity.LocalScanAlbumMapEntity
 import paige.navic.database.entity.LocalScanArtistEntity
-import paige.navic.database.entity.LocalScanArtistKeyEntity
 import paige.navic.database.entity.LocalScanArtistMapEntity
 import paige.navic.database.entity.LocalScanArtistRoleMapEntity
 import paige.navic.database.entity.LocalScanGenreEntity

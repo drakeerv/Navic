@@ -115,7 +115,7 @@ internal object AirPlayCrypto {
 		require(key.size == 32) { "chacha20 keys are 32 bytes" }
 		require(nonce.size == 12) { "chacha20-poly1305 nonces are 12 bytes" }
 		val ciphertext = ByteArray(plaintext.size)
-		chacha20Xor(key, nonce, 1, plaintext, ciphertext)
+		chacha20Xor(key, nonce, plaintext, ciphertext)
 		val tag =
 			poly1305(chacha20Block(key, nonce, 0).copyOfRange(0, 32), associatedData, ciphertext)
 		return ciphertext + tag
@@ -138,18 +138,17 @@ internal object AirPlayCrypto {
 			throw AirPlayCryptoException("airplay payload failed authentication")
 		}
 		val plaintext = ByteArray(ciphertext.size)
-		chacha20Xor(key, nonce, 1, ciphertext, plaintext)
+		chacha20Xor(key, nonce, ciphertext, plaintext)
 		return plaintext
 	}
 
 	private fun chacha20Xor(
 		key: ByteArray,
 		nonce: ByteArray,
-		initialCounter: Int,
 		input: ByteArray,
 		output: ByteArray
 	) {
-		var counter = initialCounter
+		var counter = 1
 		var offset = 0
 		val block = ByteArray(64)
 		while (offset < input.size) {

@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -18,7 +18,6 @@ import androidx.media3.exoplayer.upstream.CmcdConfiguration
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.text.SubtitleParser
-import paige.navic.preferences.PreferenceManager
 import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
@@ -27,6 +26,7 @@ import paige.navic.domain.server.ServerFeature
 import paige.navic.playback.exoplayer.PlaybackTranscodeTracker
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource
 import paige.navic.playback.exoplayer.impl.cache.StreamCacheManager
+import paige.navic.preferences.PreferenceManager
 import java.io.File
 
 /**
@@ -57,7 +57,7 @@ class NavicMediaSourceFactory(
 		val durationMs = mediaItem.mediaMetadata.durationMs
 		val downloadable = songId != null && !songId.startsWith(RADIO_PREFIX)
 		val downloaded = downloadable && downloadManager.downloadedSongs.value.containsKey(songId)
-		val (bitrateKbps, format) =
+		val [bitrateKbps, format] =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
 
 		// hls playlist base uris are relative, so exoplayer needs the real url as the item uri
@@ -109,7 +109,8 @@ class NavicMediaSourceFactory(
 
 	override fun setDrmSessionManagerProvider(
 		drmSessionManagerProvider: DrmSessionManagerProvider
-	): MediaSource.Factory = apply { delegate.setDrmSessionManagerProvider(drmSessionManagerProvider) }
+	): MediaSource.Factory =
+		apply { delegate.setDrmSessionManagerProvider(drmSessionManagerProvider) }
 
 	override fun setLoadErrorHandlingPolicy(
 		loadErrorHandlingPolicy: LoadErrorHandlingPolicy
@@ -117,7 +118,8 @@ class NavicMediaSourceFactory(
 
 	override fun setCmcdConfigurationFactory(
 		cmcdConfigurationFactory: CmcdConfiguration.Factory
-	): MediaSource.Factory = apply { delegate.setCmcdConfigurationFactory(cmcdConfigurationFactory) }
+	): MediaSource.Factory =
+		apply { delegate.setCmcdConfigurationFactory(cmcdConfigurationFactory) }
 
 	@Deprecated("Deprecated in Java")
 	override fun experimentalParseSubtitlesDuringExtraction(

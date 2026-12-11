@@ -58,7 +58,7 @@ class TurnTableWidget : NowPlayingWidget() {
 		) {
 			Image(
 				provider = bitmap?.let { ImageProvider(it) }
-					?: ImageProvider(R.drawable.ic_note),
+					?: ImageProvider(R.drawable.core_widgets_ic_note),
 				contentDescription = null,
 				contentScale = ContentScale.Crop,
 				modifier = GlanceModifier
@@ -72,7 +72,7 @@ class TurnTableWidget : NowPlayingWidget() {
 				contentAlignment = Alignment.TopEnd
 			) {
 				CircleIconButton(
-					imageProvider = ImageProvider(R.drawable.ic_star),
+					imageProvider = ImageProvider(R.drawable.core_widgets_ic_star),
 					contentDescription = "Star",
 					backgroundColor = GlanceTheme.colors.tertiary,
 					contentColor = GlanceTheme.colors.onTertiary,
@@ -91,7 +91,7 @@ class TurnTableWidget : NowPlayingWidget() {
 					)
 				} else {
 					SquareIconButton(
-						imageProvider = ImageProvider(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
+						imageProvider = ImageProvider(if (isPlaying) R.drawable.core_widgets_ic_pause else R.drawable.core_widgets_ic_play),
 						contentDescription = if (isPlaying) "Pause" else "Play",
 						onClick = mediaCommand(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
 						modifier = GlanceModifier.size(55.dp)

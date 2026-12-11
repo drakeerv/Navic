@@ -329,14 +329,14 @@ class ExoControllerHandler(
 		// metadata is decided by the timeline, not by what the cache knows
 		val bare = withContext(playbackDispatcher) {
 			val count = controller.mediaItemCount
-			mediaIds.withIndex().filter { (index, id) ->
+			mediaIds.withIndex().filter { [index, id] ->
 				index in 0 until count &&
 					controller.getMediaItemAt(index).let {
 						it.mediaId == id && it.mediaMetadata.title == null
 					}
 			}
 		}
-		val unknown = bare.filter { (_, id) -> resolvingSongIds.add(id) }
+		val unknown = bare.filter { [_, id] -> resolvingSongIds.add(id) }
 		if (unknown.isEmpty()) return
 
 		// resolve in chunks so the queue fills in while playback already started
@@ -355,14 +355,14 @@ class ExoControllerHandler(
 			val pending = withContext(playbackDispatcher) {
 				val count = controller.mediaItemCount
 				// skip items that already carry metadata
-				chunk.filter { (index, id) ->
+				chunk.filter { [index, id] ->
 					index in 0 until count &&
 						controller.getMediaItemAt(index).let {
 							it.mediaId == id && it.mediaMetadata.title == null
 						}
 				}
 			}
-			val replacements = pending.mapNotNull { (index, id) ->
+			val replacements = pending.mapNotNull { [index, id] ->
 				queueRepository.songForId(id)?.let { index to it.toMediaItem(context) }
 			}
 
@@ -569,7 +569,7 @@ class ExoControllerHandler(
 				?: mediaMetadata.subtitle?.toString()
 					?.takeIf { it.isNotBlank() && it != "Live Radio" }
 
-			val (parsedArtist, parsedTitle) = if (rawTitle != null) {
+			val [parsedArtist, parsedTitle] = if (rawTitle != null) {
 				val parts = rawTitle.split(" - ", limit = 2)
 				if (parts.size == 2) {
 					parts[0].trim() to parts[1].trim()
@@ -632,7 +632,7 @@ class ExoControllerHandler(
 			return PlaybackSource.Downloaded
 		}
 
-		val (bitrateKbps, format) = NavicDataSource.getCurrentQuality(
+		val [bitrateKbps, format] = NavicDataSource.getCurrentQuality(
 			preferenceManager,
 			connectivityManager
 		)
@@ -653,7 +653,7 @@ class ExoControllerHandler(
 				?: return@withContext null
 
 			return@withContext state.value.currentSong?.let { song ->
-				val (bitrateKbps, format) = NavicDataSource.getCurrentQuality(
+				val [bitrateKbps, format] = NavicDataSource.getCurrentQuality(
 					preferenceManager,
 					connectivityManager
 				)

@@ -119,7 +119,7 @@ class SubsonicMusicServer(
 		val detectedFeatures = buildSet {
 			subsonicExtensions
 				.map { it.name to it.versions }
-				.mapNotNull { (name, version) ->
+				.mapNotNull { [name, version] ->
 					when (name) {
 						"transcoding" if version.contains(1) -> ServerFeature.TRANSCODE_DECISION
 						"transcodeOffset" if version.contains(1) -> ServerFeature.TRANSCODE_OFFSET

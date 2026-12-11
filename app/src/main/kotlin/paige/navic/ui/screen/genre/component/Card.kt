@@ -54,7 +54,7 @@ fun GenreListScreenCard(
 	val preferenceManager = koinInject<PreferenceManager>()
 	val isDark = rememberIsDarkTheme(preferenceManager.themeMode)
 	val seedColor = rememberHsvNameSeedColor(genre.name, saturation = 0.6f, value = 0.5f)
-	val (backgroundColor, contentColor) = remember(seedColor, isDark) {
+	val [backgroundColor, contentColor] = remember(seedColor, isDark) {
 		val colors = MaterialKolors(
 			DynamicScheme(seedColor = seedColor, isDark = isDark)
 		)

@@ -45,8 +45,8 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun MarqueeText(
 	text: String,
-	style: TextStyle = LocalTextStyle.current,
 	modifier: Modifier = Modifier,
+	style: TextStyle = LocalTextStyle.current,
 	color: Color = Color.Unspecified
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
@@ -62,9 +62,9 @@ fun MarqueeText(
 @Composable
 fun MarqueeText(
 	text: AnnotatedString,
+	modifier: Modifier = Modifier,
 	style: TextStyle = LocalTextStyle.current,
-	inlineContent: PersistentMap<String, InlineTextContent> = persistentMapOf(),
-	modifier: Modifier = Modifier
+	inlineContent: PersistentMap<String, InlineTextContent> = persistentMapOf()
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	if (preferenceManager.marqueeSpeed != MarqueeSpeed.Disabled) {

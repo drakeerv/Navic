@@ -451,7 +451,7 @@ private class QueuePagingAdapter :
 	init {
 		// the current song may only be known after the first page loads
 		addOnPagesUpdatedListener {
-			pendingMove?.let { (from, to) ->
+			pendingMove?.let { [from, to] ->
 				pendingMove = null
 				notifyItemMoved(to, from)
 				dragItems = null

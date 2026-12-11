@@ -9,9 +9,11 @@ package paige.navic.domain.model.settings
 enum class ThemeStyle {
 	Material,
 	OneUI,
+
+	@Suppress("EnumEntryName")
 	iOS;
 
 	companion object {
-		val Default = ThemeStyle.Material
+		val Default = Material
 	}
 }

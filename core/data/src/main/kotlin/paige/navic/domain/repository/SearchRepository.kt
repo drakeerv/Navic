@@ -41,9 +41,9 @@ class SearchRepository(
 				val artistIds = data.artists.map { it.id }
 				val songIds = data.songs.map { it.id }
 
-				val albumOrder = albumIds.withIndex().associate { (i, id) -> id to i }
-				val artistOrder = artistIds.withIndex().associate { (i, id) -> id to i }
-				val songOrder = songIds.withIndex().associate { (i, id) -> id to i }
+				val albumOrder = albumIds.withIndex().associate { [i, id] -> id to i }
+				val artistOrder = artistIds.withIndex().associate { [i, id] -> id to i }
+				val songOrder = songIds.withIndex().associate { [i, id] -> id to i }
 
 				val albums = albumDao.getAlbumsByIds(albumIds)
 					.map { it.toDomainModel() }

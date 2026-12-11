@@ -82,7 +82,7 @@ class IdArrayPagingSource<Value : Any>(
 		val pageIds = ids.subList(start.coerceAtMost(end), end)
 
 		return try {
-			val order = pageIds.withIndex().associate { (i, id) -> id to i }
+			val order = pageIds.withIndex().associate { [i, id] -> id to i }
 			val items = fetchByIds(pageIds).sortedBy { order[getId(it)] ?: Int.MAX_VALUE }
 
 			LoadResult.Page(

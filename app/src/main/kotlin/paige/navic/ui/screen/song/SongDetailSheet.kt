@@ -83,7 +83,7 @@ fun SongDetailSheet(
 					modifier = Modifier.fillMaxWidth(),
 					verticalArrangement = Arrangement.spacedBy(SegmentedListItemDefaults.segmentedGap())
 				) {
-					info.forEachIndexed { index, (key, value) ->
+					info.forEachIndexed { index, [key, value] ->
 						SegmentedListItem(
 							shapes = SegmentedListItemDefaults.segmentedShapes(
 								index = index,

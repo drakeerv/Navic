@@ -61,7 +61,7 @@ class LocalRecommender(
 			).forEach { candidates[it.songId] = it }
 		}
 
-		profile.genres.entries.sortedByDescending { it.value }.take(3).forEach { (genre, _) ->
+		profile.genres.entries.sortedByDescending { it.value }.take(3).forEach { [genre, _] ->
 			songDao.getRecommendationCandidatesByGenre(
 				genreKeyword = genre,
 				excludeIds = exclude,
@@ -72,7 +72,11 @@ class LocalRecommender(
 		val coWeights = mutableMapOf<String, Double>()
 		val coSeeds = seeds.take(3)
 		coSeeds.forEachIndexed { i, seed ->
-			songDao.getCoOccurringSongIds(seed.songId, exclude, limit = RecommenderConfig.CANDIDATES_PER_QUERY)
+			songDao.getCoOccurringSongIds(
+				seed.songId,
+				exclude,
+				limit = RecommenderConfig.CANDIDATES_PER_QUERY
+			)
 				.forEach { id -> coWeights[id] = (coWeights[id] ?: 0.0) + weights[i] }
 		}
 		val coTotal = weights.take(coSeeds.size).sum()
@@ -91,7 +95,8 @@ class LocalRecommender(
 		val scored = candidates.values.map { c ->
 			val cGenres = extractGenres(c.genre, c.genres)
 			val cArtistKey = artistKey(c)
-			val feedbackMult = feedbackStore?.candidateMultiplier(c.songId, cArtistKey, cGenres, now) ?: 1.0
+			val feedbackMult =
+				feedbackStore?.candidateMultiplier(c.songId, cArtistKey, cGenres, now) ?: 1.0
 
 			val score = scoreCandidate(
 				candidate = c,
@@ -106,8 +111,11 @@ class LocalRecommender(
 		}
 
 		val topFive = scored.sortedByDescending { it.second }.take(5)
-		topFive.forEachIndexed { idx, (song, score) ->
-			Logger.i("LocalRecommender", "Top candidate $idx: ${song.title} - ${song.artistName} (score=%.3f)".format(score))
+		topFive.forEachIndexed { idx, [song, score] ->
+			Logger.i(
+				"LocalRecommender",
+				"Top candidate $idx: ${song.title} - ${song.artistName} (score=%.3f)".format(score)
+			)
 		}
 
 		val maxScore = scored.maxOf { it.second }
@@ -148,7 +156,8 @@ internal fun scoreCandidate(
 	sim += RecommenderConfig.W_MOOD * (if (cMoods.isEmpty() || profile.moods.isEmpty()) RecommenderConfig.MISSING_DATA_VALUE
 	else overlap(profile.moods, cMoods))
 	sim += RecommenderConfig.W_ARTIST * (profile.artists[artistKey(candidate)] ?: 0.0)
-	sim += RecommenderConfig.W_COOCCUR * (if (coTotal > 0) (coWeights[candidate.songId] ?: 0.0) / coTotal else 0.0).coerceIn(0.0, 1.0)
+	sim += RecommenderConfig.W_COOCCUR * (if (coTotal > 0) (coWeights[candidate.songId]
+		?: 0.0) / coTotal else 0.0).coerceIn(0.0, 1.0)
 	sim += RecommenderConfig.W_YEAR * yearScore(profile.year, candidate.year)
 	sim += RecommenderConfig.W_BPM * bpmScore(profile.bpm, candidate.bpm)
 

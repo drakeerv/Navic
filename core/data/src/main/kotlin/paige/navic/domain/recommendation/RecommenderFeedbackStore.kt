@@ -51,7 +51,7 @@ class RecommenderFeedbackStore(
 
 			if (stale.isNotEmpty()) {
 				stale.chunked(500).forEach { chunk ->
-					val removed = chunk.filter { (k, e) -> cache.remove(k, e) }.map { it.first }
+					val removed = chunk.filter { [k, e] -> cache.remove(k, e) }.map { it.first }
 					if (removed.isEmpty()) return@forEach
 					try {
 						feedbackDao.deleteFeedbackKeys(removed)
@@ -89,8 +89,9 @@ class RecommenderFeedbackStore(
 		loaded.await()
 		if (deltas.isEmpty()) return
 
-		val rows = deltas.mapNotNull { (k, d) ->
-			val e = cache.compute(k) { _, old -> Entry(decayed(k, old, now) + d, now) } ?: return@mapNotNull null
+		val rows = deltas.mapNotNull { [k, d] ->
+			val e = cache.compute(k) { _, old -> Entry(decayed(k, old, now) + d, now) }
+				?: return@mapNotNull null
 			FeedbackEntity(k, e.raw, e.at)
 		}
 
@@ -180,7 +181,7 @@ class RecommenderFeedbackStore(
 		return cache.entries
 			.asSequence()
 			.filter { it.key.startsWith("artist:") }
-			.map { (key, entry) ->
+			.map { [key, entry] ->
 				val artist = key.removePrefix("artist:")
 				val score = decayed(key, entry, now)
 				artist to score

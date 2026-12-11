@@ -9,6 +9,7 @@
 
 package paige.navic.ui.navigation
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,6 +78,7 @@ class NowPlayingScene<T : Any>(
 
 		// TODO: see if there's a way to do this w out private api
 		@Suppress("INVISIBLE_REFERENCE")
+		@SuppressLint("FrequentlyChangingValue")
 		val expandProgress = sheetState.anchoredDraggableState.progress(
 			from = SheetValue.Hidden,
 			to = SheetValue.Expanded

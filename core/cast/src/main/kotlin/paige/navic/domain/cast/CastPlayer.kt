@@ -133,7 +133,7 @@ class CastPlayer(
 	}
 
 	private fun advanceAfterCompletion() {
-		val next = if (repeatMode == Player.REPEAT_MODE_ONE) {
+		val next = if (repeatMode == REPEAT_MODE_ONE) {
 			currentItemIndex
 		} else {
 			nextIndex()
@@ -412,7 +412,8 @@ class CastPlayer(
 	): ListenableFuture<*> {
 		playlist.clear()
 		playlist.addAll(mediaItems)
-		currentItemIndex = if (mediaItems.isNotEmpty()) startIndex.coerceIn(0, mediaItems.size - 1) else 0
+		currentItemIndex =
+			if (mediaItems.isNotEmpty()) startIndex.coerceIn(0, mediaItems.size - 1) else 0
 		updateShuffleOrder(shuffleOrder.cloneAndSet(playlist.size, currentItemIndex))
 		if (mediaItems.isNotEmpty()) {
 			castCurrentItem(startPositionMs)

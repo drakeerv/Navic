@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import paige.navic.R
@@ -36,7 +35,6 @@ import paige.navic.database.dao.PendingScrobbleDao
 import paige.navic.database.dao.SyncActionDao
 import paige.navic.database.entity.SyncActionEntity
 import paige.navic.database.entity.SyncActionType
-import paige.navic.domain.model.state.SyncUiState
 import paige.navic.domain.server.EntitySyncStatus
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.domain.work.ArtistMetadataWorker
@@ -67,17 +65,8 @@ data class SyncState(
 	val isQueued: Boolean
 		get() = workState in QUEUED_STATES
 
-	val isCompleted: Boolean
-		get() = workState == WorkInfo.State.SUCCEEDED
-
 	val isFailed: Boolean
 		get() = workState == WorkInfo.State.FAILED
-
-	val isCancelled: Boolean
-		get() = workState == WorkInfo.State.CANCELLED
-
-	val isIndeterminate: Boolean
-		get() = total == null || total <= 0
 
 	companion object {
 		private val ACTIVE_STATES = setOf(
@@ -150,23 +139,6 @@ class SyncManager(
 		started = SharingStarted.WhileSubscribed(5000),
 		initialValue = SyncState()
 	)
-
-	val syncUiState: StateFlow<SyncUiState> = syncState
-		.map { state ->
-			if (state.isSyncing) {
-				SyncUiState.Syncing(
-					state.progress,
-					state.message
-				)
-			} else {
-				SyncUiState.Idle
-			}
-		}
-		.stateIn(
-			scope = scope,
-			started = SharingStarted.WhileSubscribed(5000),
-			initialValue = SyncUiState.Idle
-		)
 
 	init {
 		scope.launch {

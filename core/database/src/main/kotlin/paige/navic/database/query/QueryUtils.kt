@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -49,7 +49,7 @@ private val letterFolds = mapOf(
 	'Z' to "ŹźŽžŻż",
 )
 
-private val foldBranches: String = letterFolds.entries.joinToString("\n") { (letter, chars) ->
+private val foldBranches: String = letterFolds.entries.joinToString("\n") { [letter, chars] ->
 	chars.map { "WHEN '$it' THEN '$letter'" }.joinToString("\n")
 }
 

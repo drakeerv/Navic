@@ -6,7 +6,6 @@
 
 package paige.navic.ui.component.sheet
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.MarqueeText
@@ -130,7 +130,7 @@ fun ArtistSheet(
 			}
 
 			if (externalUrl != null) {
-				val host = Uri.parse(externalUrl).host.orEmpty()
+				val host = externalUrl.toUri().host.orEmpty()
 				SheetActionItem(
 					icon = when {
 						host.endsWith("last.fm") -> Icons.Brand.LastFM

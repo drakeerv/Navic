@@ -50,7 +50,7 @@ internal class AirPlayIdentityStore(context: Context) {
 
 	private fun write(entries: Map<String, AirPlayIdentity>) {
 		file.writeText(
-			entries.entries.joinToString("\n") { (receiverId, identity) ->
+			entries.entries.joinToString("\n") { [receiverId, identity] ->
 				listOf(
 					receiverId.toByteArray(Charsets.UTF_8).hex(),
 					identity.accessoryId.toByteArray(Charsets.UTF_8).hex(),

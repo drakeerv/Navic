@@ -221,7 +221,7 @@ class PlayerRepository(
 
 		val head = songs.subList(0, seedIndex)
 		val tail = songs.subList(seedIndex + 1, songs.size)
-		val (headItems, tailItems) = withContext(Dispatchers.Default) {
+		val [headItems, tailItems] = withContext(Dispatchers.Default) {
 			head.map { it.toMediaItem(application) } to tail.map { it.toMediaItem(application) }
 		}
 		if (token != queueLoadGeneration) return@launch
@@ -261,7 +261,8 @@ class PlayerRepository(
 			lastQueueSnapshot = null
 			markQueueModified(false)
 			val index = startIndex.coerceIn(0, (songs.size - 1).coerceAtLeast(0))
-			val items = withContext(Dispatchers.Default) { songs.map { it.toMediaItem(application) } }
+			val items =
+				withContext(Dispatchers.Default) { songs.map { it.toMediaItem(application) } }
 			queueRepository.replace(songs.map { it.id }, songs)
 
 			controller?.let { player ->
@@ -663,7 +664,7 @@ class PlayerRepository(
 	}
 
 	fun playNext(collection: DomainSongCollection) = launch {
-		val (items, songs) = withContext(Dispatchers.Default) {
+		val [items, songs] = withContext(Dispatchers.Default) {
 			val collectionSongs =
 				if (collection is DomainAlbum) collection.songs.sortedWith(
 					compareBy(

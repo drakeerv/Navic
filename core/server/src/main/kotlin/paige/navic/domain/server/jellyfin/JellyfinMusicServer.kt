@@ -649,7 +649,7 @@ class JellyfinMusicServer(
 	}
 
 	override fun getCoverArtUrl(id: String, size: String?): String {
-		val (itemId, tag) = id.withCoverTarget()
+		val [itemId, tag] = id.withCoverTarget()
 		val params = buildList {
 			size?.let {
 				add("fillWidth=$it")

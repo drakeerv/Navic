@@ -16,6 +16,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 
+@OptIn(ExperimentalSerializationApi::class)
 internal abstract class TapeDecoderBase(protected val doc: TapeDocument) : AbstractDecoder() {
 	override val serializersModule: SerializersModule = EmptySerializersModule()
 
@@ -37,11 +38,11 @@ internal abstract class TapeDecoderBase(protected val doc: TapeDocument) : Abstr
 
 	override fun decodeNull(): Nothing? = null
 
-	override fun decodeEnum(descriptor: SerialDescriptor): Int {
+	override fun decodeEnum(enumDescriptor: SerialDescriptor): Int {
 		val name = decodeString()
-		val index = descriptor.getElementIndex(name)
+		val index = enumDescriptor.getElementIndex(name)
 		if (index == CompositeDecoder.UNKNOWN_NAME) {
-			throw TapeDecodingException("unknown value '$name' for enum ${descriptor.serialName}")
+			throw TapeDecodingException("unknown value '$name' for enum ${enumDescriptor.serialName}")
 		}
 		return index
 	}

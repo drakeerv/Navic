@@ -172,10 +172,10 @@ private fun MarkdownLine(
 @Composable
 private fun MarkdownText(
 	text: String,
+	modifier: Modifier = Modifier,
 	colors: MarkdownColors = MarkdownDefaults.colors(),
 	style: TextStyle = LocalTextStyle.current,
-	linkInteractionListener: LinkInteractionListener,
-	modifier: Modifier = Modifier
+	linkInteractionListener: LinkInteractionListener
 ) {
 	Text(
 		text = buildAnnotatedString {

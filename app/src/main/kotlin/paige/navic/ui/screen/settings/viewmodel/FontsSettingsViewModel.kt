@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.settings.viewmodel
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -50,6 +51,7 @@ class FontsSettingsViewModel(
 				return@launch
 			}
 
+			@SuppressLint("UnsanitizedFilenameFromContentProvider")
 			val file = File(fontsDir.absolutePath, fileName)
 			context.contentResolver.openInputStream(uri).use { input ->
 				file.outputStream().use { output ->

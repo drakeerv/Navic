@@ -23,7 +23,7 @@ import paige.navic.preferences.PreferenceManager
 import paige.navic.preferences.colorScheme
 
 @Composable
-public fun NavicTheme(
+fun NavicTheme(
 	colorScheme: ColorScheme? = null,
 	systemBarsDark: Boolean? = null,
 	content: @Composable () -> Unit

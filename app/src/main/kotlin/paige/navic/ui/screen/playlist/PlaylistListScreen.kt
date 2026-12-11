@@ -96,11 +96,8 @@ fun PlaylistListScreen(
 	val selectedReversed by viewModel.selectedReversed.collectAsStateWithLifecycle()
 	val selectedFilters by viewModel.selectedFilters.collectAsStateWithLifecycle()
 
-	val scrollManager = LocalBottomBarScrollManager.current
-
 	val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-	var fabMenuExpanded by rememberSaveable { mutableStateOf(false) }
 	val m3uPicker =
 		rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
 			uri?.let(viewModel::importM3u)

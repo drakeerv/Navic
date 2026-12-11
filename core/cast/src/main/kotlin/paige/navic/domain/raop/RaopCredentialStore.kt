@@ -44,12 +44,12 @@ internal class RaopCredentialStore(context: Context) {
 	fun put(receiverId: String, password: String) {
 		require(receiverId.isNotBlank())
 		require(password.isNotEmpty() && password.length <= MAX_PASSWORD_LENGTH)
-		preferences.edit()
-			.putString(
+		preferences.edit {
+			putString(
 				preferenceKey(receiverId),
 				RaopCredentialCodec.encrypt(key(), receiverId, password)
 			)
-			.apply()
+		}
 	}
 
 	fun remove(receiverId: String) {

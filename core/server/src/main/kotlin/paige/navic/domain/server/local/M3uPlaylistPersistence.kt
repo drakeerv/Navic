@@ -37,7 +37,8 @@ class NavicM3uPlaylistPersistence(
 			song.filePath?.let { it.toPlaylistPathKey(context) to song }
 		}.toMap()
 		val name = imported.name?.takeIf(String::isNotBlank)
-			?: uri.lastPathSegment.orEmpty().substringBeforeLast('.').ifBlank { "Imported playlist" }
+			?: uri.lastPathSegment.orEmpty().substringBeforeLast('.')
+				.ifBlank { "Imported playlist" }
 		val playlistId = "local_m3u_import_${UUID.randomUUID()}"
 		persist(
 			playlistId = playlistId,
@@ -60,12 +61,13 @@ class NavicM3uPlaylistPersistence(
 		if (syncEnabled) {
 			val existingScanIds = playlistDao.getPlaylistIdsByPrefix(SCAN_PLAYLIST_PREFIX)
 			val activeIds = imports.mapTo(mutableSetOf()) { scanPlaylistId(it.sourceUri) }
-			for (import in imports.filter { it.parsed }) {
+			for ((sourceUri, name, entries) in imports.filter { it.parsed }) {
 				persist(
-					playlistId = scanPlaylistId(import.sourceUri),
-					name = import.name?.takeIf(String::isNotBlank)
-						?: import.sourceUri.toUri().lastPathSegment.orEmpty().substringBeforeLast('.').ifBlank { "Imported playlist" },
-					entries = import.entries,
+					playlistId = scanPlaylistId(sourceUri),
+					name = name?.takeIf(String::isNotBlank)
+						?: sourceUri.toUri().lastPathSegment.orEmpty()
+							.substringBeforeLast('.').ifBlank { "Imported playlist" },
+					entries = entries,
 					pathToSongId = scannedPathToSongId,
 					songDurations = durations
 				)
@@ -124,9 +126,9 @@ class NavicM3uPlaylistPersistence(
 		songDurations: Map<String, Duration>
 	) {
 		val pendingByPlaylist = playlistDao.getAllPendingPlaylistEntries().groupBy { it.playlistId }
-		for ((playlistId, entries) in pendingByPlaylist) {
+		for ([playlistId, entries] in pendingByPlaylist) {
 			val current = playlistDao.getPlaylistById(playlistId) ?: continue
-			val matched = entries.groupBy { it.position }.mapNotNull { (position, candidates) ->
+			val matched = entries.groupBy { it.position }.mapNotNull { [position, candidates] ->
 				candidates.sortedBy { it.candidateIndex }
 					.firstNotNullOfOrNull { pathToSongId[it.pathKey] }
 					?.let { PlaylistSongCrossRef(playlistId, it, position) }
@@ -168,7 +170,11 @@ private fun Volume.playlistVolumeKey(): String = when (this) {
 private fun String.toPlaylistPathKey(context: Context): String {
 	val uri = toUri()
 	val documentId = runCatching {
-		if (DocumentsContract.isDocumentUri(context, uri)) DocumentsContract.getDocumentId(uri) else null
+		if (DocumentsContract.isDocumentUri(
+				context,
+				uri
+			)
+		) DocumentsContract.getDocumentId(uri) else null
 	}.getOrNull()
 	if (documentId != null) {
 		val volume = documentId.substringBefore(':')

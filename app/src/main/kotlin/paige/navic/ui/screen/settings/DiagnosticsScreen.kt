@@ -89,11 +89,11 @@ fun DiagnosticsSettingsScreen() {
 						onClick = {
 							@SuppressLint("LocalContextGetResourceValueCall")
 							val string = buildString {
-								append(deviceStats.joinToString("\n") { (key, value) ->
+								append(deviceStats.joinToString("\n") { [key, value] ->
 									"${context.getString(key)}: $value"
 								})
 								append("\n")
-								append(libraryStats.joinToString("\n") { (key, value) ->
+								append(libraryStats.joinToString("\n") { [key, value] ->
 									"${context.getString(key)}: $value"
 								})
 							}
@@ -119,7 +119,7 @@ fun DiagnosticsSettingsScreen() {
 			verticalArrangement = Arrangement.spacedBy(SettingsGroupDefaults.GapBetweenGroups)
 		) {
 			SettingsGroup {
-				deviceStats.forEachIndexed { index, (key, value) ->
+				deviceStats.forEachIndexed { index, [key, value] ->
 					SegmentedListItem(
 						content = { Text(stringResource(key)) },
 						supportingContent = { Text("$value") },
@@ -129,7 +129,7 @@ fun DiagnosticsSettingsScreen() {
 			}
 
 			SettingsGroup {
-				libraryStats.forEachIndexed { index, (key, value) ->
+				libraryStats.forEachIndexed { index, [key, value] ->
 					SegmentedListItem(
 						content = { Text(stringResource(key)) },
 						supportingContent = { Text("$value") },

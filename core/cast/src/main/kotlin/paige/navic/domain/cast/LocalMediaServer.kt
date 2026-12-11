@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
@@ -132,7 +133,7 @@ class LocalMediaServer(
 			?.mimeType
 			?.takeIf { it.isNotBlank() }
 		if (downloaded != null) return songMime
-		val (bitrateKbps, format) =
+		val [bitrateKbps, format] =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
 		val decided = serverDecision(songId)?.takeIf { it.isTranscode }
 		return when {
@@ -213,7 +214,7 @@ class LocalMediaServer(
 	private var serverDecision: Pair<String, PlaybackStream?>? = null
 
 	private suspend fun serverDecision(songId: String): PlaybackStream? {
-		val (bitrateKbps, format) =
+		val [bitrateKbps, format] =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
 		if (bitrateKbps >= 0) return null
 		serverDecision?.takeIf { it.first == songId }?.let { return it.second }
@@ -235,7 +236,7 @@ class LocalMediaServer(
 	}
 
 	suspend fun getDirectStreamUrl(songId: String): String? {
-		val (bitrateKbps, format) =
+		val [bitrateKbps, format] =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
 		return runCatching {
 			sessionManager.provider.getPlaybackStream(songId, bitrateKbps, format).url
@@ -308,7 +309,7 @@ class LocalMediaServer(
 			return serveFile(File(downloaded), range, song?.mimeType ?: "audio/mpeg", response)
 		}
 
-		val (bitrateKbps, format) =
+		val [bitrateKbps, format] =
 			NavicDataSource.getCurrentQuality(preferenceManager, connectivityManager)
 		val decided = serverDecision(songId)?.takeIf { it.isTranscode }
 		val mimeType = if (decided != null) contentTypeFor(decided.container) else song?.mimeType
@@ -614,7 +615,7 @@ class LocalMediaServer(
 		) ?: return null
 
 		val frame = fitArtworkFrame(bitmap.width, bitmap.height, target)
-		val square = Bitmap.createBitmap(frame.side, frame.side, Bitmap.Config.ARGB_8888)
+		val square = createBitmap(frame.side, frame.side)
 		Canvas(square).apply {
 			drawColor(Color.BLACK)
 			drawBitmap(

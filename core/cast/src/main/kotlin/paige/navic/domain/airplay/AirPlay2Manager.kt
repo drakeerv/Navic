@@ -367,10 +367,7 @@ class AirPlay2Manager(
 		val processor = RaopAudioProcessor({ format }, object : RaopAudioProcessor.Listener {
 			override fun onFormatChanged(format: AudioProcessor.AudioFormat) = Unit
 
-			override fun onAudioData(
-				format: AudioProcessor.AudioFormat,
-				data: java.nio.ByteBuffer
-			) {
+			override fun onAudioData(data: java.nio.ByteBuffer) {
 				if (paused) return
 				val bytes = ByteArray(data.remaining())
 				data.get(bytes)

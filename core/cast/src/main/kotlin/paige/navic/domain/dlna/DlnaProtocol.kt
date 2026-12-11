@@ -28,7 +28,7 @@ internal object DlnaProtocol {
 		append("<s:Body>")
 		append("<u:").append(action)
 		append(" xmlns:u=\"").append(escapeXml(serviceType)).append("\">")
-		args.forEach { (name, value) ->
+		args.forEach { [name, value] ->
 			append('<').append(name).append('>')
 			append(escapeXml(value))
 			append("</").append(name).append('>')

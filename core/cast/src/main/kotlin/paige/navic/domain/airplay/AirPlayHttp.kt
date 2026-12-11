@@ -101,7 +101,7 @@ internal object AirPlayHttp {
 		}
 		val head = buildString {
 			append(method).append(' ').append(path).append(' ').append(protocol).append("\r\n")
-			headers.forEach { (name, value) ->
+			headers.forEach { [name, value] ->
 				require(name.none { it == '\r' || it == '\n' })
 				require(value.none { it == '\r' || it == '\n' })
 				append(name).append(": ").append(value).append("\r\n")
@@ -129,9 +129,9 @@ internal object AirPlayHttp {
 			value.toIntOrNull()
 				?: throw AirPlayProtocolFailure("the receiver sent an invalid body length")
 		}
-		val body = when {
-			length == null -> byteArrayOf()
-			length !in 0..MAX_BODY_BYTES -> throw AirPlayProtocolFailure("the receiver sent an oversized body")
+		val body = when (length) {
+			null -> byteArrayOf()
+			!in 0..MAX_BODY_BYTES -> throw AirPlayProtocolFailure("the receiver sent a fat body, nngghh")
 			else -> {
 				val buffer = ByteArray(length)
 				var offset = 0
@@ -238,6 +238,7 @@ internal open class AirPlayProtocolFailure(
 	message: String,
 	val status: Int? = null
 ) : Exception(message)
+
 internal class AirPlayPairingFailure(
 	message: String,
 	val requiresPairingCode: Boolean = false

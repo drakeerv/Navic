@@ -78,7 +78,7 @@ class SongRepository(
 		val ids = songDao.getSongIdsByQuery(
 			listType.toSqlQuery(filters = filters, idsOnly = true)
 		).shuffled(Random(randomSeed))
-		val order = ids.withIndex().associate { (index, id) -> id to index }
+		val order = ids.withIndex().associate { [index, id] -> id to index }
 		return getQueueSongsByIds(ids).sortedBy { order[it.id] ?: Int.MAX_VALUE }
 	}
 

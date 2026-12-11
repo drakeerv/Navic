@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
-import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.state.UiState
 import paige.navic.domain.repository.SearchRepository
 import paige.navic.domain.repository.SongRepository
@@ -27,8 +26,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(FlowPreview::class)
 class SearchViewModel(
 	private val repository: SearchRepository,
-	private val songRepository: SongRepository,
-	reachability: ReachabilityFlow
+	private val songRepository: SongRepository
 ) : ViewModel() {
 	val searchState: StateFlow<UiState<List<Any>>>
 		field = MutableStateFlow<UiState<List<Any>>>(UiState.Success(emptyList()))
@@ -37,8 +35,6 @@ class SearchViewModel(
 		field = MutableStateFlow<List<String>>(emptyList())
 
 	val searchQuery = TextFieldState()
-
-	val isReachable = reachability.isReachable
 
 	val gridState = LazyGridState()
 

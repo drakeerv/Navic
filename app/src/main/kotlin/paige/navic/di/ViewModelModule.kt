@@ -83,7 +83,7 @@ val viewModelModule = module {
 		)
 	}
 
-	viewModel { (artistId: String) ->
+	viewModel { [artistId: String] ->
 		ArtistDetailViewModel(
 			artistId = artistId,
 			repository = get(),
@@ -95,14 +95,14 @@ val viewModelModule = module {
 		)
 	}
 
-	viewModel { (songId: String?) ->
+	viewModel { [songId: String?] ->
 		LyricsScreenViewModel(
 			songId = songId,
 			repository = get()
 		)
 	}
 
-	viewModel { (songIds: List<String>, playlistToExclude: String?) ->
+	viewModel { [songIds: List<String>, playlistToExclude: String?] ->
 		PlaylistUpdateDialogViewModel(
 			songIds = songIds,
 			playlistToExclude = playlistToExclude,
@@ -170,7 +170,7 @@ val viewModelModule = module {
 	viewModelOf(::ShareListViewModel)
 	viewModelOf(::DeletionViewModel)
 	viewModelOf(::ShareDialogViewModel)
-	viewModel { (songIds: List<String>) ->
+	viewModel { [songIds: List<String>] ->
 		PlaylistCreateDialogViewModel(
 			songIds = songIds,
 			playlistDao = get(),

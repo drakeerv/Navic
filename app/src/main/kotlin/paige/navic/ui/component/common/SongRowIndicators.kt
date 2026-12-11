@@ -36,9 +36,9 @@ fun SongRowIndicators(
 	isDownloadUnavailable: Boolean,
 	isCurrentTrack: Boolean,
 	isPlaying: Boolean,
+	waveformModifier: Modifier = Modifier.padding(end = 12.dp),
 	starSpacing: Dp = 8.dp,
-	storageUnavailableIcon: ImageVector = Icons.Outlined.SdCardAlert,
-	waveformModifier: Modifier = Modifier.padding(end = 12.dp)
+	storageUnavailableIcon: ImageVector = Icons.Outlined.SdCardAlert
 ) {
 	if (isStarred) {
 		Icon(

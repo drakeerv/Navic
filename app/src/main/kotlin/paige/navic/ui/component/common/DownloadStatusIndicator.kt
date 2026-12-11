@@ -25,10 +25,10 @@ import paige.navic.icons.outlined.SdCardAlert
 @Composable
 fun DownloadStatusIndicator(
 	status: DownloadStatus,
+	modifier: Modifier = Modifier,
 	progress: Float? = null,
 	storageUnavailable: Boolean = false,
-	storageUnavailableIcon: ImageVector = Icons.Outlined.SdCardAlert,
-	modifier: Modifier = Modifier
+	storageUnavailableIcon: ImageVector = Icons.Outlined.SdCardAlert
 ) {
 	when (status) {
 		DownloadStatus.DOWNLOADING -> {

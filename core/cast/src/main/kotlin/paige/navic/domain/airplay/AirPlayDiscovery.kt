@@ -108,8 +108,8 @@ class AirPlayDiscovery(context: Context) : CastProbe {
 					if (finishResolve(currentGeneration, serviceName)) {
 						if (serviceName in visibleServices) {
 							val properties =
-								resolved.attributes.mapKeys { (key, _) -> key.lowercase() }
-									.mapValues { (_, value) ->
+								resolved.attributes.mapKeys { [key, _] -> key.lowercase() }
+									.mapValues { [_, value] ->
 										String(
 											value,
 											StandardCharsets.UTF_8

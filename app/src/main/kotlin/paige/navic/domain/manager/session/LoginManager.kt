@@ -123,7 +123,7 @@ class LoginManager(
 		snapshotFlow { Pair(serverType, authMethod) },
 		validationShown
 	) { instanceBlank, usernameBlank, secretBlank, method, shown ->
-		val (type, auth) = method
+		val [type, auth] = method
 		val needsUsername = type == ServerType.JELLYFIN ||
 			(type != null && auth == AuthMethod.Token)
 		LoginFormState(

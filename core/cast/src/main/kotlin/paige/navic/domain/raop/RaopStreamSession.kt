@@ -6,7 +6,9 @@
 
 package paige.navic.domain.raop
 
+import androidx.annotation.OptIn
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +27,9 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.security.SecureRandom
 import kotlin.math.max
+import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(UnstableApi::class)
 internal class RaopStreamSession(
 	private val receiver: RaopReceiver,
 	private val password: String?,
@@ -115,7 +119,7 @@ internal class RaopStreamSession(
 		if (client.startFeedback()) {
 			feedbackJob = scope.launch {
 				while (isActive) {
-					delay(KEEP_ALIVE_INTERVAL_MS)
+					delay(KEEP_ALIVE_INTERVAL_MS.milliseconds)
 					runCatching { client.feedback() }.onFailure(onError)
 				}
 			}
@@ -170,7 +174,7 @@ internal class RaopStreamSession(
 			first = false
 			deadline += packetDurationNanos
 			val waitNanos = deadline - System.nanoTime()
-			if (waitNanos > 0) delay(max(1L, waitNanos / 1_000_000L))
+			if (waitNanos > 0) delay(max(1L, waitNanos / 1_000_000L).milliseconds)
 		}
 	}
 
@@ -191,11 +195,11 @@ internal class RaopStreamSession(
 			)
 			socket.send(DatagramPacket(sync, sync.size, destination, streamPorts.controlPort))
 			first = false
-			delay(SYNC_INTERVAL_MS)
+			delay(SYNC_INTERVAL_MS.milliseconds)
 		}
 	}
 
-	private suspend fun listenForRetransmits() {
+	private fun listenForRetransmits() {
 		val socket = controlSocket ?: return
 		val packetBuffer = ByteArray(MAX_CONTROL_PACKET_BYTES)
 		while (scope.isActive) {
@@ -236,7 +240,7 @@ internal class RaopStreamSession(
 		}
 	}
 
-	private suspend fun answerTimingRequests() {
+	private fun answerTimingRequests() {
 		val socket = timingSocket ?: return
 		val packetBuffer = ByteArray(MAX_CONTROL_PACKET_BYTES)
 		while (scope.isActive) {

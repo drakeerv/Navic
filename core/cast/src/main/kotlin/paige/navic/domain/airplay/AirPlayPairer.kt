@@ -56,7 +56,7 @@ internal class AirPlayPairingKeys(
 		var result = controlWriteKey.contentHashCode()
 		result = 31 * result + controlReadKey.contentHashCode()
 		result = 31 * result + sessionKey.contentHashCode()
-		result = 31 * result + (identity?.hashCode() ?: 0)
+		result = 31 * result + identity.hashCode()
 		return result
 	}
 }

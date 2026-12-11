@@ -65,7 +65,7 @@ class CoilSingleton(
 				}
 
 				val diskCache = getDiskCache()
-				val (finalData, finalCacheKey) = when {
+				val [finalData, finalCacheKey] = when {
 					diskCache.openSnapshot(sizedKey)?.use { true } == true -> {
 						newUri to sizedKey
 					}
@@ -106,7 +106,8 @@ class CoilSingleton(
 
 			val requestedSize = (chain.size.width as? Dimension.Pixels)?.px
 			val file = coverId?.let { coverArtCache.file(it, requestedSize) }
-				?: coverId?.takeIf { !it.startsWith("ar_") }?.let { coverArtCache.ensure(it, requestedSize) }
+				?: coverId?.takeIf { !it.startsWith("ar_") }
+					?.let { coverArtCache.ensure(it, requestedSize) }
 
 			if (file != null) {
 				return chain.withRequest(

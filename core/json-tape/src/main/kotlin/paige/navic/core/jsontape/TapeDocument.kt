@@ -38,8 +38,6 @@ internal class TapeDocument(
 ) {
 	val root: Int = 0
 
-	fun typeAt(index: Int): Int = tape[index]
-
 	fun countAt(index: Int): Int = tape[index + 1]
 
 	fun keyAt(fieldIndex: Int): String = poolString(tape[fieldIndex], tape[fieldIndex + 1])

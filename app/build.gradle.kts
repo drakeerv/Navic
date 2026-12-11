@@ -4,6 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
+
+/*
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
 plugins {
 	alias(libs.plugins.navic.application)
 	alias(libs.plugins.navic.application.compose)
@@ -22,6 +31,12 @@ val isTaskRelease =
 	gradle.startParameter.taskNames.any {
 		it.contains("release", ignoreCase = true) || it.endsWith("ci", ignoreCase = true)
 	}
+
+kotlin {
+	// this is pretty useful, but it's annoying when using runCatching
+	@OptIn(ExperimentalKotlinGradlePluginApi::class)
+	returnValueCheckerMode.set(ReturnValueCheckerMode.Disabled)
+}
 
 android {
 	namespace = "paige.navic"

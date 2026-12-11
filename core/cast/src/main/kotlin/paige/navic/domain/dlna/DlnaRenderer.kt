@@ -105,8 +105,8 @@ internal class DlnaRenderer(
 		// a TRANSITIONING renderer is already starting; Play is redundant and
 		// rejected by some of them (samsung answers 701 mid-transition)
 		val state = getTransportState()
-		if (state == null || state == TRANSITIONING || state == "PLAYING") return true
-		return transportCommand("Play", "Speed" to "1")
+		return state == null || state == TRANSITIONING || state == "PLAYING"
+			|| transportCommand("Play", "Speed" to "1")
 	}
 
 	suspend fun pause(): Boolean {

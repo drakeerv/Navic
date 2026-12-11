@@ -51,7 +51,7 @@ fun FontFamily.Companion.googleSans(
 ): FontFamily = remember(grade, round) {
 	FontFamily(
 		Font(
-			resId = R.font.google_sans,
+			resId = R.font.core_designsystem_google_sans,
 			variationSettings = FontVariation.Settings(
 				FontVariation.grade(grade),
 				FontVariation.roundness(round)

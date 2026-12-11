@@ -59,6 +59,8 @@ class JellyfinMusicServerFactory(
 			jellyfinToken?.userId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
 
 		var api: ApiClient? = null
+
+		@Suppress("KotlinConstantConditions")
 		val retryingClient = okHttpClient.newBuilder()
 			.addInterceptor { chain ->
 				val response = chain.proceed(chain.request())
@@ -137,7 +139,10 @@ class JellyfinMusicServerFactory(
 			}
 			throw ServerException("Jellyfin server returned HTTP ${e.status}", e)
 		} catch (e: InvalidContentException) {
-			throw InvalidCredentialsException("Invalid response from server or wrong credentials", e)
+			throw InvalidCredentialsException(
+				"Invalid response from server or wrong credentials",
+				e
+			)
 		} catch (e: ApiClientException) {
 			throw ServerException("Failed to authenticate with Jellyfin server", e)
 		} catch (e: Exception) {
@@ -145,8 +150,10 @@ class JellyfinMusicServerFactory(
 			throw ServerException("Failed to authenticate with Jellyfin server", e)
 		}
 
-		val token = authResult.accessToken ?: throw InvalidCredentialsException("No access token returned from Jellyfin")
-		val userId = authResult.user?.id ?: throw InvalidCredentialsException("No user ID returned from Jellyfin")
+		val token = authResult.accessToken
+			?: throw InvalidCredentialsException("No access token returned from Jellyfin")
+		val userId = authResult.user?.id
+			?: throw InvalidCredentialsException("No user ID returned from Jellyfin")
 
 		return AuthorizationData.JellyfinToken(
 			accessToken = token,

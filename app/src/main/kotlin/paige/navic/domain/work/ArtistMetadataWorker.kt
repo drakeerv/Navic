@@ -41,7 +41,7 @@ class ArtistMetadataWorker(
 
 		Logger.i(TAG, "fetching metadata for ${artists.size} artists")
 
-		for ((index, artist) in artists.withIndex()) {
+		for ([index, artist] in artists.withIndex()) {
 			if (isStopped) return Result.success()
 			if (index > 0) delay(REQUEST_SPACING_MS.milliseconds)
 			repository.fetchArtistMetadata(artist.artistId)

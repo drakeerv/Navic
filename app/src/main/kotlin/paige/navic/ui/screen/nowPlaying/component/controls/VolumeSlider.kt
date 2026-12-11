@@ -65,7 +65,6 @@ fun VolumeSlider(
 		track = {
 			VolumeSliderTrack(
 				sliderState = state,
-				isEnabled = true,
 				activeTrackEndIcon = { iconsState ->
 					VolumeSliderIcon(
 						icon = { Icon(Icons.Outlined.VolumeUp, null) },
@@ -88,7 +87,7 @@ fun VolumeSlider(
 @Composable
 fun VolumeSliderTrack(
 	sliderState: SliderState,
-	isEnabled: Boolean,
+	isEnabled: Boolean = true,
 	modifier: Modifier = Modifier,
 	colors: SliderColors = SliderDefaults.colors(),
 	thumbTrackGapSize: Dp = 6.dp,
@@ -124,13 +123,14 @@ fun VolumeSliderTrack(
 				thumbTrackGapSize = thumbTrackGapSize,
 				drawTick = { _, _ -> },
 				modifier =
-					Modifier.then(
-						if (isVertical) {
-							Modifier.width(trackSize)
-						} else {
-							Modifier.height(trackSize)
-						}
-					)
+					Modifier
+						.then(
+							if (isVertical) {
+								Modifier.width(trackSize)
+							} else {
+								Modifier.height(trackSize)
+							}
+						)
 						.layoutId(Contents.Track),
 			)
 
@@ -226,17 +226,23 @@ private fun TrackIcon(
 				} else {
 					colors.disabledInactiveTickColor
 				}
+
 			is Contents.Active ->
 				if (isEnabled) {
 					colors.activeTickColor
 				} else {
 					colors.disabledActiveTickColor
 				}
+
 			is Contents.Track -> {
 				error("$contents is unsupported by the TrackIcon")
 			}
 		}
-	Box(modifier = modifier.layoutId(contents).fillMaxSize()) {
+	Box(
+		modifier = modifier
+			.layoutId(contents)
+			.fillMaxSize()
+	) {
 		if (trackMeasurePolicy.isVisible(contents) != null) {
 			CompositionLocalProvider(LocalContentColor provides iconColor) {
 				icon(trackMeasurePolicy)

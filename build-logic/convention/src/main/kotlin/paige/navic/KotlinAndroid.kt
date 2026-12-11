@@ -11,8 +11,10 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import paige.navic.ext.androidMinSdk
 import paige.navic.ext.androidSdk
 import paige.navic.ext.libs
@@ -47,7 +49,8 @@ fun Project.configureKotlinAndroid(
 	}
 }
 
-private inline fun <reified T: KotlinBaseExtension> Project.configureKotlin(
+private inline fun <reified T : KotlinBaseExtension> Project.configureKotlin(
+	// TODO: use explicitApi for modules but ignore musikr somehow
 	explicitApi: Boolean,
 	addArgs: Boolean
 ) = configure<T> {
@@ -56,6 +59,10 @@ private inline fun <reified T: KotlinBaseExtension> Project.configureKotlin(
 		else -> TODO("Unsupported Kotlin project extension: $this (${this::class})")
 	}.apply {
 		jvmToolchain(21)
+
+		// this is pretty useful, but it's annoying when using runCatching
+		@OptIn(ExperimentalKotlinGradlePluginApi::class)
+		returnValueCheckerMode.set(ReturnValueCheckerMode.Disabled)
 
 		// only apply args in application plugin because if you do it again in feature plugin it complains:
 		// e: -Xwarning-level is duplicated for warning ERROR_SUPPRESSION

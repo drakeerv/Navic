@@ -56,7 +56,7 @@ class DownloadManager(
 	private val notificationManager: NotificationManager,
 	private val sessionManager: SessionManager,
 	private val preferenceManager: PreferenceManager,
-	private val downloadProgress: DownloadProgress,
+	downloadProgress: DownloadProgress,
 	context: Context
 ) : DownloadState {
 	private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())

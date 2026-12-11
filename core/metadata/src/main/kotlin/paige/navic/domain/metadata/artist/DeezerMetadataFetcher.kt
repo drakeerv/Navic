@@ -92,19 +92,21 @@ class DeezerMetadataFetcher(
 	}
 
 	private fun isPlaceholderImage(url: String?): Boolean {
-		if (url.isNullOrBlank()) return true
-		return url.contains("artist//", ignoreCase = true) ||
-				url.contains("user//", ignoreCase = true) ||
-				url.contains("default", ignoreCase = true) ||
-				url.contains("00000000000000000000000000000000") ||
-				url.contains("no_cover", ignoreCase = true)
+		return url.isNullOrBlank() || url.contains("artist//", ignoreCase = true) ||
+			url.contains("user//", ignoreCase = true) ||
+			url.contains("default", ignoreCase = true) ||
+			url.contains("00000000000000000000000000000000") ||
+			url.contains("no_cover", ignoreCase = true)
 	}
 
 	private fun normalizeName(name: String): String {
 		return name.lowercase().replace(Regex("""[^\p{L}\p{N}]"""), "")
 	}
 
-	private suspend fun fetchRelatedArtists(deezerArtistId: String, currentArtistName: String): List<String> {
+	private suspend fun fetchRelatedArtists(
+		deezerArtistId: String,
+		currentArtistName: String
+	): List<String> {
 		return try {
 			val response = client.get("https://api.deezer.com/artist/$deezerArtistId/related")
 			if (!response.status.isSuccess()) return emptyList()

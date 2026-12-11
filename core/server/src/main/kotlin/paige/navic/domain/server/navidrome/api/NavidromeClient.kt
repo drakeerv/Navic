@@ -177,7 +177,7 @@ class NavidromeClient(
 	): ByteArray {
 		val builder = url.newBuilder()
 		path.split('/').filter(String::isNotEmpty).forEach(builder::addPathSegment)
-		params.forEach { (key, value) -> builder.addQueryParameter(key, value) }
+		params.forEach { [key, value] -> builder.addQueryParameter(key, value) }
 
 		return send(Request.Builder().url(builder.build()).get().build())
 	}

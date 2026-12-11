@@ -40,6 +40,7 @@ import paige.navic.domain.cast.CastManager
 import paige.navic.domain.cast.CastPlaybackState
 import paige.navic.domain.cast.CastStatus
 import java.util.concurrent.CancellationException
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
 class RaopManager(
@@ -209,7 +210,8 @@ class RaopManager(
 				)
 				exo.prepare()
 			}
-			val format = streamFormat ?: withTimeout(FORMAT_TIMEOUT_MS) { formatWaiter!!.await() }
+			val format = streamFormat
+				?: withTimeout(FORMAT_TIMEOUT_MS.milliseconds) { formatWaiter!!.await() }
 			withContext(Dispatchers.IO) { nextStream.start(format, currentVolume) }
 			onPlayer {
 				exo.playWhenReady = true
@@ -310,10 +312,7 @@ class RaopManager(
 				pendingAudioFormat?.complete(format)
 			}
 
-			override fun onAudioData(
-				format: AudioProcessor.AudioFormat,
-				data: java.nio.ByteBuffer
-			) {
+			override fun onAudioData(data: java.nio.ByteBuffer) {
 				stream?.enqueuePcm(data)
 			}
 		})

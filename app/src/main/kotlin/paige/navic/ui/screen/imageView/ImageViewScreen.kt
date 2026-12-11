@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.imageView
 
+import android.annotation.SuppressLint
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -116,6 +117,7 @@ fun ImageViewScreen(
 		}
 	}
 
+	@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 	Scaffold(
 		topBar = {
 			ImageViewScreenTopBar(

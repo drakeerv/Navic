@@ -188,7 +188,7 @@ fun ArtistBioSheet(
 				}
 				if (facts.isNotEmpty()) {
 					Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-						facts.forEach { (label, value) ->
+						facts.forEach { [label, value] ->
 							Column(modifier = Modifier.weight(1f)) {
 								Text(
 									text = stringResource(label),

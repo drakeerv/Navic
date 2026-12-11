@@ -167,7 +167,7 @@ class NavicDataSource(
 							)
 							Uri.fromFile(File(localPath))
 						} else {
-							val (bitrateKbps, format) = getCurrentQuality(
+							val [bitrateKbps, format] = getCurrentQuality(
 								preferenceManager,
 								connectivityManager
 							)
@@ -272,7 +272,7 @@ class NavicDataSource(
 	}
 
 	private suspend fun resolveStreamUrl(id: String): Uri {
-		val (bitrateKbps, format) = getCurrentQuality(preferenceManager, connectivityManager)
+		val [bitrateKbps, format] = getCurrentQuality(preferenceManager, connectivityManager)
 		val cacheKey = "$id|$bitrateKbps|${format.orEmpty()}"
 		val cachedStream = ttlLruCache.get(cacheKey)
 

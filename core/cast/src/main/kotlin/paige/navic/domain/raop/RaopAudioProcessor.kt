@@ -21,7 +21,7 @@ internal class RaopAudioProcessor(
 ) : BaseAudioProcessor() {
 	interface Listener {
 		fun onFormatChanged(format: AudioProcessor.AudioFormat)
-		fun onAudioData(format: AudioProcessor.AudioFormat, data: ByteBuffer)
+		fun onAudioData(data: ByteBuffer)
 	}
 
 	private var inputPosition = 0.0
@@ -88,10 +88,7 @@ internal class RaopAudioProcessor(
 		}
 		inputBuffer.position(inputBuffer.limit())
 		output.flip()
-		if (output.hasRemaining()) listener.onAudioData(
-			outputAudioFormat,
-			output.asReadOnlyBuffer()
-		)
+		if (output.hasRemaining()) listener.onAudioData(output.asReadOnlyBuffer())
 	}
 
 	override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {

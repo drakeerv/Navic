@@ -44,7 +44,7 @@ fun BulkDownloadDialog(
 	val scope = rememberCoroutineScope()
 
 	if (showDialog && target != null) {
-		val (title, message) = when (target) {
+		val [title, message] = when (target) {
 			is BulkDownloadTarget.Artist -> {
 				stringResource(R.string.title_bulk_download) to stringResource(
 					R.string.info_bulk_download_warning,

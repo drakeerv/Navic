@@ -80,14 +80,14 @@ internal object SubsonicClientInfo {
 		val capabilities = codecCapabilities
 
 		val directPlayProfiles = capabilities.entries
-			.flatMap { (codec, caps) ->
+			.flatMap { [codec, caps] ->
 				val channels = caps.maxChannels.takeIf { it > 0 }
 				CODEC_CONTAINERS.getValue(codec).map { container ->
 					Triple(container, channels, codec)
 				}
 			}
 			.groupBy({ it.first to it.second }, { it.third })
-			.map { (key, codecs) ->
+			.map { [key, codecs] ->
 				ClientInfo.DirectPlayProfile(
 					audioCodecs = codecs,
 					protocols = SUPPORTED_PROTOCOLS,
@@ -96,7 +96,7 @@ internal object SubsonicClientInfo {
 				)
 			}
 
-		val codecProfiles = capabilities.mapNotNull { (codec, caps) ->
+		val codecProfiles = capabilities.mapNotNull { [codec, caps] ->
 			val limitations = buildList {
 				if (caps.sampleRates.isNotEmpty()) {
 					add(

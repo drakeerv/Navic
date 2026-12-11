@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.nowPlaying
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -109,6 +110,8 @@ fun NowPlayingScreen() {
 			if (event !is SnackBarEvent.Actionable) return@collectLatest
 
 			val actionLabelRes = event.actionLabelRes
+
+			@SuppressLint("LocalContextGetResourceValueCall")
 			val actionLabel = actionLabelRes?.let { context.getString(it) }
 			val duration = if (actionLabelRes != null) {
 				SnackbarDuration.Long

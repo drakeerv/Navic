@@ -75,7 +75,7 @@ fun AlphabeticalScroller(
 				)
 			}
 	) {
-		headers.forEachIndexed { i, (letter, _) ->
+		headers.forEachIndexed { i, [letter] ->
 			Text(
 				text = letter,
 				modifier = Modifier

@@ -395,7 +395,7 @@ internal class AirPlay2Session(
 				if (closed) return
 				continue
 			}
-			val (firstSequence, count) = AirPlayRtp.retransmitRequest(packet.data, packet.length)
+			val [firstSequence, count] = AirPlayRtp.retransmitRequest(packet.data, packet.length)
 				?: continue
 			val resend = ArrayList<ByteArray>(min(count, RING_PACKETS))
 			for (index in 0 until minOf(count, RING_PACKETS)) {
@@ -1029,7 +1029,7 @@ internal class AirPlayRtsp(
 				put("Active-Remote", ACTIVE_REMOTE)
 				put("Client-Instance", DACP_ID)
 				if (method == "SETUP") put("X-Apple-StreamID", "1")
-				extraHeaders.forEach { (name, value) -> put(name, value) }
+				extraHeaders.forEach { [name, value] -> put(name, value) }
 			}
 		)
 		val response = channel.exchange(request)

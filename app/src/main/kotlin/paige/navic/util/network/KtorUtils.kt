@@ -7,13 +7,10 @@
 package paige.navic.util.network
 
 import io.ktor.client.HttpClient
-import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.ProxyBuilder
 import io.ktor.client.engine.ProxyConfig
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.request.header
 import io.ktor.http.Url
 import okhttp3.Dns
 import okhttp3.Interceptor
@@ -111,35 +108,6 @@ fun createOkHttpClient(
 			cronetInterceptor?.let(this::addInterceptor)
 		}
 	}.build()
-}
-
-fun createHttpClient(
-	trustAllCerts: Boolean = false,
-	customHeaders: Map<String, String>? = null,
-	cronetInterceptor: Interceptor?,
-	enableCronet: Boolean = false,
-	proxyUrl: String? = null,
-	dnsResolver: Dns? = null
-): HttpClient {
-	val engine = buildKtorEngine(
-		createOkHttpClient(
-			proxyUrl = proxyUrl,
-			trustAllCerts = trustAllCerts,
-			cronetInterceptor = cronetInterceptor,
-			enableCronet = enableCronet,
-			dnsResolver = dnsResolver,
-			customHeaders = customHeaders
-		)
-	)
-	val block: HttpClientConfig<*>.() -> Unit = {
-		if (customHeaders?.isNotEmpty() == true) {
-			defaultRequest {
-				customHeaders.forEach { (key, value) -> header(key, value) }
-			}
-		}
-	}
-
-	return HttpClient(engine, block)
 }
 
 fun extractProxyConfigFromUrl(url: String): ProxyConfig? {

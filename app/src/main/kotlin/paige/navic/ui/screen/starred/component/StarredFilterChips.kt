@@ -50,12 +50,31 @@ fun StarredFilterChips(
 		verticalAlignment = Alignment.CenterVertically
 	) {
 		StarredFilterTab.entries.forEach { tab ->
-			val (label, count, icon) = when (tab) {
+			val [label, count, icon] = when (tab) {
 				StarredFilterTab.ALL -> Triple(stringResource(R.string.action_see_all), 0, null)
-				StarredFilterTab.SONGS -> Triple(stringResource(R.string.title_songs), songCount, Icons.Outlined.LibraryMusic)
-				StarredFilterTab.ALBUMS -> Triple(stringResource(R.string.title_albums), albumCount, Icons.Outlined.Album)
-				StarredFilterTab.PLAYLISTS -> Triple(stringResource(R.string.title_playlists), playlistCount, Icons.Outlined.PlaylistPlay)
-				StarredFilterTab.ARTISTS -> Triple(stringResource(R.string.title_artists), artistCount, Icons.Outlined.Artist)
+				StarredFilterTab.SONGS -> Triple(
+					stringResource(R.string.title_songs),
+					songCount,
+					Icons.Outlined.LibraryMusic
+				)
+
+				StarredFilterTab.ALBUMS -> Triple(
+					stringResource(R.string.title_albums),
+					albumCount,
+					Icons.Outlined.Album
+				)
+
+				StarredFilterTab.PLAYLISTS -> Triple(
+					stringResource(R.string.title_playlists),
+					playlistCount,
+					Icons.Outlined.PlaylistPlay
+				)
+
+				StarredFilterTab.ARTISTS -> Triple(
+					stringResource(R.string.title_artists),
+					artistCount,
+					Icons.Outlined.Artist
+				)
 			}
 
 			if (tab == StarredFilterTab.ALL || count > 0) {

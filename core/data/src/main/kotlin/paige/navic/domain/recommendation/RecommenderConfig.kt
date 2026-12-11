@@ -23,5 +23,4 @@ object RecommenderConfig {
 
 	const val MISSING_DATA_VALUE = 0.3
 	const val ARTIST_REPEAT_FACTOR = 0.65
-	const val SKIPPED_FACTOR = 0.3
 }

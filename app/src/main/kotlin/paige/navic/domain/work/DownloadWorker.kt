@@ -36,6 +36,7 @@ import paige.navic.domain.download.DownloadProcessor
 import paige.navic.domain.download.DownloadProgress
 import paige.navic.domain.manager.runtime.NotificationIds
 import paige.navic.domain.manager.runtime.NotificationManager
+import kotlin.time.Duration.Companion.seconds
 
 class DownloadWorker(
 	context: Context,
@@ -161,7 +162,7 @@ class DownloadWorker(
 			// keep the notification showing what's actually downloading right now
 			val ticker = launch {
 				while (true) {
-					delay(2000)
+					delay(2.seconds)
 					progressMutex.withLock {
 						updateForeground(completed, total)
 					}

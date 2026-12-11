@@ -20,7 +20,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import paige.navic.core.common.util.HtmlUtils
 import paige.navic.core.common.util.Logger
@@ -34,17 +33,25 @@ class AppleMusicMetadataFetcher(
 	private val json = Json { ignoreUnknownKeys = true }
 
 	// Cache normalized artist name -> artistId (or -1L for negative result)
-	private val artistIdCache = TTLLruCache<String, Long>(maxSize = 500, defaultTtlMillis = 24 * 60 * 60 * 1000L)
+	private val artistIdCache =
+		TTLLruCache<String, Long>(maxSize = 500, defaultTtlMillis = 24 * 60 * 60 * 1000L)
+
 	// Cache artistId -> fetched metadata result
-	private val pageDataCache = TTLLruCache<Long, ArtistMetadataResult>(maxSize = 200, defaultTtlMillis = 24 * 60 * 60 * 1000L)
+	private val pageDataCache = TTLLruCache<Long, ArtistMetadataResult>(
+		maxSize = 200,
+		defaultTtlMillis = 24 * 60 * 60 * 1000L
+	)
 
 	private companion object {
 		const val TAG = "AppleMusicMetadataFetcher"
 		const val PLACEHOLDER_IMAGE_URL = "https://music.apple.com/assets/meta/apple-music.png"
-		const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+		const val USER_AGENT =
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 		val APPLE_MUSIC_REGEX = Regex("""Apple[\s\p{Z}]+Music""", RegexOption.IGNORE_CASE)
-		val JSON_LD_REGEX = Regex("""(?i)<script[^>]*type=["']application/ld\+json["'][^>]*>([\s\S]*?)</script>""")
-		val SIMILAR_ARTIST_REGEX = Regex("""(?i)<a[^>]+href=["']https://music\.apple\.com/[^"']+/artist/[^"'/]+/\d+["'][^>]*>([^<]+)</a>""")
+		val JSON_LD_REGEX =
+			Regex("""(?i)<script[^>]*type=["']application/ld\+json["'][^>]*>([\s\S]*?)</script>""")
+		val SIMILAR_ARTIST_REGEX =
+			Regex("""(?i)<a[^>]+href=["']https://music\.apple\.com/[^"']+/artist/[^"'/]+/\d+["'][^>]*>([^<]+)</a>""")
 		val COUNTRIES = listOf("us", "gb", "de", "fr", "jp")
 		const val NEGATIVE_CACHE_ID = -1L
 		const val NEGATIVE_CACHE_TTL_MILLIS = 60 * 60 * 1000L // 1 hour
@@ -83,7 +90,7 @@ class AppleMusicMetadataFetcher(
 			var similarArtistNames = emptyList<String>()
 
 			for (country in COUNTRIES) {
-				if (bio != null && imageUrl != null && externalUrl != null && similarArtistNames.isNotEmpty()) break
+				if (bio != null && imageUrl != null && similarArtistNames.isNotEmpty()) break
 
 				val pageUrl = "https://music.apple.com/$country/artist/-/$artistId"
 				val pageResponse = client.get(pageUrl) {
@@ -163,7 +170,10 @@ class AppleMusicMetadataFetcher(
 		return null
 	}
 
-	private fun findBestArtistMatch(query: String, results: List<ItunesArtistResult>): ItunesArtistResult? {
+	private fun findBestArtistMatch(
+		query: String,
+		results: List<ItunesArtistResult>
+	): ItunesArtistResult? {
 		val normalizedQuery = normalizeName(query)
 		var firstArtist: ItunesArtistResult? = null
 		for (result in results) {
@@ -241,11 +251,13 @@ class AppleMusicMetadataFetcher(
 							objectsToInspect.add(element)
 						}
 					}
+
 					is JsonArray -> {
 						element.forEach { item ->
 							if (item is JsonObject) objectsToInspect.add(item)
 						}
 					}
+
 					else -> {}
 				}
 
@@ -258,6 +270,7 @@ class AppleMusicMetadataFetcher(
 							if (first is JsonPrimitive) first.contentOrNull
 							else (first as? JsonObject)?.get("url")?.jsonPrimitive?.contentOrNull
 						}
+
 						else -> null
 					}
 

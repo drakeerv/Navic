@@ -700,7 +700,7 @@ class DbRepository(
 					playlistsDeferred.await()
 				}
 
-				val (libraryResult, playlistSongIds) = coroutineScope {
+				val [libraryResult, playlistSongIds] = coroutineScope {
 					val libraryDeferred = async { syncLibraryStream(onProgress) }
 					val playlistSongsDeferred = async {
 						syncAllPlaylistSongs(playlists, onProgress)
@@ -806,7 +806,8 @@ class DbRepository(
 			)
 		)
 		val remoteArtists = server.getArtists().map { it.toEntity() }
-		val existingMap = artistDao.getArtistsByIds(remoteArtists.map { it.artistId }).associateBy { it.artistId }
+		val existingMap =
+			artistDao.getArtistsByIds(remoteArtists.map { it.artistId }).associateBy { it.artistId }
 		val artistsToInsert = remoteArtists.map { remote ->
 			val existing = existingMap[remote.artistId]
 			if (existing != null) {
@@ -864,7 +865,10 @@ class DbRepository(
 		withContext(Dispatchers.IO) { syncRadiosInternal(onProgress) }
 	}
 
-	suspend fun fetchArtistMetadata(artistId: String, force: Boolean = false): Result<DomainArtist> = runDbOp {
+	suspend fun fetchArtistMetadata(
+		artistId: String,
+		force: Boolean = false
+	): Result<DomainArtist> = runDbOp {
 		val currentEntity = artistDao.getArtistById(artistId)
 			?: throw Exception("Artist not found in local DB")
 		var bio = if (force) null else currentEntity.biography
@@ -875,7 +879,8 @@ class DbRepository(
 		var bornYear = if (force) null else currentEntity.bornYear
 		var yearsActive = if (force) null else currentEntity.yearsActive
 		var genres = if (force) emptyList() else currentEntity.genres
-		var coverArtId = if (force) null else (currentEntity.coverArtId ?: currentEntity.artistImageUrl)
+		var coverArtId =
+			if (force) null else (currentEntity.coverArtId ?: currentEntity.artistImageUrl)
 		var metadataFetched = false
 
 		if (sessionManager.server != null && !sessionManager.isLocal()) {
@@ -883,19 +888,20 @@ class DbRepository(
 				val artistInfo = server.getArtistInfo(artistId)
 				if (force || bio.isNullOrBlank()) bio = artistInfo.biography ?: bio
 				if (similarIds.isEmpty()) similarIds = artistInfo.similarArtists.map { it.id }
-				if (force || externalUrl.isNullOrBlank()) externalUrl = artistInfo.lastFmUrl ?: externalUrl
+				if (force || externalUrl.isNullOrBlank()) externalUrl =
+					artistInfo.lastFmUrl ?: externalUrl
 			}
 		}
 
 		if (preferenceManager.artistMetadataEnabled) {
 			val needsMetadata = force ||
-					coverArtId.isNullOrBlank() ||
-					bio.isNullOrBlank() ||
-					externalUrl.isNullOrBlank() ||
-					listeners == null ||
-					location.isNullOrBlank() ||
-					genres.isEmpty() ||
-					similarIds.isEmpty()
+				coverArtId.isNullOrBlank() ||
+				bio.isNullOrBlank() ||
+				externalUrl.isNullOrBlank() ||
+				listeners == null ||
+				location.isNullOrBlank() ||
+				genres.isEmpty() ||
+				similarIds.isEmpty()
 
 			if (!needsMetadata) {
 				metadataFetched = true

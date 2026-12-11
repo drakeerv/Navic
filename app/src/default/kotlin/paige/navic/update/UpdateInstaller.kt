@@ -6,6 +6,7 @@
 
 package paige.navic.update
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,7 +15,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import paige.navic.R
@@ -106,6 +109,13 @@ internal object UpdateInstaller {
 			context.getString(R.string.action_downloading)
 		}
 		runCatching {
+			if (ActivityCompat.checkSelfPermission(
+					context,
+					Manifest.permission.POST_NOTIFICATIONS
+				) != PackageManager.PERMISSION_GRANTED
+			) {
+				return
+			}
 			manager.notify(
 				UPDATE_PROGRESS_NOTIFICATION_ID,
 				NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
@@ -175,12 +185,13 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 
 		when (status) {
 			PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-				val confirmationIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-					intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-				} else {
-					@Suppress("DEPRECATION")
-					intent.getParcelableExtra(Intent.EXTRA_INTENT)
-				}
+				val confirmationIntent =
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+						intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+					} else {
+						@Suppress("DEPRECATION")
+						intent.getParcelableExtra(Intent.EXTRA_INTENT)
+					}
 				confirmationIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 				confirmationIntent?.let(context::startActivity)
 			}
@@ -207,10 +218,10 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 		}
 
 		val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-					PendingIntent.FLAG_IMMUTABLE
-				} else {
-					0
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+				PendingIntent.FLAG_IMMUTABLE
+			} else {
+				0
 			}
 		manager.notify(
 			UPDATE_NOTIFICATION_ID,

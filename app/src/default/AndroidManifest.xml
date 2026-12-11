@@ -4,15 +4,18 @@
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
 
 	<!-- the update sheet installs apks directly -->
-	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+	<uses-permission
+		android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+		tools:ignore="RequestInstallPackagesPolicy" />
 
 	<!-- allow updates to be silent on api 31+ -->
 	<uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
-	<application>
+	<application tools:ignore="MissingApplicationIcon">
 		<receiver
 			android:name="paige.navic.update.UpdateInstallReceiver"
 			android:exported="false">

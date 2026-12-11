@@ -230,7 +230,7 @@ internal class RaopRtspClient(
 		if (response.status == 401 && digestCredentials == null) {
 			val secret =
 				password ?: throw RaopAuthenticationException("Receiver requires a password")
-			val (realm, nonce) = parseDigestChallenge(response.headers["www-authenticate"])
+			val [realm, nonce] = parseDigestChallenge(response.headers["www-authenticate"])
 			digestCredentials = DigestCredentials(realm, nonce, secret)
 			return send(method, extraHeaders, body, protocol, target)
 				.also { if (!allowError) checkSuccess(it) }
@@ -272,7 +272,7 @@ internal class RaopRtspClient(
 		}
 		val headerBytes = buildString {
 			append(method).append(' ').append(target).append(' ').append(protocol).append("\r\n")
-			headers.forEach { (name, value) ->
+			headers.forEach { [name, value] ->
 				require(!name.contains('\r') && !name.contains('\n'))
 				require(!value.contains('\r') && !value.contains('\n'))
 				append(name).append(": ").append(value).append("\r\n")

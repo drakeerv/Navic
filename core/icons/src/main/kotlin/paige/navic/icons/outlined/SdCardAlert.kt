@@ -88,5 +88,5 @@ val Icons.Outlined.SdCardAlert: ImageVector
 		return _SdCardAlert!!
 	}
 
-@Suppress("CheckReturnValue")
+@Suppress("ObjectPropertyName")
 private var _SdCardAlert: ImageVector? = null

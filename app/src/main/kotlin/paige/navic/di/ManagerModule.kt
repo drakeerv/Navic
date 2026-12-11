@@ -219,7 +219,6 @@ val managerModule = module {
 	single {
 		MultipleMusicProviderFactory(
 			navidromeFactory = get(),
-			subsonicFactory = get(),
 			jellyfinFactory = get(),
 			localFactory = get()
 		)

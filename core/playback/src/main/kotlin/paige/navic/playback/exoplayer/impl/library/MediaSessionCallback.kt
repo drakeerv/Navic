@@ -81,7 +81,7 @@ internal class MediaSessionCallback(
 		controller: MediaSession.ControllerInfo,
 		isForPlayback: Boolean
 	): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = scope.future {
-		val (currentItems, currentIndex, currentPosition) = withContext(playbackDispatcher) {
+		val [currentItems, currentIndex, currentPosition] = withContext(playbackDispatcher) {
 			val count = instance.mediaItemCount
 			if (count > 0) {
 				Triple(
@@ -249,7 +249,7 @@ internal class MediaSessionCallback(
 					startPositionMs
 				)
 			} else {
-				val (currentItems, currentIndex, currentPosition) = withContext(playbackDispatcher) {
+				val [currentItems, currentIndex, currentPosition] = withContext(playbackDispatcher) {
 					val count = instance.mediaItemCount
 					if (count > 0) {
 						Triple(
@@ -277,8 +277,12 @@ internal class MediaSessionCallback(
 						val savedItems = withContext(Dispatchers.Default) {
 							queue.map { it.toMediaItem(context) }
 						}
-						val savedIndex = restored.currentIndex.coerceIn(0, (savedItems.size - 1).coerceAtLeast(0))
-						val durationMs = queue.getOrNull(savedIndex)?.duration?.inWholeMilliseconds ?: 0L
+						val savedIndex = restored.currentIndex.coerceIn(
+							0,
+							(savedItems.size - 1).coerceAtLeast(0)
+						)
+						val durationMs =
+							queue.getOrNull(savedIndex)?.duration?.inWholeMilliseconds ?: 0L
 						val savedPosition = if (durationMs > 0) {
 							(saved.progress * durationMs).toLong().coerceIn(0L, durationMs)
 						} else {

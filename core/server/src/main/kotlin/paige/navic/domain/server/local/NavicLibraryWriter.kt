@@ -27,10 +27,10 @@ import paige.navic.database.dao.ScanArtistFirstRow
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.LocalScanAlbumMapEntity
 import paige.navic.database.entity.LocalScanArtistRoleMapEntity
+import paige.navic.domain.model.DomainDiscTitle
 import paige.navic.domain.server.local.mappers.ROLE_ALBUM
 import paige.navic.domain.server.local.mappers.ROLE_TRACK
 import paige.navic.domain.server.local.mappers.entityId
-import paige.navic.domain.model.DomainDiscTitle
 import paige.navic.domain.server.local.mappers.toEntity
 import paige.navic.domain.server.local.mappers.toLocalScanArtist
 import paige.navic.domain.server.local.mappers.toLocalScanGenre
@@ -116,7 +116,7 @@ class NavicLibraryWriter(
 		}
 
 		val songIdsByUri = songDao.getAllSongPaths().associate { it.filePath to it.songId }
-		val scannedPathToSongId = scannedPaths.mapNotNull { (path, uri) ->
+		val scannedPathToSongId = scannedPaths.mapNotNull { [path, uri] ->
 			songIdsByUri[uri]?.let { path to it }
 		}.toMap()
 		m3uPlaylistPersistence.syncScanImports(
@@ -181,7 +181,7 @@ class NavicLibraryWriter(
 		val firstClusters =
 			localScanDao.getArtistFirstClusters()
 				.groupBy { Triple(it.finalKey, it.role, it.nameKey) }
-				.map { (key, rows) ->
+				.map { [key, rows] ->
 					val canonical =
 						rows.minWith(
 							compareByDescending<ScanArtistFirstRow> { it.popularity }
@@ -197,7 +197,7 @@ class NavicLibraryWriter(
 					)
 				}
 		val maps =
-			firstClusters.groupBy { it.finalKey to it.role }.map { (key, clusters) ->
+			firstClusters.groupBy { it.finalKey to it.role }.map { [key, clusters] ->
 				val canonical =
 					clusters.minWith(
 						compareByDescending<ArtistFirstCluster> { it.songCount }
@@ -221,7 +221,7 @@ class NavicLibraryWriter(
 		val firstClusters =
 			localScanDao.getAlbumFirstClusters()
 				.groupBy { it.finalKey to it.firstClusterKey }
-				.map { (key, rows) ->
+				.map { [key, rows] ->
 					val canonical =
 						rows.minWith(
 							compareByDescending<ScanAlbumFirstRow> { it.popularity }
@@ -236,7 +236,7 @@ class NavicLibraryWriter(
 					)
 				}
 		val maps =
-			firstClusters.groupBy { it.finalKey }.map { (finalKey, clusters) ->
+			firstClusters.groupBy { it.finalKey }.map { [finalKey, clusters] ->
 				val canonical =
 					clusters.minWith(
 						compareByDescending<AlbumFirstCluster> { it.songCount }

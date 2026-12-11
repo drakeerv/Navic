@@ -49,29 +49,6 @@ class TapeJson private constructor(private val tape: SimdjsonTape) : StringForma
 		)
 	}
 
-	/**
-	 * decodes an array element by element, so a response never exists as a list of parsed nodes
-	 */
-	fun <T> decodeEachAtPath(
-		deserializer: DeserializationStrategy<T>,
-		bytes: ByteArray,
-		path: String,
-		sink: (T) -> Unit
-	) {
-		val document = document(bytes)
-		val array = document.unwrapArray(document.resolve(path))
-		if (document.typeAt(array) != T_ARRAY) {
-			throw TapeDecodingException("$path is not an array")
-		}
-		var remaining = document.countAt(array)
-		var cursor = array + 2
-		while (remaining-- > 0) {
-			val element = cursor
-			cursor = document.skip(element)
-			sink(deserializer.deserialize(TapeValueDecoder(document, element)))
-		}
-	}
-
 	private fun document(bytes: ByteArray): TapeDocument {
 		val result = tape.nativeParse(bytes)
 		val error = result[2] as String?

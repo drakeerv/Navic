@@ -77,7 +77,7 @@ class ExoEqualizerManager(
 			repeat(equalizer.numberOfBands.toInt()) { band ->
 				equalizer.setBandLevel(band.toShort(), 0)
 			}
-			config.bandLevels.forEach { (band, level) ->
+			config.bandLevels.forEach { [band, level] ->
 				equalizer.setBandLevel(band.toShort(), level.toInt().toShort())
 			}
 		} catch (ex: Exception) {

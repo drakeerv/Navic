@@ -47,10 +47,10 @@ import paige.navic.icons.outlined.Refresh
 @Composable
 fun <T> ErrorBox(
 	error: UiState.Error<T>,
+	modifier: Modifier = Modifier,
 	padding: PaddingValues = PaddingValues(12.dp),
 	bottomPadding: Dp = 24.dp,
-	onRetry: (() -> Unit)? = null,
-	modifier: Modifier = Modifier
+	onRetry: (() -> Unit)? = null
 ) {
 	var expanded by rememberSaveable { mutableStateOf(false) }
 	val iconScale by animateFloatAsState(

@@ -52,7 +52,7 @@ fun QualityFormatDialog(
 			customString to ""
 		)
 	}
-	var customFormat by rememberSaveable { mutableStateOf(!presets.any { (_, f) -> format == f }) }
+	var customFormat by rememberSaveable { mutableStateOf(!presets.any { [_, f] -> format == f }) }
 	var newFormat by rememberSaveable { mutableStateOf(format) }
 
 	val listItemColors = ListItemDefaults.colors(
@@ -76,7 +76,7 @@ fun QualityFormatDialog(
 					.verticalScroll(rememberScrollState())
 					.selectableGroup()
 			) {
-				presets.forEach { (label, format) ->
+				presets.forEach { [label, format] ->
 					val isCustom = label == customString
 					val selected = (customFormat && isCustom) ||
 						(!customFormat && newFormat == format && !isCustom)

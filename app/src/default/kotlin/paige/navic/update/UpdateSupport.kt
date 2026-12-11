@@ -8,7 +8,6 @@ package paige.navic.update
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
@@ -46,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -234,7 +234,7 @@ class ChangelogViewModel(
 				context.startActivity(
 					Intent(
 						Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-						Uri.parse("package:${context.packageName}")
+						"package:${context.packageName}".toUri()
 					).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 				)
 				return@launch
@@ -274,7 +274,9 @@ class ChangelogViewModel(
 
 	fun resumePendingInstall() {
 		if (!awaitingInstallPermission) return
-		if (!context.packageManager.canRequestPackageInstalls()) return
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+			&& !context.packageManager.canRequestPackageInstalls()
+		) return
 
 		awaitingInstallPermission = false
 		installUpdate()

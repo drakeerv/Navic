@@ -4,6 +4,6 @@
   ~ SPDX-License-Identifier: GPL-3.0-only
   -->
 
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
 	<string name="core_ui_action_navigate_up">Navigate up</string>
 </resources>

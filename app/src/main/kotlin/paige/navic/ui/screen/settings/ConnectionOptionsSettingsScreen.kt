@@ -261,7 +261,7 @@ private fun ServerInfoSection(
 	SettingsGroup(
 		title = { Text(stringResource(R.string.info_server_info)) }
 	) {
-		rows.onEachIndexed { index, (label, value) ->
+		rows.forEachIndexed { index, [label, value] ->
 			SegmentedListItem(
 				content = { Text(label) },
 				supportingContent = { Text(value) },

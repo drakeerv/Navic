@@ -95,7 +95,7 @@ class NavicAddressHelper(
 		}
 
 		val selected = reachable
-			.maxByOrNull { (_, resolved) -> resolved.isLocalOrPrivate() }
+			.maxByOrNull { [_, resolved] -> resolved.isLocalOrPrivate() }
 			?.first
 
 		alternateCache.put(serverHost, listOfNotNull(selected))

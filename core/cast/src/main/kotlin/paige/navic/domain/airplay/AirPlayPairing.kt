@@ -24,7 +24,7 @@ internal object AirPlayTlv {
 
 	fun write(values: List<Pair<Int, ByteArray>>): ByteArray {
 		val out = ArrayList<Byte>()
-		values.forEach { (tag, value) ->
+		values.forEach { [tag, value] ->
 			require(tag in 0..0xff) { "tlv tags are one byte" }
 			var offset = 0
 			do {
@@ -50,7 +50,7 @@ internal object AirPlayTlv {
 			values.getOrPut(tag) { ArrayList() }.addAll(data.copyOfRange(start, end).toList())
 			offset = end
 		}
-		return values.mapValues { (_, bytes) -> bytes.toByteArray() }
+		return values.mapValues { [_, bytes] -> bytes.toByteArray() }
 	}
 }
 

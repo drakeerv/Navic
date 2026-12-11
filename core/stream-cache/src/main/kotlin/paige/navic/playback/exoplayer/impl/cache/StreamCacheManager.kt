@@ -76,9 +76,9 @@ class StreamCacheManager(
 
 		val key = keyFor(songId, bitrateKbps, format)
 		val length = ContentMetadata.getContentLength(cacheInstance.getContentMetadata(key))
-		if (length == C.LENGTH_UNSET.toLong() || length <= 0L) return false
 
-		return cacheInstance.isCached(key, 0L, length)
+		return !(length == C.LENGTH_UNSET.toLong() || length <= 0L)
+			&& cacheInstance.isCached(key, 0L, length)
 	}
 
 	fun keyFor(songId: String, bitrateKbps: Int = 0, format: String? = null): String {

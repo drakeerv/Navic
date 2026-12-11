@@ -73,7 +73,7 @@ class MiniPlayerWidget : NowPlayingWidget() {
 			) {
 				Image(
 					provider = bitmap?.let { ImageProvider(it) }
-						?: ImageProvider(R.drawable.ic_note),
+						?: ImageProvider(R.drawable.core_widgets_ic_note),
 					contentDescription = null,
 					contentScale = ContentScale.Crop,
 					modifier = GlanceModifier
@@ -105,7 +105,7 @@ class MiniPlayerWidget : NowPlayingWidget() {
 				}
 
 				CircleIconButton(
-					imageProvider = ImageProvider(R.drawable.ic_previous),
+					imageProvider = ImageProvider(R.drawable.core_widgets_ic_previous),
 					contentDescription = "Previous",
 					contentColor = GlanceTheme.colors.onPrimaryContainer,
 					onClick = mediaCommand(KeyEvent.KEYCODE_MEDIA_PREVIOUS),
@@ -115,7 +115,7 @@ class MiniPlayerWidget : NowPlayingWidget() {
 					CircularProgressIndicator()
 				} else {
 					CircleIconButton(
-						imageProvider = ImageProvider(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
+						imageProvider = ImageProvider(if (isPlaying) R.drawable.core_widgets_ic_pause else R.drawable.core_widgets_ic_play),
 						contentDescription = if (isPlaying) "Pause" else "Play",
 						contentColor = GlanceTheme.colors.onPrimaryContainer,
 						onClick = mediaCommand(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
@@ -123,7 +123,7 @@ class MiniPlayerWidget : NowPlayingWidget() {
 					)
 				}
 				CircleIconButton(
-					imageProvider = ImageProvider(R.drawable.ic_next),
+					imageProvider = ImageProvider(R.drawable.core_widgets_ic_next),
 					contentDescription = "Next",
 					contentColor = GlanceTheme.colors.onPrimaryContainer,
 					onClick = mediaCommand(KeyEvent.KEYCODE_MEDIA_NEXT),

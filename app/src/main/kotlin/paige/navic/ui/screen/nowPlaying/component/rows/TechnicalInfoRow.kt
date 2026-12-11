@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -40,8 +40,8 @@ import paige.navic.icons.Icons
 import paige.navic.icons.filled.Storage
 import paige.navic.icons.outlined.Download
 import paige.navic.icons.outlined.Globe
-import paige.navic.playback.PlayerRepository
 import paige.navic.playback.PlaybackUtils
+import paige.navic.playback.PlayerRepository
 
 @Composable
 fun NowPlayingTechnicalInfoRow() {
@@ -76,7 +76,7 @@ fun NowPlayingTechnicalInfoRow() {
 					playerState.playbackSource
 				),
 				transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(200)) }
-			) { (_, _, source) ->
+			) { [_, _, source] ->
 				Row(
 					modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
 					verticalAlignment = Alignment.CenterVertically

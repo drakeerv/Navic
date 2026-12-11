@@ -61,7 +61,7 @@ fun NavidromeAlbum.toDomain(songs: List<DomainSong> = emptyList()): DomainAlbum 
 		isExternal = false,
 		discTitles = discs.orEmpty()
 			.filterValues(String::isNotBlank)
-			.map { (disc, title) ->
+			.map { [disc, title] ->
 				DomainDiscTitle(disc.toIntOrNull() ?: 1, title, coverArtId)
 			}
 			.sortedBy { it.disc }

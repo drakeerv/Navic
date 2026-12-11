@@ -6,12 +6,6 @@
 
 package paige.navic.domain.model.state
 
-sealed class SyncUiState {
-	object Idle : SyncUiState()
-	data class Syncing(val progress: Float, val message: Int) : SyncUiState()
-	data class Error(val error: Exception) : SyncUiState()
-}
-
 data class LoginFormState(
 	val instanceError: Boolean = false,
 	val usernameError: Boolean = false,

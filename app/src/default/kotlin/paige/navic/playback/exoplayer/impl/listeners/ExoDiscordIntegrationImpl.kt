@@ -214,7 +214,7 @@ class ExoDiscordIntegrationImpl(val player: Player) : ExoDiscordIntegration {
 
 	private suspend fun createDiscordActivity(song: QueueSong, album: DomainAlbum?): Activity {
 		val nowMs = System.currentTimeMillis()
-		val (currentPosMs, durationMs) = withContext(playbackDispatcher) {
+		val [currentPosMs, durationMs] = withContext(playbackDispatcher) {
 			player.currentPosition.coerceAtLeast(0L) to player.duration
 		}
 		val startSec = (nowMs - currentPosMs)
