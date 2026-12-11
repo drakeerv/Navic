@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Navic - https://codeberg.org/paige/Navic
+  ~ Copyright (c) 2026 paige & contributors
+  ~ SPDX-License-Identifier: GPL-3.0-only
+  -->
+
+<resources>
+
+	<style name="Theme.Navic" parent="android:Theme.DeviceDefault.DayNight">
+		<item name="android:windowActionBar">false</item>
+		<item name="android:windowNoTitle">true</item>
+	</style>
+</resources>
