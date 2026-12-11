@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import paige.navic.R
-import paige.navic.core.common.util.toFileSize
-import paige.navic.core.common.util.toHoursMinutesSeconds
+import paige.navic.core.common.util.text.toFileSize
+import paige.navic.core.common.util.text.toHoursMinutesSeconds
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.state.UiState
 import paige.navic.domain.repository.CollectionRepository

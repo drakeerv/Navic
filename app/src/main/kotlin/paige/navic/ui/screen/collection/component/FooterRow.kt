@@ -16,7 +16,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import paige.navic.R
-import paige.navic.core.common.util.toSummaryString
+import paige.navic.core.common.util.text.toSummaryString
 import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.model.DomainSongCollection
 

@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import paige.navic.R
-import paige.navic.core.common.util.toSummaryString
+import paige.navic.core.common.util.text.toSummaryString
 import paige.navic.domain.model.settings.StatsCalculationMode
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt

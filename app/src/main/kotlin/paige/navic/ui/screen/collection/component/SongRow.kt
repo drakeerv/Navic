@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import paige.navic.core.common.util.toHoursMinutesSeconds
+import paige.navic.core.common.util.text.toHoursMinutesSeconds
 import paige.navic.core.ui.component.MarqueeText
 import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults

@@ -6,7 +6,7 @@
 
 package paige.navic.domain.server.local.mappers
 
-import paige.navic.core.common.util.xxHash32
+import paige.navic.core.common.util.text.xxHash32
 import paige.navic.database.dao.ScanAlbumArtistRow
 import paige.navic.database.dao.ScanArtistRow
 import paige.navic.database.dao.ScanGenreRow

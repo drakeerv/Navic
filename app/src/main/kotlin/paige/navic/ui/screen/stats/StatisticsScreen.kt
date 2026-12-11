@@ -49,7 +49,7 @@ import kotlinx.collections.immutable.toImmutableList
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import paige.navic.R
-import paige.navic.core.common.util.toSummaryString
+import paige.navic.core.common.util.text.toSummaryString
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.core.ui.component.toolbar.NestedTopBar

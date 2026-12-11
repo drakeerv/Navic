@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import paige.navic.R
-import paige.navic.core.common.util.toHoursMinutesSeconds
+import paige.navic.core.common.util.text.toHoursMinutesSeconds
 import paige.navic.core.ui.component.SwipeToDismissBox
 import paige.navic.domain.model.DomainShare
 import paige.navic.icons.Icons

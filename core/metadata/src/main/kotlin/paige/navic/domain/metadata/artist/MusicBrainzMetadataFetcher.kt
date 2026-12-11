@@ -19,9 +19,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import paige.navic.core.common.util.HtmlUtils
 import paige.navic.core.common.util.Logger
 import paige.navic.core.common.util.TTLLruCache
+import paige.navic.core.common.util.text.HtmlUtils
 import paige.navic.domain.metadata.artist.domain.ArtistMetadataFetcher
 import paige.navic.domain.metadata.artist.domain.ArtistMetadataResult
 

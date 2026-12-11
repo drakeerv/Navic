@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import paige.navic.R
-import paige.navic.core.common.util.toSummaryString
+import paige.navic.core.common.util.text.toSummaryString
 import paige.navic.designsystem.theme.preferredFont
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt

@@ -17,7 +17,7 @@ import androidx.media3.datasource.cache.CacheSpan
 import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.SimpleCache
 import paige.navic.core.common.util.Logger
-import paige.navic.core.common.util.xxHash32
+import paige.navic.core.common.util.text.xxHash32
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.preferences.PreferenceManager
 import java.io.BufferedOutputStream

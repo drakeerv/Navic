@@ -14,6 +14,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.launch
 import paige.navic.R
+import paige.navic.core.common.util.text.truncateText
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.core.ui.component.MarqueeText
@@ -47,7 +48,7 @@ fun PlaylistListScreenListItem(
 					)
 					playlist.comment?.let {
 						appendBulletPoint()
-						append(it)
+						append(it.truncateText(limit = 30))
 					}
 				}
 			)

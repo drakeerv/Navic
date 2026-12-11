@@ -6,7 +6,7 @@
 
 package paige.navic.domain.server.local.mappers
 
-import paige.navic.core.common.util.xxHash32
+import paige.navic.core.common.util.text.xxHash32
 import paige.navic.database.entity.ArtistEntity
 import paige.navic.database.entity.LocalScanArtistMapEntity
 import paige.navic.database.entity.LocalScanArtistRoleMapEntity

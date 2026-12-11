@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.core.common.util
+package paige.navic.core.common.util.text
 
 fun String.withQueryParameter(name: String, value: String): String {
 	val separator = indexOf('?')

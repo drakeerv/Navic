@@ -18,8 +18,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import paige.navic.core.common.util.JsonlLineFile
 import paige.navic.core.common.util.Logger
+import paige.navic.core.common.util.text.JsonlLineFile
 import paige.navic.domain.manager.session.account.AccountStore
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong

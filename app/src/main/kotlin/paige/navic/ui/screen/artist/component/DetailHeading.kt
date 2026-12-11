@@ -59,6 +59,7 @@ import coil3.request.ImageRequest
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.common.compat.PlatformSupport
+import paige.navic.core.common.util.text.truncateText
 import paige.navic.core.ui.component.MarqueeText
 import paige.navic.core.ui.component.StarredTitle
 import paige.navic.core.ui.component.backwardsCompatibleBlur
@@ -67,7 +68,6 @@ import paige.navic.di.CoilSingleton
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.component.common.CoverArtPlaceholderIcon
-import paige.navic.ui.screen.artist.truncateText
 
 @Composable
 fun ArtistDetailScreenHeading(
@@ -208,7 +208,7 @@ fun ArtistDetailScreenHeading(
 			) {
 				subtitle?.takeIf { it.isNotBlank() }?.let { bioText ->
 					val isLongBio = bioText.length > 150 || bioText.contains("\n")
-					val previewText = if (isLongBio) truncateText(bioText, 150) else bioText
+					val previewText = if (isLongBio) bioText.truncateText(limit = 150) else bioText
 
 					Column(
 						modifier = Modifier

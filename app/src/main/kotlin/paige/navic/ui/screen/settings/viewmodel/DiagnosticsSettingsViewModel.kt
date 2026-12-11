@@ -9,7 +9,7 @@ package paige.navic.ui.screen.settings.viewmodel
 import android.app.ActivityManager
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import paige.navic.core.common.util.toFileSize
+import paige.navic.core.common.util.text.toFileSize
 import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.PlaylistDao
 import paige.navic.database.dao.SongDao

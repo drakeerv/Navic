@@ -514,14 +514,6 @@ fun ArtistDetailScreen(
 	}
 }
 
-fun truncateText(text: String, limit: Int): String {
-	return if (text.length > limit) {
-		text.take(limit) + "..."
-	} else {
-		text
-	}
-}
-
 fun String.stripBioHtml(): String = AnnotatedString.fromHtml(this).text
 
 @Composable

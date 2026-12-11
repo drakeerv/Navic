@@ -15,7 +15,7 @@ import org.oxycblt.musikr.fs.File
 import org.oxycblt.musikr.metadata.Properties
 import org.oxycblt.musikr.tag.Date
 import org.oxycblt.musikr.tag.parse.ParsedTags
-import paige.navic.core.common.util.xxHash32
+import paige.navic.core.common.util.text.xxHash32
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.SongEntity
 import paige.navic.domain.model.DomainExplicitStatus

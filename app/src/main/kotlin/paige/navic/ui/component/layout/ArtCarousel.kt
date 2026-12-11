@@ -38,7 +38,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavKey
 import kotlinx.collections.immutable.ImmutableList
 import paige.navic.R
-import paige.navic.core.common.util.toSummaryString
+import paige.navic.core.common.util.text.toSummaryString
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.ui.component.common.CoverArt
 import kotlin.time.Duration

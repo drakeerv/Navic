@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.core.common.util
+package paige.navic.core.common.util.text
 
 import kotlin.math.log10
 import kotlin.math.pow

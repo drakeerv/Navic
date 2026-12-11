@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.core.common.util
+package paige.navic.core.common.util.text
 
 fun String.xxHash32(): String =
 	xxHash32(toByteArray(Charsets.UTF_8)).toUInt().toString(16).padStart(8, '0')

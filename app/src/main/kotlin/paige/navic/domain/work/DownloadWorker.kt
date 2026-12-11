@@ -26,7 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import paige.navic.R
 import paige.navic.core.common.util.Logger
-import paige.navic.core.common.util.toFileSize
+import paige.navic.core.common.util.text.toFileSize
 import paige.navic.database.dao.DownloadDao
 import paige.navic.database.entity.DownloadEntity
 import paige.navic.database.entity.DownloadStatus

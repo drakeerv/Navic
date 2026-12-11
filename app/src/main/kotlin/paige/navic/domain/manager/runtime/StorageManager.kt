@@ -14,7 +14,7 @@ import android.system.ErrnoException
 import android.system.Os
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import paige.navic.core.common.util.xxHash32
+import paige.navic.core.common.util.text.xxHash32
 import paige.navic.domain.manager.session.account.AccountStore
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.preferences.PreferenceManager

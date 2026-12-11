@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.core.common.util
+package paige.navic.core.common.util.text
 
 object HtmlUtils {
 	private val HTML_TAG_REGEX = Regex("<[^>]*>")

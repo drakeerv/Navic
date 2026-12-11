@@ -23,7 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import paige.navic.core.common.util.Logger
-import paige.navic.core.common.util.withQueryParameter
+import paige.navic.core.common.util.text.withQueryParameter
 import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
