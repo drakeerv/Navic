@@ -338,6 +338,12 @@ class DownloadManager(
 		}
 	}
 
+	fun clearCachedCoverArts() {
+		scope.launch {
+			storageManager.clearCachedCoverArts(downloadDao.getDownloadedCoverArtIds())
+		}
+	}
+
 	fun migrateDownloads(target: DownloadStorage) {
 		scope.launch {
 			val request = OneTimeWorkRequestBuilder<DownloadMigrationWorker>()

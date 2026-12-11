@@ -655,9 +655,11 @@ fun DataStorageSettingsScreen() {
 						onClick = {
 							imageLoader.memoryCache?.clear()
 							CoverArtColorCache.clear()
+							downloadManager.clearCachedCoverArts()
 							scope.launch(Dispatchers.IO) {
 								imageLoader.diskCache?.clear()
-								imageCacheSizeMb = "0 MB"
+								val sizeBytes = imageLoader.diskCache?.size ?: 0L
+								imageCacheSizeMb = "${sizeBytes / (1024 * 1024)} MB"
 							}
 						},
 						content = { Text(stringResource(R.string.action_clear_image_cache)) },

@@ -66,4 +66,18 @@ interface DownloadDao {
 		"""
 	)
 	suspend fun countDownloadedSongsWithCoverArt(coverArtId: String): Int
+
+	@Query(
+		"""
+		SELECT DISTINCT s.coverArtId FROM DownloadEntity d
+		INNER JOIN SongEntity s ON s.songId = d.songId
+		WHERE d.status IN ('DOWNLOADED', 'DOWNLOADING') AND s.coverArtId IS NOT NULL
+		UNION
+		SELECT DISTINCT a.coverArtId FROM DownloadEntity d
+		INNER JOIN SongEntity s ON s.songId = d.songId
+		INNER JOIN AlbumEntity a ON a.albumId = s.belongsToAlbumId
+		WHERE d.status IN ('DOWNLOADED', 'DOWNLOADING') AND a.coverArtId IS NOT NULL
+		"""
+	)
+	suspend fun getDownloadedCoverArtIds(): List<String>
 }

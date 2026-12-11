@@ -112,6 +112,23 @@ class StorageManager(
 		clearAccountEntries(coverArtBase())
 	}
 
+	fun clearCachedCoverArts(pinnedCoverArtIds: Collection<String>) {
+		val pinned = pinnedCoverArtIds.flatMapTo(HashSet()) { id ->
+			COVER_ART_SIZES.map { coverArtPath(id, it).path }
+		}
+		val dir = coverArtDir()
+		val musikr = musikrCoverDir()
+		dir.walkBottomUp()
+			.filter { it != musikr && !it.path.startsWith(musikr.path + File.separator) }
+			.forEach { entry ->
+				when {
+					entry == dir -> Unit
+					entry.isFile -> if (entry.path !in pinned) entry.delete()
+					entry.list()?.isEmpty() == true -> entry.delete()
+				}
+			}
+	}
+
 	private fun externalDownloadDirs(): List<File> =
 		context.getExternalFilesDirs(null)
 			.filterNotNull()
