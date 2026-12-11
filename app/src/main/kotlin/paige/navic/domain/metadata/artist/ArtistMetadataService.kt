@@ -14,6 +14,7 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import paige.navic.core.common.util.Logger
+import paige.navic.core.common.util.network.RateLimitInterceptor
 import paige.navic.core.common.util.text.xxHash32
 import paige.navic.di.CoilSingleton
 import paige.navic.domain.manager.runtime.StorageManager
@@ -39,7 +40,9 @@ class ArtistMetadataService(
 	context: Context
 ) : ArtistMetadataProvider {
 	private val appContext = context.applicationContext
-	private val client: HttpClient = buildKtorClient(createOkHttpClient())
+	private val rateLimiter = RateLimitInterceptor(defaultCapacity = 1.0, defaultRefillRate = 1.0)
+	private val client: HttpClient =
+		buildKtorClient(createOkHttpClient(extraInterceptors = listOf(rateLimiter)))
 	private var cachedLastFmHttpLoader: LastFmPageLoader? = null
 	private val lastFmFetcher = LastFmMetadataFetcher(
 		httpLoader = ::lastFmHttpLoader,
@@ -54,7 +57,11 @@ class ArtistMetadataService(
 		val interceptor = cronetSupport.createInterceptor(appContext) ?: return null
 		return LastFmHttpLoader(
 			buildKtorClient(
-				createOkHttpClient(enableCronet = true, cronetInterceptor = interceptor)
+				createOkHttpClient(
+					enableCronet = true,
+					cronetInterceptor = interceptor,
+					extraInterceptors = listOf(rateLimiter)
+				)
 			)
 		).also { cachedLastFmHttpLoader = it }
 	}
