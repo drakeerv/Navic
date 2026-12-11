@@ -27,9 +27,9 @@ import paige.navic.domain.repository.RadioRepository
 import paige.navic.domain.repository.SearchRepository
 import paige.navic.domain.repository.ShareRepository
 import paige.navic.domain.repository.SongRepository
-import paige.navic.domain.scrobble.LastFmTarget
-import paige.navic.domain.scrobble.ListenBrainzTarget
 import paige.navic.domain.scrobble.ScrobbleService
+import paige.navic.domain.scrobble.lastfm.LastFmTarget
+import paige.navic.domain.scrobble.listenbrainz.ListenBrainzTarget
 import paige.navic.playback.PlaybackSignals
 
 val repositoryModule = module {

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.domain.scrobble
+package paige.navic.domain.scrobble.listenbrainz
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -27,6 +27,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import paige.navic.core.common.util.Logger
+import paige.navic.domain.scrobble.ScrobbleListen
+import paige.navic.domain.scrobble.ScrobbleTarget
 import paige.navic.preferences.DEFAULT_LISTENBRAINZ_URL
 import paige.navic.preferences.PreferenceManager
 

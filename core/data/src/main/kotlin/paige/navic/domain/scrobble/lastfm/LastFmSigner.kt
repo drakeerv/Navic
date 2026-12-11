@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.domain.scrobble
+package paige.navic.domain.scrobble.lastfm
 
 import java.security.MessageDigest
 

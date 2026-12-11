@@ -16,6 +16,8 @@ import paige.navic.database.dao.PendingScrobbleDao
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.PendingScrobbleEntity
 import paige.navic.database.entity.PendingScrobbleKind
+import paige.navic.domain.scrobble.lastfm.LastFmTarget
+import paige.navic.domain.scrobble.listenbrainz.ListenBrainzTarget
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Clock
