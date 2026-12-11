@@ -1,17 +1,17 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
 package paige.navic.domain.server.subsonic.mapper
 
-import dev.zt64.subsonic.api.model.Artist as ApiArtist
-import dev.zt64.subsonic.api.model.ArtistInfo as ApiArtistInfo
 import paige.navic.database.entity.ArtistEntity
 import paige.navic.database.mapper.toDomainModel
 import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainArtistInfo
+import dev.zt64.subsonic.api.model.Artist as ApiArtist
+import dev.zt64.subsonic.api.model.ArtistInfo as ApiArtistInfo
 
 fun ApiArtist.toEntity() = ArtistEntity(
 	artistId = this.id,

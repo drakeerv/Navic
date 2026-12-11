@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -36,18 +36,18 @@ fun PlaylistWithSongs.toDomainModel() = playlist.toDomainModel(
 )
 
 fun DomainPlaylist.toEntity() = PlaylistEntity(
-    playlistId = id,
-    name = name,
-    owner = owner,
-    comment = comment,
-    coverArtId = coverArtId,
-    songCount = songCount,
-    duration = duration,
-    createdAt = createdAt,
-    modifiedAt = modifiedAt,
-    public = public,
-    readOnly = readOnly,
-    allowedUsers = allowedUsers,
-    validUntil = validUntil,
-    starredAt = starredAt
+	playlistId = id,
+	name = name,
+	owner = owner,
+	comment = comment,
+	coverArtId = coverArtId,
+	songCount = songCount,
+	duration = duration,
+	createdAt = createdAt,
+	modifiedAt = modifiedAt,
+	public = public,
+	readOnly = readOnly,
+	allowedUsers = allowedUsers,
+	validUntil = validUntil,
+	starredAt = starredAt
 )

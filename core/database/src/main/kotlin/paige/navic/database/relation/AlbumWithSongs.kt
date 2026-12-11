@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -12,8 +12,8 @@ import paige.navic.database.entity.AlbumEntity
 import paige.navic.database.entity.SongEntity
 
 data class AlbumWithSongs(
-    @Embedded val album: AlbumEntity,
-    @Relation(
+	@Embedded val album: AlbumEntity,
+	@Relation(
 		parentColumns = ["albumId"],
 		entityColumns = ["belongsToAlbumId"]
 	)

@@ -20,7 +20,9 @@ class TasteProfile(
 			fun distribution(tagsPerSeed: List<Set<String>>): Map<String, Double> {
 				val acc = mutableMapOf<String, Double>()
 				tagsPerSeed.forEachIndexed { i, tags ->
-					if (tags.isNotEmpty()) tags.forEach { acc[it] = (acc[it] ?: 0.0) + weights[i] / tags.size }
+					if (tags.isNotEmpty()) tags.forEach {
+						acc[it] = (acc[it] ?: 0.0) + weights[i] / tags.size
+					}
 				}
 				val total = acc.values.sum()
 				return if (total > 0) acc.mapValues { it.value / total } else emptyMap()
@@ -39,9 +41,23 @@ class TasteProfile(
 			}
 
 			return TasteProfile(
-				genres = distribution(seeds.map { s -> s.tagSet { it.genres.ifEmpty { listOfNotNull(it.genre) } } }),
+				genres = distribution(seeds.map { s ->
+					s.tagSet {
+						it.genres.ifEmpty {
+							listOfNotNull(
+								it.genre
+							)
+						}
+					}
+				}),
 				moods = distribution(seeds.map { s -> s.tagSet { it.moods } }),
-				artists = distribution(seeds.map { s -> artistKey(s).let { if (it.isEmpty()) emptySet() else setOf(it) } }),
+				artists = distribution(seeds.map { s ->
+					artistKey(s).let {
+						if (it.isEmpty()) emptySet() else setOf(
+							it
+						)
+					}
+				}),
 				year = weightedMean(seeds.map { it.year?.toDouble() }),
 				bpm = weightedMean(seeds.map { it.bpm?.takeIf { b -> b > 0 }?.toDouble() })
 			)

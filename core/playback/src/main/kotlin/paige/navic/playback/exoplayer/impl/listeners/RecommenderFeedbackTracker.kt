@@ -131,6 +131,7 @@ class RecommenderFeedbackTracker(
 							isAutoFilled = isAutoFilled
 						)
 					}
+
 					is Verdict.Listen -> {
 						val artist = artistKey(song)
 						val genres = extractGenres(song.genre, song.genres)
@@ -142,6 +143,7 @@ class RecommenderFeedbackTracker(
 							isAutoFilled = isAutoFilled
 						)
 					}
+
 					is Verdict.Ignore -> {
 						// Do nothing
 					}

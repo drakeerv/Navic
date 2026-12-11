@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -64,6 +64,7 @@ internal class TranscodeStreamState(private val durationUs: Long) {
 					seekPending = false
 					seekTargetUs
 				}
+
 				requestedPosition > 0L && nextLoadPositionUs > 0L -> nextLoadPositionUs
 				// resume where playback actually is
 				else -> resumePositionUs
@@ -174,7 +175,8 @@ internal class OffsettingProgressiveMediaExtractor(
 		length: Long,
 		output: ExtractorOutput
 	) {
-		val wrapped = wrappedOutput ?: OffsettingExtractorOutput(output, state).also { wrappedOutput = it }
+		val wrapped =
+			wrappedOutput ?: OffsettingExtractorOutput(output, state).also { wrappedOutput = it }
 		delegate.init(dataReader, uri, responseHeaders, position, length, wrapped)
 	}
 

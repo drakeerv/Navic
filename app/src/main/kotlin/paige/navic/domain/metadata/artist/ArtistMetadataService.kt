@@ -61,7 +61,8 @@ class ArtistMetadataService(
 
 	private companion object {
 		const val TAG = "ArtistMetadataService"
-		const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+		const val USER_AGENT =
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 	}
 
 	override suspend fun fetchMetadata(
@@ -96,17 +97,25 @@ class ArtistMetadataService(
 					ArtistMetadataHost.Server -> fetchServerMetadata(artistId)
 					ArtistMetadataHost.LastFM -> lastFmFetcher.fetch(artistName, musicBrainzId)
 					ArtistMetadataHost.Deezer -> deezerFetcher.fetch(artistName, musicBrainzId)
-					ArtistMetadataHost.AppleMusic -> appleMusicFetcher.fetch(artistName, musicBrainzId)
-					ArtistMetadataHost.MusicBrainz -> musicBrainzFetcher.fetch(artistName, musicBrainzId)
+					ArtistMetadataHost.AppleMusic -> appleMusicFetcher.fetch(
+						artistName,
+						musicBrainzId
+					)
+
+					ArtistMetadataHost.MusicBrainz -> musicBrainzFetcher.fetch(
+						artistName,
+						musicBrainzId
+					)
 				} ?: continue
 
 				val fetchedUrl = result.imageUrl
 				if (imageUrl == null && !fetchedUrl.isNullOrBlank()) {
-					imageUrl = if (fetchedUrl.startsWith("http://") || fetchedUrl.startsWith("https://")) {
-						downloadAndSaveCoverArt(artistName, fetchedUrl) ?: fetchedUrl
-					} else {
-						fetchedUrl
-					}
+					imageUrl =
+						if (fetchedUrl.startsWith("http://") || fetchedUrl.startsWith("https://")) {
+							downloadAndSaveCoverArt(artistName, fetchedUrl) ?: fetchedUrl
+						} else {
+							fetchedUrl
+						}
 				}
 				if (bio == null && !result.bio.isNullOrBlank()) {
 					bio = result.bio
@@ -138,16 +147,16 @@ class ArtistMetadataService(
 		}
 
 		return ArtistMetadataResult(
-            imageUrl = imageUrl,
-            bio = bio,
-            externalUrl = externalUrl,
-            listeners = listeners,
+			imageUrl = imageUrl,
+			bio = bio,
+			externalUrl = externalUrl,
+			listeners = listeners,
 			location = location,
 			bornYear = bornYear,
 			yearsActive = yearsActive,
 			genres = genres,
-            similarArtistNames = similarArtistNames
-        )
+			similarArtistNames = similarArtistNames
+		)
 	}
 
 	private suspend fun fetchServerMetadata(artistId: String?): ArtistMetadataResult? {
@@ -163,10 +172,10 @@ class ArtistMetadataService(
 				?: artistInfo.mediumImageUrl
 				?: artistInfo.smallImageUrl
 			ArtistMetadataResult(
-                imageUrl = serverImageUrl,
-                bio = bio,
-                externalUrl = externalUrl
-            )
+				imageUrl = serverImageUrl,
+				bio = bio,
+				externalUrl = externalUrl
+			)
 		}.getOrNull()
 	}
 

@@ -52,6 +52,7 @@ internal object AirPlayProtocol {
 		properties["pw"]?.equals("true", ignoreCase = true) == true ||
 			flags and (PASSWORD_REQUIRED or PIN_REQUIRED or LEGACY_PAIRING) != 0L ->
 			AirPlayAudioSupport.NeedsPin
+
 		!has(features, SYSTEM_PAIRING) && !has(features, CORE_UTILS_PAIRING) ->
 			AirPlayAudioSupport.NoTransientPairing
 

@@ -102,7 +102,7 @@ class ConnectivityManager(
 			val caps = connectivityManager.getNetworkCapabilities(network) ?: continue
 			if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
 			val isLan = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-					caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+				caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
 			if (!isLan) continue
 
 			val address = connectivityManager.getLinkProperties(network)

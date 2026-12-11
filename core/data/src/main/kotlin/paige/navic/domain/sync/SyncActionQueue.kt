@@ -17,5 +17,6 @@ interface SyncActionQueue {
 		time: Instant = Clock.System.now(),
 		content: String? = null
 	)
+
 	fun schedule()
 }

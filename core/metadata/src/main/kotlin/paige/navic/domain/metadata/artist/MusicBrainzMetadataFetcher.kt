@@ -29,7 +29,10 @@ class MusicBrainzMetadataFetcher(
 	private val client: HttpClient
 ) : ArtistMetadataFetcher {
 	private val json = Json { ignoreUnknownKeys = true }
-	private val cache = TTLLruCache<String, ArtistMetadataResult>(maxSize = 200, defaultTtlMillis = 24 * 60 * 60 * 1000L)
+	private val cache = TTLLruCache<String, ArtistMetadataResult>(
+		maxSize = 200,
+		defaultTtlMillis = 24 * 60 * 60 * 1000L
+	)
 
 	private companion object {
 		const val TAG = "MusicBrainzMetadataFetcher"
@@ -145,26 +148,32 @@ class MusicBrainzMetadataFetcher(
 					val rel = element.jsonObject
 					val type = rel["type"]?.jsonPrimitive?.contentOrNull?.lowercase()
 					val targetType = rel["target-type"]?.jsonPrimitive?.contentOrNull?.lowercase()
-					val urlResource = rel["url"]?.jsonObject?.get("resource")?.jsonPrimitive?.contentOrNull.orEmpty()
+					val urlResource =
+						rel["url"]?.jsonObject?.get("resource")?.jsonPrimitive?.contentOrNull.orEmpty()
 
 					if (targetType == "artist") {
-						val relArtistName = rel["artist"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull
-							?: rel["target"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull
+						val relArtistName =
+							rel["artist"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull
+								?: rel["target"]?.jsonObject?.get("name")?.jsonPrimitive?.contentOrNull
 						if (!relArtistName.isNullOrBlank()) {
 							similarArtistNames.add(relArtistName)
 						}
 					}
 
 					if (imageUrl == null && (type == "image" || urlResource.contains("commons.wikimedia.org"))) {
-						val fileName = urlResource.substringAfterLast("File:").substringAfterLast("/").trim()
+						val fileName =
+							urlResource.substringAfterLast("File:").substringAfterLast("/").trim()
 						if (fileName.isNotBlank()) {
 							val formattedFileName = fileName.replace(" ", "_")
-							imageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/${formattedFileName.encodeURLQueryComponent().replace("+", "%20")}"
+							imageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/${
+								formattedFileName.encodeURLQueryComponent().replace("+", "%20")
+							}"
 						}
 					}
 
 					if (wikidataId == null && urlResource.contains("wikidata.org/wiki/Q")) {
-						wikidataId = urlResource.substringAfterLast("/").takeIf { it.startsWith("Q") }
+						wikidataId =
+							urlResource.substringAfterLast("/").takeIf { it.startsWith("Q") }
 					}
 				}
 
@@ -192,9 +201,10 @@ class MusicBrainzMetadataFetcher(
 
 	private suspend fun fetchWikidataImage(qid: String): String? {
 		return try {
-			val response = client.get("https://www.wikidata.org/wiki/Special:EntityData/$qid.json") {
-				header(HttpHeaders.UserAgent, USER_AGENT)
-			}
+			val response =
+				client.get("https://www.wikidata.org/wiki/Special:EntityData/$qid.json") {
+					header(HttpHeaders.UserAgent, USER_AGENT)
+				}
 			if (!response.status.isSuccess()) return null
 
 			val root = json.parseToJsonElement(response.bodyAsText()).jsonObject
@@ -210,7 +220,9 @@ class MusicBrainzMetadataFetcher(
 
 			if (!imageName.isNullOrBlank()) {
 				val formattedName = imageName.trim().replace(" ", "_")
-				"https://commons.wikimedia.org/wiki/Special:FilePath/${formattedName.encodeURLQueryComponent().replace("+", "%20")}"
+				"https://commons.wikimedia.org/wiki/Special:FilePath/${
+					formattedName.encodeURLQueryComponent().replace("+", "%20")
+				}"
 			} else {
 				null
 			}

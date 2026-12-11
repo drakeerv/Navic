@@ -314,7 +314,8 @@ class AndroidAutoLibrary(
 		}
 
 		fill {
-			songDao.searchPlayableSongsPage(query, it, 0).map { song -> song.toMediaItem(application) }
+			songDao.searchPlayableSongsPage(query, it, 0)
+				.map { song -> song.toMediaItem(application) }
 		}
 		fill { albumDao.searchAlbumsPage(query, it, 0).map { album -> album.toBrowsable() } }
 		fill {

@@ -32,23 +32,23 @@ fun ArtistEntity.toDomainModel() = DomainArtist(
 )
 
 fun DomainArtist.toEntity() = ArtistEntity(
-    artistId = this.id,
-    name = this.name,
-    albumCount = this.albumCount,
-    coverArtId = this.coverArtId,
-    artistImageUrl = this.artistImageUrl,
-    starredAt = this.starredAt,
-    userRating = this.userRating,
-    sortName = this.sortName,
-    musicBrainzId = this.musicBrainzId,
-    externalUrl = this.externalUrl,
-    listeners = this.listeners,
+	artistId = this.id,
+	name = this.name,
+	albumCount = this.albumCount,
+	coverArtId = this.coverArtId,
+	artistImageUrl = this.artistImageUrl,
+	starredAt = this.starredAt,
+	userRating = this.userRating,
+	sortName = this.sortName,
+	musicBrainzId = this.musicBrainzId,
+	externalUrl = this.externalUrl,
+	listeners = this.listeners,
 	location = this.location,
 	bornYear = this.bornYear,
 	yearsActive = this.yearsActive,
 	genres = this.genres,
 	metadataFetchedAt = this.metadataFetchedAt,
-    roles = this.roles,
-    biography = this.biography,
-    similarArtistIds = this.similarArtistIds
+	roles = this.roles,
+	biography = this.biography,
+	similarArtistIds = this.similarArtistIds
 )

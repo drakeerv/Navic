@@ -43,9 +43,9 @@ interface ArtistDao {
 
 	@Query(
 		"SELECT * FROM ArtistEntity " +
-				"WHERE metadataFetchedAt IS NULL AND albumCount > 0 AND name != '[Unknown Artist]' " +
-				"ORDER BY (starredAt IS NULL) ASC, albumCount DESC, name COLLATE NOCASE " +
-				"LIMIT :limit"
+			"WHERE metadataFetchedAt IS NULL AND albumCount > 0 AND name != '[Unknown Artist]' " +
+			"ORDER BY (starredAt IS NULL) ASC, albumCount DESC, name COLLATE NOCASE " +
+			"LIMIT :limit"
 	)
 	suspend fun getArtistsNeedingMetadata(limit: Int): List<ArtistEntity>
 

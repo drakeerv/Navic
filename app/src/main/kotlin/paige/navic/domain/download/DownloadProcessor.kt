@@ -237,7 +237,7 @@ class DownloadProcessor(
 							estimatedTotal ?: body.contentLength().takeIf { it > 0 }
 						}
 						val estimated = stream.isTranscode && estimatedTotal != null &&
-								response.code != HttpURLConnection.HTTP_PARTIAL
+							response.code != HttpURLConnection.HTTP_PARTIAL
 						val parts = if (stream.isTranscode) 1 else total?.let(::partsFor) ?: 1
 
 						if (total != null && parts > 1) {
@@ -373,7 +373,7 @@ class DownloadProcessor(
 						if (rangeStart != start) {
 							throw IOException(
 								"unexpected Content-Range for ${song.id}: " +
-										response.header("Content-Range")
+									response.header("Content-Range")
 							)
 						}
 
@@ -395,7 +395,7 @@ class DownloadProcessor(
 						if (partWritten != expected) {
 							throw IOException(
 								"short range $start-$end for ${song.id}: " +
-										"$partWritten of $expected bytes"
+									"$partWritten of $expected bytes"
 							)
 						}
 					}

@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -110,8 +110,10 @@ class StatisticsViewModel(
 						for (id in ids) {
 							val entity = albumDao.getAlbumById(id)
 							val playCount = songDao.getSongsByAlbumId(id).sumOf { it.playCount }
-							val listeningTime = (songDao.getAlbumListeningTime(id).first() ?: 0L).milliseconds
-							entity?.toDomainModel()?.let { albums.add(AlbumStats(it, playCount, listeningTime)) }
+							val listeningTime =
+								(songDao.getAlbumListeningTime(id).first() ?: 0L).milliseconds
+							entity?.toDomainModel()
+								?.let { albums.add(AlbumStats(it, playCount, listeningTime)) }
 						}
 						emit(albums)
 					}
@@ -123,8 +125,10 @@ class StatisticsViewModel(
 						for (id in ids) {
 							val entity = artistDao.getArtistById(id)
 							val playCount = songDao.getArtistPlayCount(id).first() ?: 0
-							val listeningTime = (songDao.getArtistListeningTime(id).first() ?: 0L).milliseconds
-							entity?.toDomainModel()?.let { artists.add(ArtistStats(it, playCount, listeningTime)) }
+							val listeningTime =
+								(songDao.getArtistListeningTime(id).first() ?: 0L).milliseconds
+							entity?.toDomainModel()
+								?.let { artists.add(ArtistStats(it, playCount, listeningTime)) }
 						}
 						emit(artists)
 					}

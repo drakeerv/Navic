@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -17,10 +17,9 @@ import kotlinx.coroutines.launch
 import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.LetterCount
 import paige.navic.database.mapper.toDomainModel
-import paige.navic.preferences.PreferenceManager
 import paige.navic.domain.manager.session.SessionManager
-import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.manager.session.SessionState
+import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainArtistListType
 import paige.navic.domain.model.DomainFilter
@@ -28,6 +27,7 @@ import paige.navic.domain.model.toBitmask
 import paige.navic.domain.model.toDomainFilters
 import paige.navic.domain.repository.ArtistRepository
 import paige.navic.playback.PlayerRepository
+import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.viewmodel.SelectableViewModel
 
 
@@ -58,7 +58,11 @@ class ArtistListViewModel(
 
 	init {
 		launch {
-			sessionManager.sessionState.collect { if (it is SessionState.Authenticated) refreshArtists(false) }
+			sessionManager.sessionState.collect {
+				if (it is SessionState.Authenticated) refreshArtists(
+					false
+				)
+			}
 		}
 	}
 

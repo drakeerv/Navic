@@ -98,6 +98,7 @@ internal object LastFmHtmlParser {
 				filename == null || isPlaceholder(filename) -> trimmed
 				host.contains("lastfm") || host.contains("fastly") || host.contains("akamaized") ->
 					"https://lastfm.freetls.fastly.net/i/u/770x0/$filename"
+
 				else -> trimmed
 			}
 		} catch (_: Exception) {
@@ -109,8 +110,8 @@ internal object LastFmHtmlParser {
 	private fun isArtistPage(doc: Document): Boolean {
 		val title = doc.title()
 		return doc.selectFirst("h1.header-new-title") != null &&
-				!title.contains("Page Not Found", ignoreCase = true) &&
-				!title.contains("Temporarily Unavailable", ignoreCase = true)
+			!title.contains("Page Not Found", ignoreCase = true) &&
+			!title.contains("Temporarily Unavailable", ignoreCase = true)
 	}
 
 	private fun canonicalUrl(doc: Document): String? {
@@ -134,7 +135,8 @@ internal object LastFmHtmlParser {
 	}
 
 	private fun extractTruncatedBio(doc: Document): String? {
-		val block = doc.select("div.wiki-block-inner-2").maxByOrNull { it.text().length } ?: return null
+		val block =
+			doc.select("div.wiki-block-inner-2").maxByOrNull { it.text().length } ?: return null
 		block.select("a").remove()
 		return cleanBio(block.wholeText())
 	}

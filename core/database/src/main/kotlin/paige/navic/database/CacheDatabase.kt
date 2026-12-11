@@ -121,7 +121,11 @@ abstract class CacheDatabase : RoomDatabase() {
 	abstract fun syncActionDao(): SyncActionDao
 }
 
-@RenameColumn(tableName = "ArtistEntity", fromColumnName = "lastFmUrl", toColumnName = "externalUrl")
+@RenameColumn(
+	tableName = "ArtistEntity",
+	fromColumnName = "lastFmUrl",
+	toColumnName = "externalUrl"
+)
 internal class ArtistMetadataColumns : AutoMigrationSpec
 
 // new biography fields are missing on old rows, so let the worker try them once more

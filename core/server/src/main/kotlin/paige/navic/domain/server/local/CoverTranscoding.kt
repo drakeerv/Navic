@@ -8,8 +8,8 @@ package paige.navic.domain.server.local
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import java.io.ByteArrayOutputStream
 import androidx.core.graphics.scale
+import java.io.ByteArrayOutputStream
 
 internal fun ByteArray.transcodeCover(maxSize: Int): ByteArray {
 	val bounds =

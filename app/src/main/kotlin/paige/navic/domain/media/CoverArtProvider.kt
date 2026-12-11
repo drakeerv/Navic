@@ -42,6 +42,7 @@ class CoverArtProvider : ContentProvider() {
 		selectionArgs: Array<out String>?,
 		sortOrder: String?
 	): Cursor? = null
+
 	override fun insert(uri: Uri, values: ContentValues?) = null
 	override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
 	override fun update(

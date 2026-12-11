@@ -11,7 +11,9 @@ import android.os.SystemClock
 class PlaybackSignals {
 	private val lock = Any()
 	private val autoFilled = LinkedHashSet<String>()
-	@Volatile private var ignoreUntil = 0L
+
+	@Volatile
+	private var ignoreUntil = 0L
 
 	fun markAutoFilled(id: String) = synchronized(lock) {
 		autoFilled.add(id)

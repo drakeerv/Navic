@@ -10,8 +10,10 @@ import androidx.compose.runtime.Composable
 
 object UpdateSupport {
 	@Composable
-	fun Sheet() {}
+	fun Sheet() {
+	}
 
 	@Composable
-	fun SettingsItem() {}
+	fun SettingsItem() {
+	}
 }

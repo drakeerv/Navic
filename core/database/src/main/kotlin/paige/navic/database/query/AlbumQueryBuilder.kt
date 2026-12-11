@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -25,7 +25,8 @@ fun DomainAlbumListType.toSqlQuery(
 		DomainAlbumListType.Newest,
 		DomainAlbumListType.Random,
 		DomainAlbumListType.Recent,
-		DomainAlbumListType.Year -> {}
+		DomainAlbumListType.Year -> {
+		}
 
 		DomainAlbumListType.Frequent -> {
 			whereClauses.add("playCount != 0")
@@ -121,7 +122,8 @@ fun getAlbumLetterCountsQuery(
 	val order = if (reversed) "DESC" else "ASC"
 	val letterExpr = sqlLetterExpression("COALESCE(name, '')")
 
-	val sql = "SELECT $letterExpr AS letter, COUNT(*) AS count FROM AlbumEntity$whereSql GROUP BY letter ORDER BY letter COLLATE NOCASE $order"
+	val sql =
+		"SELECT $letterExpr AS letter, COUNT(*) AS count FROM AlbumEntity$whereSql GROUP BY letter ORDER BY letter COLLATE NOCASE $order"
 
 	return createRoomRawQuery(sql, args)
 }

@@ -23,8 +23,8 @@ import paige.navic.domain.server.AuthMethod
 import paige.navic.domain.server.ServerType
 import paige.navic.ui.screen.login.component.HorizontalPagerAnimationSpec
 import paige.navic.ui.screen.login.component.NavigableHorizontalPager
-import paige.navic.ui.screen.login.page.LoginPage
 import paige.navic.ui.screen.login.page.LocalLibraryPage
+import paige.navic.ui.screen.login.page.LoginPage
 import paige.navic.ui.screen.login.page.ServerPage
 import paige.navic.ui.screen.login.viewmodel.LoginViewModel
 

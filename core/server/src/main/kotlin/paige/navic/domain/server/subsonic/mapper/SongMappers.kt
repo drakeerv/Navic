@@ -1,12 +1,11 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
 package paige.navic.domain.server.subsonic.mapper
 
-import dev.zt64.subsonic.api.model.Song as ApiSong
 import paige.navic.database.entity.SongEntity
 import paige.navic.database.mapper.toDomainModel
 import paige.navic.domain.model.DomainContributor
@@ -15,6 +14,7 @@ import paige.navic.domain.model.DomainReplayGain
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.DomainSongArtist
 import kotlin.time.Duration.Companion.seconds
+import dev.zt64.subsonic.api.model.Song as ApiSong
 
 fun ApiSong.toEntity(
 	artistIdOverride: String? = null,

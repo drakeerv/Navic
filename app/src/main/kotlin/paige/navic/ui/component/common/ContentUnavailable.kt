@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -35,14 +35,18 @@ fun ContentUnavailable(
 	color: Color = MaterialTheme.colorScheme.onSurface
 ) {
 	Column(
-		modifier = modifier.fillMaxWidth().alpha(.6f),
+		modifier = modifier
+			.fillMaxWidth()
+			.alpha(.6f),
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
 	) {
 		Icon(
 			imageVector = Icons.Outlined.Question,
 			contentDescription = null,
-			modifier = Modifier.width(110.dp).height(30.dp),
+			modifier = Modifier
+				.width(110.dp)
+				.height(30.dp),
 			tint = color
 		)
 		Text(

@@ -30,12 +30,12 @@ fun Modifier.shimmerLoading(
 		initialValue = -200f,
 		targetValue = 600f,
 		animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = durationMillis,
-                easing = LinearEasing,
-            ),
-            repeatMode = RepeatMode.Restart,
-        ),
+			animation = tween(
+				durationMillis = durationMillis,
+				easing = LinearEasing,
+			),
+			repeatMode = RepeatMode.Restart,
+		),
 		label = "",
 	)
 

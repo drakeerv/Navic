@@ -1,31 +1,31 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
 package paige.navic.ui.screen.playlist.viewmodel
 
+import android.net.Uri
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
-import android.net.Uri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import paige.navic.preferences.PreferenceManager
+import paige.navic.R
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.manager.ui.SnackBarManager
-import paige.navic.domain.server.ServerType
-import paige.navic.domain.server.local.NavicM3uPlaylistPersistence
-import paige.navic.R
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainPlaylistListType
 import paige.navic.domain.model.toBitmask
 import paige.navic.domain.model.toDomainFilters
 import paige.navic.domain.repository.PlaylistRepository
+import paige.navic.domain.server.ServerType
+import paige.navic.domain.server.local.NavicM3uPlaylistPersistence
+import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.viewmodel.SelectableViewModel
 
 
@@ -46,7 +46,9 @@ class PlaylistListViewModel(
 		field = MutableStateFlow(preferenceManager.playlistSortReversed)
 
 	val selectedFilters: StateFlow<Set<DomainFilter>>
-		field = MutableStateFlow(initialFilters ?: preferenceManager.playlistFilters.toDomainFilters())
+		field = MutableStateFlow(
+			initialFilters ?: preferenceManager.playlistFilters.toDomainFilters()
+		)
 
 	val gridState = LazyGridState()
 	val canImportM3u: Boolean
@@ -55,7 +57,11 @@ class PlaylistListViewModel(
 
 	init {
 		viewModelScope.launch {
-			sessionManager.sessionState.collect { if (it is SessionState.Authenticated) refreshPlaylists(false) }
+			sessionManager.sessionState.collect {
+				if (it is SessionState.Authenticated) refreshPlaylists(
+					false
+				)
+			}
 		}
 	}
 
@@ -101,7 +107,9 @@ class PlaylistListViewModel(
 
 	fun starPlaylist(playlistId: String, isStarred: Boolean) {
 		launch {
-			if (isStarred) repository.starPlaylist(playlistId) else repository.unstarPlaylist(playlistId)
+			if (isStarred) repository.starPlaylist(playlistId) else repository.unstarPlaylist(
+				playlistId
+			)
 			refreshPlaylists(false)
 		}
 	}

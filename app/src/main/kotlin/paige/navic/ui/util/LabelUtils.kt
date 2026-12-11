@@ -277,7 +277,7 @@ fun ThemeStyle.label() = when (this) {
 }
 
 @Composable
-fun ToolbarPosition.label() = when(this) {
+fun ToolbarPosition.label() = when (this) {
 	ToolbarPosition.Top -> stringResource(R.string.option_position_top)
 	ToolbarPosition.Bottom -> stringResource(R.string.option_position_bottom)
 }

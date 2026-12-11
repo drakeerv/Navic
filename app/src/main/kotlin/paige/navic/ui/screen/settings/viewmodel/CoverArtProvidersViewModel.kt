@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -8,9 +8,9 @@ package paige.navic.ui.screen.settings.viewmodel
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import paige.navic.preferences.PreferenceManager
 import paige.navic.domain.model.settings.CoverArtHost
 import paige.navic.domain.model.settings.CoverArtProvidersConfig
+import paige.navic.preferences.PreferenceManager
 
 class CoverArtProvidersViewModel(
 	private val preferenceManager: PreferenceManager

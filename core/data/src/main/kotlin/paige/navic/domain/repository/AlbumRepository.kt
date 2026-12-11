@@ -16,10 +16,10 @@ import paige.navic.database.paging.createPagedFlow
 import paige.navic.database.query.getAlbumLetterCountsQuery
 import paige.navic.database.query.toSqlQuery
 import paige.navic.domain.manager.session.SessionManager
-import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainFilter
+import paige.navic.domain.sync.SyncActionQueue
 import kotlin.time.Clock
 
 class AlbumRepository(

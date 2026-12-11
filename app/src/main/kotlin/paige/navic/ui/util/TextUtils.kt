@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -64,8 +64,7 @@ val InlineExplicitIconLarge = persistentMapOf(
 	}
 )
 
-fun AnnotatedString.Builder.appendBulletPoint()
-	= append(" • ")
+fun AnnotatedString.Builder.appendBulletPoint() = append(" • ")
 
 fun AnnotatedString.Builder.appendArtists(
 	artists: List<DomainSongArtist>,

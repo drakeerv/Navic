@@ -21,10 +21,10 @@ import androidx.compose.ui.unit.dp
  * cheap approximation of an elevation shadow
  */
 fun Modifier.fakeShadow(
-    elevation: Dp,
-    rotationZ: Float = 0f,
-    cornerRadius: Dp = 12.dp,
-    shape: Shape = RoundedCornerShape(cornerRadius)
+	elevation: Dp,
+	rotationZ: Float = 0f,
+	cornerRadius: Dp = 12.dp,
+	shape: Shape = RoundedCornerShape(cornerRadius)
 ): Modifier {
 	if (elevation <= 0.dp) return this
 	return drawBehind {

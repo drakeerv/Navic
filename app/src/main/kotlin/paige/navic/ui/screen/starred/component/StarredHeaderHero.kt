@@ -115,8 +115,16 @@ fun StarredHeaderHero(
 						color = MaterialTheme.colorScheme.onSurface
 					)
 
-					val songsText = if (songCount > 0) pluralStringResource(R.plurals.count_songs, songCount, songCount) else null
-					val albumsText = if (albumCount > 0) pluralStringResource(R.plurals.count_albums, albumCount, albumCount) else null
+					val songsText = if (songCount > 0) pluralStringResource(
+						R.plurals.count_songs,
+						songCount,
+						songCount
+					) else null
+					val albumsText = if (albumCount > 0) pluralStringResource(
+						R.plurals.count_albums,
+						albumCount,
+						albumCount
+					) else null
 					val playlistsLabel = stringResource(R.string.title_playlists).lowercase()
 					val artistsLabel = stringResource(R.string.title_artists).lowercase()
 
@@ -188,7 +196,7 @@ fun StarredHeaderHero(
 					DownloadActionButton(
 						status = downloadStatus,
 						enabled = allStarredSongIds.isNotEmpty() ||
-								(downloadStatus == DownloadStatus.DOWNLOADED || downloadStatus == DownloadStatus.DOWNLOADING),
+							(downloadStatus == DownloadStatus.DOWNLOADED || downloadStatus == DownloadStatus.DOWNLOADING),
 						onDownload = {
 							scope.launch {
 								downloadManager.downloadCollection(allStarredSongIds)

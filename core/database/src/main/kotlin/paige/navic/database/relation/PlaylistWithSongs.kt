@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -13,8 +13,8 @@ import paige.navic.database.entity.PlaylistSongCrossRef
 import paige.navic.database.entity.SongEntity
 
 data class PlaylistWithSongs(
-    @Embedded val playlist: PlaylistEntity,
-    @Relation(
+	@Embedded val playlist: PlaylistEntity,
+	@Relation(
 		entity = PlaylistSongCrossRef::class,
 		parentColumns = ["playlistId"],
 		entityColumns = ["playlistId"]
@@ -23,8 +23,8 @@ data class PlaylistWithSongs(
 )
 
 data class PlaylistSong(
-    @Embedded val crossRef: PlaylistSongCrossRef,
-    @Relation(
+	@Embedded val crossRef: PlaylistSongCrossRef,
+	@Relation(
 		parentColumns = ["songId"],
 		entityColumns = ["songId"]
 	)

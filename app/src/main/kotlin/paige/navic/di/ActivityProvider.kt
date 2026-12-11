@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2022-2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2022-2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -18,7 +18,8 @@ class ActivityProvider(application: Application) : Application.ActivityLifecycle
 	 * Gets the current active activity as a specific activity or errors otherwise.
 	 */
 	@Suppress("UNCHECKED_CAST")
-	fun <T : Activity> get(): T = Objects.requireNonNull(activeActivity, "No active activity cached!") as T
+	fun <T : Activity> get(): T =
+		Objects.requireNonNull(activeActivity, "No active activity cached!") as T
 
 	override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
 	override fun onActivityPaused(activity: Activity) {}

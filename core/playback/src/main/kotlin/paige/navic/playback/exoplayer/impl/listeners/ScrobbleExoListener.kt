@@ -80,7 +80,7 @@ class ScrobbleExoListener(
 		if (songId == null
 			|| !reachability.isReachable.value
 			|| !sessionManager.supportsFeature(ServerFeature.PLAYBACK_REPORT)
-			) return
+		) return
 
 		scope.launch {
 			runCatching {

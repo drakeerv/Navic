@@ -62,7 +62,7 @@ class SnackBarManager(
 
 		scope.launch {
 			_events.emit(
-				SnackBarEvent.Error (
+				SnackBarEvent.Error(
 					error
 				)
 			)

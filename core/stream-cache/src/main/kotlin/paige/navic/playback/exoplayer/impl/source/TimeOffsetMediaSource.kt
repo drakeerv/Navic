@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -16,6 +16,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.LoadingInfo
 import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.source.BaseMediaSource
 import androidx.media3.exoplayer.source.BundledExtractorsAdapter
 import androidx.media3.exoplayer.source.MediaPeriod
@@ -28,7 +29,6 @@ import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.BandwidthMeter
-import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.extractor.ExtractorsFactory
 
 /**
@@ -64,7 +64,11 @@ internal class TimeOffsetMediaSource(
 
 	override fun getMediaItem(): MediaItem = mediaItem
 
-	override fun createPeriod(id: MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod =
+	override fun createPeriod(
+		id: MediaPeriodId,
+		allocator: Allocator,
+		startPositionUs: Long
+	): MediaPeriod =
 		TimeOffsetMediaPeriod(
 			mediaItem = mediaItem,
 			durationUs = durationUs,

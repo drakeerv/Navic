@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -11,8 +11,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import kotlinx.coroutines.launch
 import paige.navic.domain.manager.session.SessionManager
-import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.manager.session.SessionState
+import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainRadio
 import paige.navic.domain.repository.RadioRepository
 import paige.navic.ui.viewmodel.SelectableViewModel
@@ -26,7 +26,11 @@ class RadioListViewModel(
 
 	init {
 		viewModelScope.launch {
-			sessionManager.sessionState.collect { if (it is SessionState.Authenticated) refreshRadios(false) }
+			sessionManager.sessionState.collect {
+				if (it is SessionState.Authenticated) refreshRadios(
+					false
+				)
+			}
 		}
 	}
 

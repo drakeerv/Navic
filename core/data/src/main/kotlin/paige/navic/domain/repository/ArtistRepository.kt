@@ -16,10 +16,10 @@ import paige.navic.database.paging.createPagedFlow
 import paige.navic.database.query.getArtistLetterCountsQuery
 import paige.navic.database.query.toSqlQuery
 import paige.navic.domain.manager.session.SessionManager
-import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainArtistListType
 import paige.navic.domain.model.DomainFilter
+import paige.navic.domain.sync.SyncActionQueue
 import kotlin.time.Clock
 
 class ArtistRepository(

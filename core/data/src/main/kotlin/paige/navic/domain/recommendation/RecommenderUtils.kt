@@ -20,7 +20,8 @@ internal inline fun SongEntity.tagSet(extract: (SongEntity) -> List<String>): Se
 	extract(this).map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
 
 fun extractGenres(genre: String?, genres: List<String>): Set<String> =
-	genres.ifEmpty { listOfNotNull(genre) }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+	genres.ifEmpty { listOfNotNull(genre) }.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+		.toSet()
 
 internal fun overlap(profile: Map<String, Double>, tags: Set<String>): Double {
 	if (tags.isEmpty()) return 0.0

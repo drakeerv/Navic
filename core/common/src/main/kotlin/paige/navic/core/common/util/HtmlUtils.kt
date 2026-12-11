@@ -28,7 +28,8 @@ object HtmlUtils {
 
 	fun cleanBiographyHtml(html: String): String {
 		val plainText = stripHtml(html)
-		val disclaimerIndex = plainText.indexOf("User-contributed text is available under", ignoreCase = true)
+		val disclaimerIndex =
+			plainText.indexOf("User-contributed text is available under", ignoreCase = true)
 		return if (disclaimerIndex > 0) {
 			plainText.substring(0, disclaimerIndex).trim()
 		} else {
@@ -37,8 +38,14 @@ object HtmlUtils {
 	}
 
 	fun extractMetaContent(html: String, propertyOrName: String): String? {
-		val pattern1 = Regex("""<meta\s+(?:property|name)=["']$propertyOrName["']\s+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
-		val pattern2 = Regex("""<meta\s+content=["']([^"']+)["']\s+(?:property|name)=["']$propertyOrName["']""", RegexOption.IGNORE_CASE)
+		val pattern1 = Regex(
+			"""<meta\s+(?:property|name)=["']$propertyOrName["']\s+content=["']([^"']+)["']""",
+			RegexOption.IGNORE_CASE
+		)
+		val pattern2 = Regex(
+			"""<meta\s+content=["']([^"']+)["']\s+(?:property|name)=["']$propertyOrName["']""",
+			RegexOption.IGNORE_CASE
+		)
 		val match = pattern1.find(html)?.groupValues?.get(1)
 			?: pattern2.find(html)?.groupValues?.get(1)
 		return match?.let { unescapeHtml(it) }

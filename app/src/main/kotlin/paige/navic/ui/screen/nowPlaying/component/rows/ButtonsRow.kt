@@ -78,11 +78,13 @@ fun NowPlayingButtonsRow() {
 		HapticFeedbackType.ToggleOff
 	}
 
-	val repeatStateDescription = stringResource(when (playerState.repeatMode) {
-		1 -> R.string.info_repeat_one
-		2 -> R.string.info_repeat_all
-		else -> R.string.info_repeat_off
-	})
+	val repeatStateDescription = stringResource(
+		when (playerState.repeatMode) {
+			1 -> R.string.info_repeat_one
+			2 -> R.string.info_repeat_all
+			else -> R.string.info_repeat_off
+		}
+	)
 
 	LaunchedEffect(isPressed) {
 		if (!isPressed) {

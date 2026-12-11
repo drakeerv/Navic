@@ -18,7 +18,10 @@ class LastFmMetadataFetcher(
 	private val httpLoader: () -> LastFmPageLoader?,
 	private val webViewLoader: LastFmPageLoader
 ) : ArtistMetadataFetcher {
-	private val cache = TTLLruCache<String, ArtistMetadataResult>(maxSize = 200, defaultTtlMillis = 24 * 60 * 60 * 1000L)
+	private val cache = TTLLruCache<String, ArtistMetadataResult>(
+		maxSize = 200,
+		defaultTtlMillis = 24 * 60 * 60 * 1000L
+	)
 
 	private companion object {
 		const val TAG = "LastFmMetadataFetcher"
@@ -41,7 +44,10 @@ class LastFmMetadataFetcher(
 		}
 	}
 
-	private suspend fun scrapeLastFm(artistName: String, musicBrainzId: String?): ArtistMetadataResult? {
+	private suspend fun scrapeLastFm(
+		artistName: String,
+		musicBrainzId: String?
+	): ArtistMetadataResult? {
 		val encodedName = encodeArtistName(artistName)
 		val pagePath = if (!musicBrainzId.isNullOrBlank()) "mbid/$musicBrainzId" else encodedName
 		val mainUrl = "$BASE_URL/$pagePath"

@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -16,8 +16,8 @@ import paige.navic.domain.repository.SongRepository
 import paige.navic.playback.PlayerRepository
 
 class NowPlayingViewModel(
-    private val player: PlayerRepository,
-    private val songRepository: SongRepository
+	private val player: PlayerRepository,
+	private val songRepository: SongRepository
 ) : ViewModel(), KoinComponent {
 	val songIsStarred: StateFlow<Boolean>
 		field = MutableStateFlow(false)
