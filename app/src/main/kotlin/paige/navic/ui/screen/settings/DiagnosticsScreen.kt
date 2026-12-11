@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.settings
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
@@ -40,6 +42,8 @@ import paige.navic.ui.screen.settings.viewmodel.DiagnosticsViewModel
 
 @Composable
 fun SettingsDiagnosticsScreen() {
+	val context = LocalContext.current
+
 	@Suppress("DEPRECATION")
 	val clipboardManager = LocalClipboardManager.current
 
@@ -81,13 +85,14 @@ fun SettingsDiagnosticsScreen() {
 				actions = {
 					TopBarButton(
 						onClick = {
+							@SuppressLint("LocalContextGetResourceValueCall")
 							val string = buildString {
 								append(deviceStats.joinToString("\n") { (key, value) ->
-									"$key: $value"
+									"${context.getString(key)}: $value"
 								})
 								append("\n")
 								append(libraryStats.joinToString("\n") { (key, value) ->
-									"$key: $value"
+									"${context.getString(key)}: $value"
 								})
 							}
 							clipboardManager.setText(AnnotatedString(string))
