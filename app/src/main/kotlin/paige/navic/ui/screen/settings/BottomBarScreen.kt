@@ -41,7 +41,7 @@ import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 import paige.navic.ui.screen.settings.component.SettingsNavItem
 import paige.navic.ui.screen.settings.component.SettingsToggleItem
-import paige.navic.ui.screen.settings.dialog.NavtabsDialog
+import paige.navic.ui.screen.settings.dialog.NavTabsDialog
 import paige.navic.ui.util.label
 
 @Composable
@@ -150,7 +150,7 @@ fun BottomBarScreen() {
 		}
 	}
 
-	NavtabsDialog(
+	NavTabsDialog(
 		presented = tabsDialogOpen,
 		onDismissRequest = { tabsDialogOpen = false }
 	)

@@ -45,7 +45,7 @@ import paige.navic.ui.component.common.ErrorBox
 import paige.navic.ui.screen.settings.viewmodel.NavtabsViewModel
 
 @Composable
-fun NavtabsDialog(
+fun NavTabsDialog(
 	presented: Boolean,
 	onDismissRequest: () -> Unit
 ) {
@@ -82,7 +82,7 @@ fun NavtabsDialog(
 							items = config.tabs,
 							key = { tab -> tab.id }
 						) { tab, isDragging ->
-							NavtabRow(
+							NavTabRow(
 								tab = tab,
 								state = draggableState,
 								isDragging = isDragging,
@@ -104,8 +104,20 @@ fun NavtabsDialog(
 	}
 }
 
+private fun NavbarTab.Id.toLocaleString() = when (this) {
+	NavbarTab.Id.LIBRARY -> R.string.title_library
+	NavbarTab.Id.ALBUMS -> R.string.title_albums
+	NavbarTab.Id.PLAYLISTS -> R.string.title_playlists
+	NavbarTab.Id.ARTISTS -> R.string.title_artists
+	NavbarTab.Id.SEARCH -> R.string.title_search
+	NavbarTab.Id.GENRES -> R.string.title_genres
+	NavbarTab.Id.SONGS -> R.string.title_songs
+	NavbarTab.Id.RADIOS -> R.string.title_radios
+	NavbarTab.Id.STATISTICS -> R.string.title_statistics
+}
+
 @Composable
-private fun NavtabRow(
+private fun NavTabRow(
 	tab: NavbarTab,
 	state: DraggableListState,
 	isDragging: Boolean,
@@ -135,7 +147,7 @@ private fun NavtabRow(
 					onToggleVisibility()
 				}
 			)
-			Text(tab.id.name.lowercase().replaceFirstChar { it.uppercase() })
+			Text(stringResource(tab.id.toLocaleString()))
 			Box(
 				modifier = Modifier
 					.size(40.dp)
