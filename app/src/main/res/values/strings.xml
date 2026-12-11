@@ -558,6 +558,9 @@
 	<string name="info_track_path">Path</string>
 	<string name="info_track_replay_gain">Track ReplayGain</string>
 	<string name="info_album_replay_gain">Album ReplayGain</string>
+	<string name="info_track_play_count">Play count</string>
+	<string name="info_track_id">Track ID</string>
+	<string name="info_track_cover_art_id">Cover art ID</string>
 	<string name="info_dynamic_replay_gain">Dynamic ReplayGain</string>
 	<string name="info_total_plays">Total plays</string>
 	<string name="info_total_listening_time">Total listening time</string>

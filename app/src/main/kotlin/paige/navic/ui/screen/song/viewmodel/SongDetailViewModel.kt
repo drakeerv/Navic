@@ -47,6 +47,8 @@ class SongDetailViewModel(
 			R.string.info_track_name to song.title,
 			R.string.info_track_artist to song.artistName,
 			R.string.info_track_album to song.albumTitle,
+			R.string.info_track_id to song.id,
+			R.string.info_track_cover_art_id to song.coverArtId,
 
 			R.string.info_track_number to song.trackNumber.toString(),
 			R.string.info_track_disc_number to song.discNumber.toString(),
@@ -65,6 +67,6 @@ class SongDetailViewModel(
 
 			R.string.info_track_replay_gain to song.replayGain?.trackGain?.let { "$it dB" },
 			R.string.info_album_replay_gain to song.replayGain?.albumGain?.let { "$it dB" },
-			R.string.title_statistics to song.playCount.toString()
+			R.string.info_track_play_count to song.playCount.toString()
 		)
 }
