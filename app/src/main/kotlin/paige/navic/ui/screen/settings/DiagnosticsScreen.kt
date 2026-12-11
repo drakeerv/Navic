@@ -8,6 +8,7 @@ package paige.navic.ui.screen.settings
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +42,9 @@ import paige.navic.icons.outlined.Copy
 import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 import paige.navic.ui.screen.settings.viewmodel.DiagnosticsSettingsViewModel
+import java.util.Locale
 
+@SuppressLint("LocalContextConfigurationRead")
 @Composable
 fun DiagnosticsSettingsScreen() {
 	val context = LocalContext.current
@@ -50,6 +53,12 @@ fun DiagnosticsSettingsScreen() {
 	val clipboardScope = rememberCoroutineScope()
 
 	val viewModel = koinViewModel<DiagnosticsSettingsViewModel>()
+
+	val reportContext = remember(context) {
+		val configuration = Configuration(context.resources.configuration)
+		configuration.setLocale(Locale.ENGLISH)
+		context.createConfigurationContext(configuration)
+	}
 
 	val songCount by viewModel.songCount.collectAsStateWithLifecycle(0)
 	val albumCount by viewModel.albumCount.collectAsStateWithLifecycle(0)
@@ -90,11 +99,11 @@ fun DiagnosticsSettingsScreen() {
 							@SuppressLint("LocalContextGetResourceValueCall")
 							val string = buildString {
 								append(deviceStats.joinToString("\n") { [key, value] ->
-									"${context.getString(key)}: $value"
+									"${reportContext.getString(key)}: $value"
 								})
 								append("\n")
 								append(libraryStats.joinToString("\n") { [key, value] ->
-									"${context.getString(key)}: $value"
+									"${reportContext.getString(key)}: $value"
 								})
 							}
 							clipboardScope.launch {
