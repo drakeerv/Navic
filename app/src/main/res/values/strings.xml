@@ -810,5 +810,9 @@
 	<string name="subtitle_sync_failed">Sync failed</string>
 	<string name="subtitle_playlist_by_author">Playlist by %1$s</string>
 	<string name="subtitle_skip_silence">Skip audio when it\'s perceptibly silent. This option doesn\'t work when audio offloading is enabled</string>
+	<string name="info_diagnostics_islowramdevice_android">Low memory device (Android reading)</string>
+	<string name="info_diagnostics_is_background_restricted">Is background restricted</string>
+	<string name="info_diagnostics_memory_class">Memory class</string>
+	<string name="info_diagnostics_available_processors">Available processors</string>
 
 </resources>
