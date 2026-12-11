@@ -33,6 +33,7 @@ import paige.navic.icons.Icons
 import paige.navic.icons.filled.Star
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.common.DownloadStatusIndicator
 import paige.navic.ui.component.common.QueueSwipeBackground
 import paige.navic.ui.component.common.SmallRatingRow
@@ -92,6 +93,7 @@ fun SongListScreenItem(
 			leadingContent = {
 				CoverArt(
 					coverArtId = song.coverArtId,
+					placeholderIcon = CoverArtPlaceholderIcon.Song,
 					modifier = Modifier.size(50.dp),
 					shape = preferenceManager.coverArtShape.decreasedShape
 				)

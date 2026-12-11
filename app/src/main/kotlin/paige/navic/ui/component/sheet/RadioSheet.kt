@@ -29,6 +29,7 @@ import paige.navic.icons.outlined.Delete
 import paige.navic.icons.outlined.Edit
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 
 @Composable
 fun RadioSheet(
@@ -56,6 +57,7 @@ fun RadioSheet(
 				CoverArt(
 					coverArtId = radio.coverArtId,
 					modifier = Modifier.size(50.dp),
+					placeholderIcon = CoverArtPlaceholderIcon.Radio,
 					shape = preferenceManager.coverArtShape.decreasedShape
 				)
 			},

@@ -53,6 +53,7 @@ import paige.navic.icons.outlined.Lock
 import paige.navic.icons.outlined.Offline
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.util.buildSongInfoString
 
 @Composable
@@ -160,6 +161,7 @@ fun QueueScreenItem(
 					leadingContent = {
 						CoverArt(
 							modifier = Modifier.size(48.dp),
+							placeholderIcon = CoverArtPlaceholderIcon.Song,
 							coverArtId = song.coverArtId,
 							shape = RoundedCornerShape(10.dp)
 						)

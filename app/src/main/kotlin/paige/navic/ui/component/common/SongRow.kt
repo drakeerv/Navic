@@ -62,6 +62,7 @@ fun SongRow(
 		leadingContent = {
 			CoverArt(
 				coverArtId = song.coverArtId,
+				placeholderIcon = CoverArtPlaceholderIcon.Song,
 				modifier = Modifier.size(50.dp),
 				shape = preferenceManager.coverArtShape.decreasedShape
 			)

@@ -53,6 +53,7 @@ import paige.navic.core.ui.util.toImageBitmap
 import paige.navic.di.LocalSharedTransitionScope
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.screen.imageView.component.ImageViewScreenTopBar
 import paige.navic.ui.util.EmphasizedDecelerateEasing
 import kotlin.math.abs
@@ -147,6 +148,7 @@ fun ImageViewScreen(
 					CoverArt(
 						coverArtId = coverArtId,
 						contentDescription = null,
+						placeholderIcon = CoverArtPlaceholderIcon.None,
 						contentScale = ContentScale.Fit,
 						square = true,
 						modifier = Modifier

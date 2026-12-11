@@ -16,6 +16,7 @@ import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.domain.model.DomainPlaylist
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.layout.ArtGridItem
 
 @Composable
@@ -37,6 +38,7 @@ fun PlaylistListScreenGridItem(
 		onLongClick = onLongClick,
 		coverArtId = playlist.coverArtId,
 		coverVersion = playlist.modifiedAt.toEpochMilliseconds().toString(),
+		placeholderIcon = CoverArtPlaceholderIcon.Playlist,
 		title = playlist.name ?: "[unknown playlist]",
 		subtitle = buildString {
 			append(

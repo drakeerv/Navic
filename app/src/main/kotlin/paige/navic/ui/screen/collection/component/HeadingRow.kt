@@ -49,6 +49,7 @@ import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.sheet.ModalBottomSheet
 import paige.navic.ui.util.EmphasizedDecelerateEasing
 
@@ -68,6 +69,10 @@ fun CollectionDetailScreenHeadingRow(
 				?.toEpochMilliseconds()
 				?.toString(),
 			contentDescription = collection.name,
+			placeholderIcon = when (collection) {
+				is DomainPlaylist -> CoverArtPlaceholderIcon.Playlist
+				else -> CoverArtPlaceholderIcon.Album
+			},
 			modifier = Modifier
 				.widthIn(0.dp, 420.dp)
 				.padding(horizontal = 64.dp)

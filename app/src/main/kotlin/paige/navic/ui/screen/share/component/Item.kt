@@ -40,6 +40,7 @@ import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Delete
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -95,6 +96,7 @@ fun ShareListScreenItem(
 			leadingContent = {
 				CoverArt(
 					coverArtId = share.items.firstOrNull()?.coverArtId,
+					placeholderIcon = CoverArtPlaceholderIcon.Song,
 					modifier = Modifier.size(60.dp),
 					shape = preferenceManager.coverArtShape.decreasedShape
 				)

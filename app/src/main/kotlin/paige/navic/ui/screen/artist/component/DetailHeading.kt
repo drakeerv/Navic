@@ -66,6 +66,7 @@ import paige.navic.core.ui.util.toImageBitmap
 import paige.navic.di.CoilSingleton
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.screen.artist.truncateText
 
 @Composable
@@ -157,6 +158,7 @@ fun ArtistDetailScreenHeading(
 			CoverArt(
 				coverArtId = coverArtId,
 				coverVersion = coverVersion,
+				placeholderIcon = CoverArtPlaceholderIcon.None,
 				isArtist = true,
 				modifier = Modifier.fillMaxSize(),
 				shape = RectangleShape,
@@ -175,6 +177,7 @@ fun ArtistDetailScreenHeading(
 				CoverArt(
 					coverArtId = coverArtId,
 					coverVersion = coverVersion,
+					placeholderIcon = CoverArtPlaceholderIcon.None,
 					isArtist = true,
 					modifier = Modifier.fillMaxSize(),
 					shape = RectangleShape,

@@ -38,6 +38,7 @@ import paige.navic.domain.model.DomainArtistListType
 import paige.navic.domain.model.state.UiState
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.layout.ArtGridItem
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
@@ -166,6 +167,7 @@ fun ArtistListScreenGridItem(
 		onLongClick = onLongClick,
 		coverArtId = artist.coverArtId,
 		coverVersion = artist.metadataFetchedAt?.toString(),
+		placeholderIcon = CoverArtPlaceholderIcon.Artist,
 		isArtist = true,
 		title = artist.name,
 		subtitle = pluralStringResource(

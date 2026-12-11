@@ -38,6 +38,7 @@ import paige.navic.domain.model.DomainSong
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.SdCard
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.common.QueueSwipeBackground
 import paige.navic.ui.component.common.SmallRatingRow
 import paige.navic.ui.component.common.SongRowIndicators
@@ -52,7 +53,7 @@ fun CollectionDetailScreenSongRow(
 	song: DomainSong,
 	index: Int,
 	count: Int,
-	isPlaylist: Boolean = false,
+	isPlaylist: Boolean = false, // if it should show cover art
 	onClick: (() -> Unit),
 	onLongClick: (() -> Unit),
 	onPlayNext: (() -> Unit),
@@ -105,6 +106,7 @@ fun CollectionDetailScreenSongRow(
 					CoverArt(
 						modifier = Modifier.size(48.dp),
 						coverArtId = song.coverArtId,
+						placeholderIcon = CoverArtPlaceholderIcon.Song,
 						shape = MaterialTheme.shapes.small
 					)
 				else

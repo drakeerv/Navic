@@ -66,6 +66,7 @@ import paige.navic.icons.outlined.Speed
 import paige.navic.icons.outlined.Star
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.common.RatingRow
 import paige.navic.ui.component.dialog.DeleteDownloadTarget
 import paige.navic.ui.component.dialog.rememberDownloadDeletionHandler
@@ -156,6 +157,7 @@ fun SongSheet(
 					CoverArt(
 						coverArtId = song.coverArtId,
 						modifier = Modifier.size(50.dp),
+						placeholderIcon = CoverArtPlaceholderIcon.Song,
 						shape = preferenceManager.coverArtShape.decreasedShape
 					)
 				},

@@ -49,6 +49,7 @@ import paige.navic.icons.outlined.Refresh
 import paige.navic.icons.outlined.Star
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.dialog.DeleteDownloadTarget
 import paige.navic.ui.component.dialog.LinkConfirmationDialog
 import paige.navic.ui.component.dialog.rememberDownloadDeletionHandler
@@ -86,6 +87,7 @@ fun ArtistSheet(
 				CoverArt(
 					coverArtId = artist.coverArtId,
 					coverVersion = artist.metadataFetchedAt?.toString(),
+					placeholderIcon = CoverArtPlaceholderIcon.Artist,
 					isArtist = true,
 					modifier = Modifier.size(50.dp),
 					shape = preferenceManager.artistImageShape.decreasedShape

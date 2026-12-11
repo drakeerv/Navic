@@ -56,6 +56,7 @@ import paige.navic.icons.outlined.Menu
 import paige.navic.icons.outlined.MenuOpen
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.navigation.NavigationTab
 import paige.navic.ui.screen.settings.viewmodel.NavtabsViewModel
 import paige.navic.ui.util.appendArtists
@@ -159,6 +160,7 @@ private fun SideBarMiniPlayer(
 				CoverArt(
 					modifier = Modifier.size(48.dp),
 					coverArtId = song?.coverArtId,
+					placeholderIcon = CoverArtPlaceholderIcon.Song,
 					contentDescription = song?.title,
 					shape = RoundedCornerShape(12.dp)
 				)

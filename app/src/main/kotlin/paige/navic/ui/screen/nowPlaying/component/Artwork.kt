@@ -26,6 +26,7 @@ import paige.navic.icons.Icons
 import paige.navic.icons.filled.Note
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 
 @Composable
 fun NowPlayingArtwork(
@@ -48,6 +49,7 @@ fun NowPlayingArtwork(
 	) {
 		CoverArt(
 			coverArtId = coverArtId,
+			placeholderIcon = CoverArtPlaceholderIcon.Song,
 			modifier = Modifier
 				.aspectRatio(1f)
 				.then(if (isLandscape) Modifier.fillMaxHeight() else Modifier.fillMaxSize())

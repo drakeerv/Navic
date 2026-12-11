@@ -51,6 +51,7 @@ import paige.navic.domain.model.settings.ListViewMode
 import paige.navic.domain.model.state.UiState
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.common.ErrorBox
 
 @Composable
@@ -100,6 +101,7 @@ fun ArtGridItem(
 	onLongClick: (() -> Unit)? = null,
 	coverArtId: String?,
 	coverVersion: String? = null,
+	placeholderIcon: CoverArtPlaceholderIcon,
 	isArtist: Boolean = false,
 	title: String,
 	starred: Boolean = false,
@@ -124,6 +126,7 @@ fun ArtGridItem(
 		CoverArt(
 			coverArtId = coverArtId,
 			coverVersion = coverVersion,
+			placeholderIcon = placeholderIcon,
 			isArtist = isArtist,
 			contentDescription = title,
 			modifier = Modifier.fillMaxWidth(),

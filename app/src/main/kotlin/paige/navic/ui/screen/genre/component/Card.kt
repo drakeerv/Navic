@@ -40,6 +40,7 @@ import paige.navic.designsystem.theme.defaultFont
 import paige.navic.domain.model.DomainGenre
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.util.rememberHsvNameSeedColor
 import paige.navic.ui.util.rememberIsDarkTheme
 
@@ -88,6 +89,7 @@ fun GenreListScreenCard(
 				if (firstAlbumCoverArt != null) {
 					CoverArt(
 						coverArtId = firstAlbumCoverArt,
+						placeholderIcon = CoverArtPlaceholderIcon.Album,
 						modifier = Modifier
 							.padding(top = 10.dp)
 							.size(90.dp)
@@ -102,6 +104,7 @@ fun GenreListScreenCard(
 					if (secondAlbumCoverArt != null) {
 						CoverArt(
 							coverArtId = secondAlbumCoverArt,
+							placeholderIcon = CoverArtPlaceholderIcon.Album,
 							modifier = Modifier
 								.padding(top = 13.dp)
 								.size(90.dp)

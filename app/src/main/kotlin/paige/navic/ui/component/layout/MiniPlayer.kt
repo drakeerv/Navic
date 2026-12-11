@@ -60,6 +60,7 @@ import paige.navic.icons.filled.SkipNext
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.util.appendArtists
 import paige.navic.ui.util.playPauseIconPainter
 
@@ -217,6 +218,7 @@ fun MiniPlayer(
 					modifier = Modifier
 						.size(coverArtSize)
 						.padding(if (playerState.isLoading) 8.dp else 0.dp),
+					placeholderIcon = CoverArtPlaceholderIcon.Song,
 					coverArtId = song?.coverArtId,
 					shape = coverArtShape
 				)

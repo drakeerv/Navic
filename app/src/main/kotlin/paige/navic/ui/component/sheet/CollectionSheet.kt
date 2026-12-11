@@ -64,6 +64,7 @@ import paige.navic.icons.outlined.Share
 import paige.navic.icons.outlined.Star
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
+import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.common.RatingRow
 import paige.navic.ui.component.dialog.DeleteDownloadTarget
 import paige.navic.ui.component.dialog.LinkConfirmationDialog
@@ -120,6 +121,10 @@ fun CollectionSheet(
 						?.modifiedAt
 						?.toEpochMilliseconds()
 						?.toString(),
+					placeholderIcon = when (collection) {
+						is DomainPlaylist -> CoverArtPlaceholderIcon.Playlist
+						else -> CoverArtPlaceholderIcon.Album
+					},
 					modifier = Modifier.size(50.dp),
 					shape = preferenceManager.coverArtShape.decreasedShape
 				)
