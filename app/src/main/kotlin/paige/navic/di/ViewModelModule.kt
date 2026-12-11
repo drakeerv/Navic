@@ -40,11 +40,11 @@ import paige.navic.ui.screen.search.viewmodel.SearchViewModel
 import paige.navic.ui.screen.settings.NavtabsConfigStore
 import paige.navic.ui.screen.settings.viewmodel.ArtistMetadataProvidersViewModel
 import paige.navic.ui.screen.settings.viewmodel.CoverArtProvidersViewModel
-import paige.navic.ui.screen.settings.viewmodel.DiagnosticsViewModel
-import paige.navic.ui.screen.settings.viewmodel.FontsViewModel
-import paige.navic.ui.screen.settings.viewmodel.LyricsPriorityViewModel
+import paige.navic.ui.screen.settings.viewmodel.DataStoreSettingsViewModel
+import paige.navic.ui.screen.settings.viewmodel.DiagnosticsSettingsViewModel
+import paige.navic.ui.screen.settings.viewmodel.FontsSettingsViewModel
+import paige.navic.ui.screen.settings.viewmodel.LyricsPrioritySettingsViewModel
 import paige.navic.ui.screen.settings.viewmodel.NavtabsViewModel
-import paige.navic.ui.screen.settings.viewmodel.SettingsDataStorageViewModel
 import paige.navic.ui.screen.share.viewmodel.ShareDialogViewModel
 import paige.navic.ui.screen.share.viewmodel.ShareListViewModel
 import paige.navic.ui.screen.song.viewmodel.SongDetailViewModel
@@ -192,7 +192,7 @@ val viewModelModule = module {
 		)
 	}
 	viewModelOf(::SongDetailViewModel)
-	viewModelOf(::SettingsDataStorageViewModel)
+	viewModelOf(::DataStoreSettingsViewModel)
 	viewModel { params ->
 		NowPlayingViewModel(
 			player = params.get(),
@@ -202,11 +202,11 @@ val viewModelModule = module {
 	viewModelOf(::NavtabsViewModel)
 	viewModelOf(::CoverArtProvidersViewModel)
 	viewModelOf(::ArtistMetadataProvidersViewModel)
-	viewModelOf(::LyricsPriorityViewModel)
+	viewModelOf(::LyricsPrioritySettingsViewModel)
 	viewModelOf(::RootViewModel)
 	viewModelOf(::StatisticsViewModel)
 	viewModelOf(::ChatViewModel)
 	viewModelOf(::LoginViewModel)
-	viewModelOf(::FontsViewModel)
-	viewModelOf(::DiagnosticsViewModel)
+	viewModelOf(::FontsSettingsViewModel)
+	viewModelOf(::DiagnosticsSettingsViewModel)
 }

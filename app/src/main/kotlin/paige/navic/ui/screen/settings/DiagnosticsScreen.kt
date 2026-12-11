@@ -38,16 +38,16 @@ import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Copy
 import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
-import paige.navic.ui.screen.settings.viewmodel.DiagnosticsViewModel
+import paige.navic.ui.screen.settings.viewmodel.DiagnosticsSettingsViewModel
 
 @Composable
-fun SettingsDiagnosticsScreen() {
+fun DiagnosticsSettingsScreen() {
 	val context = LocalContext.current
 
 	@Suppress("DEPRECATION")
 	val clipboardManager = LocalClipboardManager.current
 
-	val viewModel = koinViewModel<DiagnosticsViewModel>()
+	val viewModel = koinViewModel<DiagnosticsSettingsViewModel>()
 
 	val songCount by viewModel.songCount.collectAsStateWithLifecycle(0)
 	val albumCount by viewModel.albumCount.collectAsStateWithLifecycle(0)

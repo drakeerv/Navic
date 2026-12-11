@@ -22,7 +22,7 @@ import paige.navic.domain.repository.DbRepository
 import paige.navic.domain.repository.collectOrThrow
 import paige.navic.domain.sync.SyncCoordinator
 
-class SettingsDataStorageViewModel(
+class DataStoreSettingsViewModel(
 	private val syncManager: SyncManager,
 	private val syncCoordinator: SyncCoordinator,
 	private val dbRepository: DbRepository,

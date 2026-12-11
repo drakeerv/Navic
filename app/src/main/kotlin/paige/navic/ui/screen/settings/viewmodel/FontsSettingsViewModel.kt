@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-class FontsViewModel(
+class FontsSettingsViewModel(
 	private val context: Context
 ) : ViewModel() {
 	private val scope = CoroutineScope(Dispatchers.IO)

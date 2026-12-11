@@ -57,7 +57,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.round
 
 @Composable
-fun AudioEffectsScreen() {
+fun AudioEffectsSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val audioGainManager = koinInject<AudioGainManager>()
 	val snackBarManager = koinInject<SnackBarManager>()

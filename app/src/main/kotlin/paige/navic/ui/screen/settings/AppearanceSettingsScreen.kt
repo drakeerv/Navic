@@ -62,7 +62,7 @@ import java.util.Locale
 import java.util.Locale.getDefault
 
 @Composable
-fun SettingsAppearanceScreen() {
+fun AppearanceSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 
 	val backStack = LocalNavStack.current

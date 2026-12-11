@@ -44,7 +44,7 @@ import paige.navic.ui.screen.settings.component.SettingsInputItem
 import paige.navic.ui.screen.settings.component.SettingsToggleItem
 
 @Composable
-fun SettingsLocalLibraryScreen() {
+fun LocalLibrarySettingsScreen() {
 	val sessionManager = koinInject<SessionManager>()
 	val syncManager = koinInject<SyncManager>()
 	val resources = LocalResources.current

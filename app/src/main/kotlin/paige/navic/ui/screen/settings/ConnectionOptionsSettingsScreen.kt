@@ -52,7 +52,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.util.network.PROXY_URL_REGEX
 
 @Composable
-fun SettingsConnectionOptionsScreen() {
+fun ConnectionOptionsSettingsScreen() {
 	val backStack = LocalNavStack.current
 
 	val sessionManager = koinInject<SessionManager>()

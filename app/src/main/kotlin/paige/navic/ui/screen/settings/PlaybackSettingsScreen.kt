@@ -52,7 +52,7 @@ import paige.navic.ui.screen.settings.dialog.CoverArtProvidersSheet
 import paige.navic.ui.util.label
 
 @Composable
-fun SettingsPlaybackScreen() {
+fun PlaybackSettingsScreen() {
 	val backStack = LocalNavStack.current
 	val sizeClass = LocalSizeClass.current
 	val hideBack = sizeClass.widthSizeClass >= WindowWidthSizeClass.Medium

@@ -61,9 +61,8 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.util.network.NavicAddressHelper
 import kotlin.time.Duration.Companion.milliseconds
 
-
 @Composable
-fun SettingsAlternativeAddressesScreen() {
+fun AlternativeAddressesSettingsScreen() {
 	val sessionManager = koinInject<SessionManager>()
 	val accountSettings = koinInject<AccountSettings>()
 	val dnsResolver = koinInject<NavicAddressHelper>()

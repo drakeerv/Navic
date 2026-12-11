@@ -133,28 +133,28 @@ import paige.navic.ui.screen.nowPlaying.NowPlayingScreen
 import paige.navic.ui.screen.playlist.PlaylistListScreen
 import paige.navic.ui.screen.radio.RadioListScreen
 import paige.navic.ui.screen.search.SearchScreen
-import paige.navic.ui.screen.settings.AudioEffectsScreen
-import paige.navic.ui.screen.settings.BottomBarScreen
-import paige.navic.ui.screen.settings.FontsScreen
-import paige.navic.ui.screen.settings.SettingsAboutScreen
-import paige.navic.ui.screen.settings.SettingsAlternativeAddressesScreen
-import paige.navic.ui.screen.settings.SettingsAppIconScreen
-import paige.navic.ui.screen.settings.SettingsAppearanceScreen
-import paige.navic.ui.screen.settings.SettingsConnectionOptionsScreen
-import paige.navic.ui.screen.settings.SettingsCustomHeadersScreen
-import paige.navic.ui.screen.settings.SettingsDataStorageScreen
-import paige.navic.ui.screen.settings.SettingsDeveloperScreen
-import paige.navic.ui.screen.settings.SettingsDiagnosticsScreen
-import paige.navic.ui.screen.settings.SettingsDownloadQualityScreen
-import paige.navic.ui.screen.settings.SettingsEqualizerScreen
-import paige.navic.ui.screen.settings.SettingsLocalLibraryScreen
-import paige.navic.ui.screen.settings.SettingsLogsScreen
-import paige.navic.ui.screen.settings.SettingsNowPlayingScreen
-import paige.navic.ui.screen.settings.SettingsPlaybackScreen
-import paige.navic.ui.screen.settings.SettingsScreen
-import paige.navic.ui.screen.settings.SettingsScrobblingScreen
-import paige.navic.ui.screen.settings.SettingsStreamingQualityScreen
-import paige.navic.ui.screen.settings.SettingsThemesScreen
+import paige.navic.ui.screen.settings.AboutSettingsScreen
+import paige.navic.ui.screen.settings.AlternativeAddressesSettingsScreen
+import paige.navic.ui.screen.settings.AppIconSettingsScreen
+import paige.navic.ui.screen.settings.AppearanceSettingsScreen
+import paige.navic.ui.screen.settings.AudioEffectsSettingsScreen
+import paige.navic.ui.screen.settings.BottomBarSettingsScreen
+import paige.navic.ui.screen.settings.ConnectionOptionsSettingsScreen
+import paige.navic.ui.screen.settings.CustomHeadersSettingsScreen
+import paige.navic.ui.screen.settings.DataStorageSettingsScreen
+import paige.navic.ui.screen.settings.DeveloperSettingsScreen
+import paige.navic.ui.screen.settings.DiagnosticsSettingsScreen
+import paige.navic.ui.screen.settings.DownloadQualitySettingsScreen
+import paige.navic.ui.screen.settings.EqualizerSettingsScreen
+import paige.navic.ui.screen.settings.FontsSettingsScreen
+import paige.navic.ui.screen.settings.LocalLibrarySettingsScreen
+import paige.navic.ui.screen.settings.LogsSettingsScreen
+import paige.navic.ui.screen.settings.MainSettingsScreen
+import paige.navic.ui.screen.settings.NowPlayingSettingsScreen
+import paige.navic.ui.screen.settings.PlaybackSettingsScreen
+import paige.navic.ui.screen.settings.ScrobblingSettingsScreen
+import paige.navic.ui.screen.settings.StreamingQualitySettingsScreen
+import paige.navic.ui.screen.settings.ThemesSettingsScreen
 import paige.navic.ui.screen.share.ShareListScreen
 import paige.navic.ui.screen.song.SongListScreen
 import paige.navic.ui.screen.starred.StarredScreen
@@ -596,70 +596,70 @@ private fun entryProvider(
 
 		// settings
 		entry<Screen.Settings.Root>(metadata = listPane("settings")) {
-			SettingsScreen()
+			MainSettingsScreen()
 		}
 		entry<Screen.Settings.Appearance>(metadata = detailPane("settings")) {
-			SettingsAppearanceScreen()
+			AppearanceSettingsScreen()
 		}
 		entry<Screen.Settings.BottomAppBar>(metadata = detailPane("settings")) {
-			BottomBarScreen()
+			BottomBarSettingsScreen()
 		}
 		entry<Screen.Settings.NowPlaying>(metadata = detailPane("settings")) {
-			SettingsNowPlayingScreen()
+			NowPlayingSettingsScreen()
 		}
 		entry<Screen.Settings.Playback>(metadata = detailPane("settings")) {
-			SettingsPlaybackScreen()
+			PlaybackSettingsScreen()
 		}
 		entry<Screen.Settings.Effects>(metadata = detailPane("settings")) {
-			AudioEffectsScreen()
+			AudioEffectsSettingsScreen()
 		}
 		entry<Screen.Settings.Developer>(metadata = detailPane("settings")) {
-			SettingsDeveloperScreen()
+			DeveloperSettingsScreen()
 		}
 		entry<Screen.Settings.Diagnostics> {
-			SettingsDiagnosticsScreen()
+			DiagnosticsSettingsScreen()
 		}
 		entry<Screen.Settings.About>(metadata = detailPane("settings")) {
-			SettingsAboutScreen()
+			AboutSettingsScreen()
 		}
 		entry<Screen.Settings.DataStorage>(metadata = detailPane("settings")) {
-			SettingsDataStorageScreen()
+			DataStorageSettingsScreen()
 		}
 		entry<Screen.Settings.LocalLibrary> {
-			SettingsLocalLibraryScreen()
+			LocalLibrarySettingsScreen()
 		}
 		entry<Screen.Settings.Fonts> {
-			FontsScreen()
+			FontsSettingsScreen()
 		}
 		entry<Screen.Settings.Themes> {
-			SettingsThemesScreen()
+			ThemesSettingsScreen()
 		}
 		entry<Screen.Settings.ConnectionOptions> {
-			SettingsConnectionOptionsScreen()
+			ConnectionOptionsSettingsScreen()
 		}
 		entry<Screen.Settings.AlternativeAddresses> {
-			SettingsAlternativeAddressesScreen()
+			AlternativeAddressesSettingsScreen()
 		}
 		entry<Screen.Settings.CustomHeaders> {
-			SettingsCustomHeadersScreen()
+			CustomHeadersSettingsScreen()
 		}
 		entry<Screen.Settings.StreamingQuality> {
-			SettingsStreamingQualityScreen()
+			StreamingQualitySettingsScreen()
 		}
 		entry<Screen.Settings.Scrobbling> {
-			SettingsScrobblingScreen()
+			ScrobblingSettingsScreen()
 		}
 		entry<Screen.Settings.DownloadQuality> {
-			SettingsDownloadQualityScreen()
+			DownloadQualitySettingsScreen()
 		}
 		entry<Screen.Settings.Logs> {
-			SettingsLogsScreen()
+			LogsSettingsScreen()
 		}
 		entry<Screen.Settings.AppIcon>(metadata = detailPane("settings")) {
-			SettingsAppIconScreen()
+			AppIconSettingsScreen()
 		}
 		entry<Screen.Settings.Equalizer> {
-			SettingsEqualizerScreen()
+			EqualizerSettingsScreen()
 		}
 	}
 }

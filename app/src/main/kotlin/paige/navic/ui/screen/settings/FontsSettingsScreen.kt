@@ -67,12 +67,12 @@ import paige.navic.icons.outlined.Add
 import paige.navic.icons.outlined.Check
 import paige.navic.icons.outlined.Delete
 import paige.navic.preferences.PreferenceManager
-import paige.navic.ui.screen.settings.viewmodel.FontsViewModel
+import paige.navic.ui.screen.settings.viewmodel.FontsSettingsViewModel
 import java.io.File
 
 @Composable
-fun FontsScreen() {
-	val viewModel = koinViewModel<FontsViewModel>()
+fun FontsSettingsScreen() {
+	val viewModel = koinViewModel<FontsSettingsViewModel>()
 	val fontPaths by viewModel.fontPaths.collectAsStateWithLifecycle()
 	val preferenceManager = koinInject<PreferenceManager>()
 

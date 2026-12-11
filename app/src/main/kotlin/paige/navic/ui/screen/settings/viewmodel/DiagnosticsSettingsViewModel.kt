@@ -14,7 +14,7 @@ import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.PlaylistDao
 import paige.navic.database.dao.SongDao
 
-class DiagnosticsViewModel(
+class DiagnosticsSettingsViewModel(
 	context: Context,
 	songDao: SongDao,
 	albumDao: AlbumDao,

@@ -47,7 +47,7 @@ import paige.navic.ui.screen.settings.dialog.NowPlayingSliderStyleDialog
 import paige.navic.ui.util.label
 
 @Composable
-fun SettingsNowPlayingScreen() {
+fun NowPlayingSettingsScreen() {
 	val sizeClass = LocalSizeClass.current
 	val hideBack = sizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
 	val preferenceManager = koinInject<PreferenceManager>()

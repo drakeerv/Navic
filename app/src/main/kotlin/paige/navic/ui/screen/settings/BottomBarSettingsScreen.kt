@@ -45,7 +45,7 @@ import paige.navic.ui.screen.settings.dialog.NavTabsDialog
 import paige.navic.ui.util.label
 
 @Composable
-fun BottomBarScreen() {
+fun BottomBarSettingsScreen() {
 	val sizeClass = LocalSizeClass.current
 	val hideBack = sizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
 	var tabsDialogOpen by rememberSaveable { mutableStateOf(false) }

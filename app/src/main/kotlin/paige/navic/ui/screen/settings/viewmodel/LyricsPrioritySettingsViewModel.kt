@@ -16,7 +16,7 @@ import paige.navic.domain.model.lyrics.LyricsConfig
 import paige.navic.domain.model.lyrics.LyricsProvider
 import paige.navic.domain.model.state.UiState
 
-class LyricsPriorityViewModel(
+class LyricsPrioritySettingsViewModel(
 	private val settings: Settings
 ) : ViewModel() {
 	private val json = Json

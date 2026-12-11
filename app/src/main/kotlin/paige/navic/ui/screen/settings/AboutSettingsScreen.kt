@@ -73,7 +73,7 @@ import kotlin.random.Random
 private const val CODEBERG_BASE_URL = "https://codeberg.org/paige/Navic"
 
 @Composable
-fun SettingsAboutScreen() {
+fun AboutSettingsScreen() {
 	val sizeClass = LocalSizeClass.current
 	val hideBack = sizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
 

@@ -67,7 +67,7 @@ import paige.navic.icons.outlined.Save
 import java.util.Date
 
 @Composable
-fun SettingsLogsScreen() {
+fun LogsSettingsScreen() {
 	@Suppress("DEPRECATION")
 	val clipboardManager = LocalClipboardManager.current
 

@@ -46,7 +46,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.screen.settings.component.StreamingQualityRadioButtons
 
 @Composable
-fun SettingsStreamingQualityScreen() {
+fun StreamingQualitySettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val sessionManager = koinInject<SessionManager>()
 	val streamCacheManager = koinInject<StreamCacheManager>()

@@ -46,7 +46,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScrobblingScreen() {
+fun ScrobblingSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val sessionManager = koinInject<SessionManager>()
 	val scrobbleService = koinInject<ScrobbleService>()

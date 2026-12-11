@@ -57,7 +57,7 @@ import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 
 @Composable
-fun SettingsScreen() {
+fun MainSettingsScreen() {
 	val sessionManager = koinInject<SessionManager>()
 	val isLocal = sessionManager.isLocal()
 	val pageCount = if (isLocal) 6 else 7

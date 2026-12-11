@@ -93,7 +93,7 @@ import paige.navic.ui.screen.settings.component.SettingsNavItem
 import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.screen.settings.dialog.ArtistMetadataProvidersSheet
 import paige.navic.ui.screen.settings.dialog.ConfirmDownloadDeletionSheet
-import paige.navic.ui.screen.settings.viewmodel.SettingsDataStorageViewModel
+import paige.navic.ui.screen.settings.viewmodel.DataStoreSettingsViewModel
 import paige.navic.ui.theme.CoverArtColorCache
 import paige.navic.ui.util.label
 import kotlin.time.Clock
@@ -105,8 +105,8 @@ private val transcodeCacheLimits = listOf(64, 128, 256, 512, 1024)
 private fun Int.cacheLimitLabel() = if (this >= 1024) "${this / 1024} GB" else "$this MB"
 
 @Composable
-fun SettingsDataStorageScreen() {
-	val viewModel = koinViewModel<SettingsDataStorageViewModel>()
+fun DataStorageSettingsScreen() {
+	val viewModel = koinViewModel<DataStoreSettingsViewModel>()
 
 	val backStack = LocalNavStack.current
 	val sizeClass = LocalSizeClass.current

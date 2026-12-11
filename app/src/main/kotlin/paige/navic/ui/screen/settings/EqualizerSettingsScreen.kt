@@ -48,7 +48,7 @@ import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 import paige.navic.ui.util.label
 
 @Composable
-fun SettingsEqualizerScreen() {
+fun EqualizerSettingsScreen() {
 	val equalizerManager = koinInject<EqualizerManager>()
 	val config by equalizerManager.config.collectAsStateWithLifecycle()
 	val scope = rememberCoroutineScope()

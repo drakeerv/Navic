@@ -48,7 +48,7 @@ import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 
 @Composable
-fun SettingsAppIconScreen() {
+fun AppIconSettingsScreen() {
 	val appIconManager = koinInject<AppIconManager>()
 	val preferenceManager = koinInject<PreferenceManager>()
 	// in case user tries to change the icon multiple times

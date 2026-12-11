@@ -32,7 +32,7 @@ import paige.navic.domain.model.state.UiState
 import paige.navic.ui.component.common.ErrorBox
 import paige.navic.ui.screen.settings.component.DraggableProviderRow
 import paige.navic.ui.screen.settings.component.ProviderListSheet
-import paige.navic.ui.screen.settings.viewmodel.LyricsPriorityViewModel
+import paige.navic.ui.screen.settings.viewmodel.LyricsPrioritySettingsViewModel
 import paige.navic.ui.util.label
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +43,7 @@ fun LyricsPrioritySheet(
 ) {
 	if (!presented) return
 
-	val viewModel = koinViewModel<LyricsPriorityViewModel>()
+	val viewModel = koinViewModel<LyricsPrioritySettingsViewModel>()
 
 	val haptic = LocalHapticFeedback.current
 	val state by viewModel.state.collectAsStateWithLifecycle()

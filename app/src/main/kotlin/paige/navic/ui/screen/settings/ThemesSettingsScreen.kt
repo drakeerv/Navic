@@ -83,7 +83,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.util.label
 
 @Composable
-fun SettingsThemesScreen() {
+fun ThemesSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 
 	Scaffold(

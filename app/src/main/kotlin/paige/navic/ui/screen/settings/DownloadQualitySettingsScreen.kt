@@ -33,7 +33,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.screen.settings.component.StreamingQualityRadioButtons
 
 @Composable
-fun SettingsDownloadQualityScreen() {
+fun DownloadQualitySettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val streamCacheManager = koinInject<StreamCacheManager>()
 

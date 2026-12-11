@@ -50,7 +50,7 @@ import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.util.rebirth
 
 @Composable
-fun SettingsDeveloperScreen() {
+fun DeveloperSettingsScreen() {
 	val backStack = LocalNavStack.current
 	val sizeClass = LocalSizeClass.current
 	val hideBack = sizeClass.widthSizeClass >= WindowWidthSizeClass.Medium
