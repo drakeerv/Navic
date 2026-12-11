@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import paige.navic.core.common.util.Logger
@@ -20,7 +19,6 @@ import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.ArtistDao
 import paige.navic.database.entity.toQueueSong
 import paige.navic.database.mapper.toDomainModel
-import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainSong
@@ -47,8 +45,7 @@ class ArtistDetailViewModel(
 	private val songRepository: SongRepository,
 	private val albumRepository: AlbumRepository,
 	private val artistDao: ArtistDao,
-	private val albumDao: AlbumDao,
-	reachability: ReachabilityFlow
+	private val albumDao: AlbumDao
 ) : ViewModel() {
 	val artistState: StateFlow<UiState<ArtistState>>
 		field = MutableStateFlow<UiState<ArtistState>>(UiState.Loading())
@@ -56,8 +53,8 @@ class ArtistDetailViewModel(
 	val starred: StateFlow<Boolean>
 		field = MutableStateFlow(false)
 
-	private val _isFetchingMetadata = MutableStateFlow(false)
-	val isFetchingMetadata: StateFlow<Boolean> = _isFetchingMetadata.asStateFlow()
+	val isFetchingMetadata: StateFlow<Boolean>
+		field = MutableStateFlow(false)
 
 	val scrollState = ScrollState(initial = 0)
 
@@ -81,7 +78,8 @@ class ArtistDetailViewModel(
 							?: emptyList()
 				}
 
-				val domainAlbums = albumsWithSongs.map { it.toDomainModel() }
+				val domainAlbums =
+					albumsWithSongs.map { it.toDomainModel() }.sortedByDescending { it.year }
 				val mainAlbumIds = domainAlbums.map { it.id }
 
 				val appearsOnSongs = songRepository.getAppearsOnSongsForArtist(
@@ -114,7 +112,7 @@ class ArtistDetailViewModel(
 					)
 				)
 
-				_isFetchingMetadata.value = true
+				isFetchingMetadata.value = true
 				try {
 					repository.fetchArtistMetadata(artistId)
 						.onSuccess { updatedArtist ->
@@ -134,11 +132,11 @@ class ArtistDetailViewModel(
 								)
 							}
 						}
-						.onFailure { error ->
-							Logger.e("ArtistDetailViewModel", "Failed to fetch artist metadata", error)
+						.onFailure { ex ->
+							Logger.e(TAG, "Failed to fetch artist metadata", ex)
 						}
 				} finally {
-					_isFetchingMetadata.value = false
+					isFetchingMetadata.value = false
 				}
 			} catch (e: Exception) {
 				artistState.value = UiState.Error(e)
@@ -220,15 +218,16 @@ class ArtistDetailViewModel(
 
 	fun refreshArtistMetadata() {
 		viewModelScope.launch {
-			_isFetchingMetadata.value = true
+			isFetchingMetadata.value = true
 			try {
 				repository.fetchArtistMetadata(artistId, force = true)
 					.onSuccess { updatedArtist ->
 						val currentState = (artistState.value as? UiState.Success)?.data
 						if (currentState != null) {
-							val updatedSimilarArtists = updatedArtist.similarArtistIds.mapNotNull { id ->
-								artistDao.getArtistById(id)?.toDomainModel()
-							}
+							val updatedSimilarArtists =
+								updatedArtist.similarArtistIds.mapNotNull { id ->
+									artistDao.getArtistById(id)?.toDomainModel()
+								}
 							artistState.value = UiState.Success(
 								currentState.copy(
 									artist = updatedArtist,
@@ -237,12 +236,16 @@ class ArtistDetailViewModel(
 							)
 						}
 					}
-					.onFailure { error ->
-						Logger.e("ArtistDetailViewModel", "Failed to refresh artist metadata", error)
+					.onFailure { ex ->
+						Logger.e(TAG, "Failed to refresh artist metadata", ex)
 					}
 			} finally {
-				_isFetchingMetadata.value = false
+				isFetchingMetadata.value = false
 			}
 		}
+	}
+
+	companion object {
+		private const val TAG = "ArtistDetailViewModel"
 	}
 }

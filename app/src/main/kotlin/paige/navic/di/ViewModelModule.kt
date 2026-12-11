@@ -91,8 +91,7 @@ val viewModelModule = module {
 			songRepository = get(),
 			albumRepository = get(),
 			artistDao = get(),
-			albumDao = get(),
-			reachability = get()
+			albumDao = get()
 		)
 	}
 
