@@ -4,9 +4,7 @@
   ~ Navic - https://codeberg.org/paige/Navic
   ~ Copyright (c) 2026 paige & contributors
   ~ SPDX-License-Identifier: GPL-3.0-only
-  -->
-
-<resources>
+  --><resources>
     <string name="action_add_to_another_playlist">Aggiungi ad un\'altra playlist</string>
     <string name="action_add_to_playlist">Aggiungi alla playlist</string>
     <string name="action_cancel">Annulla</string>

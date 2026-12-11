@@ -529,4 +529,10 @@
     <string name="title_integrations">Integrasjoner</string>
     <string name="info_incorrect_instance_url_format">Nettadresse til tjener kan ikke være tom</string>
     <string name="subtitle_swipe_to_dismiss">\"Gjem minispiller hvis ingenting spilles\" må være slått på</string>
+    <string name="alt_addresses_dialog_hint">Skriv inn IP-adresse eller vertsnavn (og port nummer hvis nødvendig):</string>
+    <string name="option_confirm_download_deletion">Bekreftet sletting av nedlasting</string>
+    <string name="action_keep_downloads">Behold nåværende plassering</string>
+    <string name="notice_restart_required">Start på nytt nå for å ta i bruk endringene?</string>
+    <string name="subtitle_download_location">Lagringsplass for nye nedlastinger</string>
+    <string name="info_incorrect_credentials">Feil innloggingsdata. Dobbeltsjekk og prøv igjen.</string>
 </resources>

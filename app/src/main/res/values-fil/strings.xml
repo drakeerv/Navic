@@ -1,3 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="title_library">Koleksyon</string>
+    <string name="title_starred">Nakabituin</string>
+    <string name="title_playlists">Mga playlist</string>
+    <string name="title_settings">Mga setting</string>
+    <string name="title_search">Hanapin</string>
+    <string name="title_appearance">Hitsura</string>
+    <string name="title_behaviour">Ugali</string>
+    <string name="title_now_playing">Tumutugtog</string>
+    <string name="title_bottom_app_bar">Ibabang bahagi</string>
+    <string name="title_playback">Pagtugtog</string>
+    <string name="title_data_storage">Datos At Imbakan</string>
+    <string name="title_sync_control">Kontrol sa pagsabay</string>
+    <string name="title_storage_usage">Gamit sa imbakan</string>
+    <string name="title_danger_zone">Panganib na bahagi</string>
+    <string name="title_developer">Opsyon sa developer</string>
+    <string name="title_about">Tungkol</string>
+    <string name="title_delete_playlist">Ibura ang playlist?</string>
+    <string name="title_delete_share">Ibura ang share?</string>
+    <string name="title_delete_radio">Ibura ang radyo?</string>
+    <string name="title_delete_download">Ibura ang download?</string>
+    <string name="title_create_share">Gumawa ng share</string>
+    <string name="title_create_playlist">Gumawa ng playlist</string>
+    <string name="title_create_radio">Dagdagin ng radyo</string>
+    <string name="title_update_radio">Baguhin ang radyo</string>
+    <string name="title_albums">Mga album</string>
+    <string name="title_songs">Mga kanta</string>
+    <string name="title_artists">Mga artista</string>
+    <string name="title_radios">Mga radyo</string>
 </resources>
