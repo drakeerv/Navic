@@ -89,7 +89,7 @@ internal object DlnaDescriptionParser {
 	}
 
 	private fun DlnaService.resolve(base: String): DlnaService =
-		copy(controlUrl = resolveUrl(base, controlUrl) ?: controlUrl)
+		copy(controlUrl = resolveUrl(base, controlUrl))
 
 	private fun resolveUrl(base: String, url: String): String =
 		runCatching { URI(base).resolve(url).toString() }.getOrDefault(url)

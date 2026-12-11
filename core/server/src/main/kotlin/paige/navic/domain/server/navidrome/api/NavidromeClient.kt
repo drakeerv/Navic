@@ -199,7 +199,7 @@ class NavidromeClient(
 				onRefreshToken?.invoke(updated)
 			}
 
-			val body = it.body?.bytes() ?: ByteArray(0)
+			val body = it.body.bytes()
 			if (!it.isSuccessful) {
 				throw ServerException(
 					"Navidrome ${request.method} ${request.url.encodedPath} failed (${it.code})"
@@ -247,7 +247,7 @@ class NavidromeClient(
 			).execute()
 
 			response.use {
-				val bytes = it.body.bytes() ?: ByteArray(0)
+				val bytes = it.body.bytes()
 				if (!it.isSuccessful) {
 					throw InvalidCredentialsException(
 						"Failed to log in to Navidrome (${it.code})"

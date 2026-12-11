@@ -82,6 +82,7 @@ class RoutingPlayer(
 						localPlayer.pause()
 						notifyStateChanged()
 					}
+
 					is CastConnectionState.Error -> {
 						val index = castPlayer.currentMediaItemIndex
 						if (index in 0 until localPlayer.mediaItemCount) {
@@ -92,6 +93,7 @@ class RoutingPlayer(
 						if (resume) localPlayer.play()
 						notifyStateChanged()
 					}
+
 					else -> {}
 				}
 			}
@@ -195,10 +197,19 @@ class RoutingPlayer(
 
 	private fun notifyStateChanged() {
 		listeners.forEach { listener ->
-			listener.onTimelineChanged(activePlayer.currentTimeline, TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED)
-			listener.onMediaItemTransition(activePlayer.currentMediaItem, MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED)
+			listener.onTimelineChanged(
+				activePlayer.currentTimeline,
+				TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED
+			)
+			listener.onMediaItemTransition(
+				activePlayer.currentMediaItem,
+				MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+			)
 			listener.onPlaybackStateChanged(activePlayer.playbackState)
-			listener.onPlayWhenReadyChanged(activePlayer.playWhenReady, PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+			listener.onPlayWhenReadyChanged(
+				activePlayer.playWhenReady,
+				PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST
+			)
 			listener.onIsPlayingChanged(activePlayer.isPlaying)
 			listener.onDeviceInfoChanged(activePlayer.deviceInfo)
 		}
@@ -240,7 +251,11 @@ class RoutingPlayer(
 		if (isCasting) castPlayer.setMediaItems(mediaItems, resetPosition)
 	}
 
-	override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
+	override fun setMediaItems(
+		mediaItems: List<MediaItem>,
+		startIndex: Int,
+		startPositionMs: Long
+	) {
 		localPlayer.setMediaItems(mediaItems, startIndex, startPositionMs)
 		if (isCasting) castPlayer.setMediaItems(mediaItems, startIndex, startPositionMs)
 	}
@@ -368,7 +383,8 @@ class RoutingPlayer(
 	override fun isCurrentMediaItemSeekable(): Boolean = activePlayer.isCurrentMediaItemSeekable
 	override fun getMaxSeekToPreviousPosition(): Long = activePlayer.maxSeekToPreviousPosition
 	override fun getAvailableCommands(): Player.Commands = activePlayer.availableCommands
-	override fun isCommandAvailable(command: Int): Boolean = activePlayer.isCommandAvailable(command)
+	override fun isCommandAvailable(command: Int): Boolean =
+		activePlayer.isCommandAvailable(command)
 
 	override fun getRepeatMode(): Int = activePlayer.repeatMode
 	override fun setRepeatMode(repeatMode: Int) {
@@ -396,14 +412,25 @@ class RoutingPlayer(
 
 	override fun getDeviceVolume(): Int = activePlayer.deviceVolume
 	override fun isDeviceMuted(): Boolean = activePlayer.isDeviceMuted
+
+	@Suppress("DEPRECATION")
+	@Deprecated("Deprecated in Java", ReplaceWith("activePlayer.setDeviceVolume(volume)"))
 	override fun setDeviceVolume(volume: Int) = activePlayer.setDeviceVolume(volume)
 	override fun setDeviceVolume(volume: Int, flags: Int) =
 		activePlayer.setDeviceVolume(volume, flags)
 
+	@Suppress("DEPRECATION")
+	@Deprecated("Deprecated in Java", ReplaceWith("activePlayer.increaseDeviceVolume()"))
 	override fun increaseDeviceVolume() = activePlayer.increaseDeviceVolume()
 	override fun increaseDeviceVolume(flags: Int) = activePlayer.increaseDeviceVolume(flags)
+
+	@Suppress("DEPRECATION")
+	@Deprecated("Deprecated in Java", ReplaceWith("activePlayer.decreaseDeviceVolume()"))
 	override fun decreaseDeviceVolume() = activePlayer.decreaseDeviceVolume()
 	override fun decreaseDeviceVolume(flags: Int) = activePlayer.decreaseDeviceVolume(flags)
+
+	@Suppress("DEPRECATION")
+	@Deprecated("Deprecated in Java", ReplaceWith("activePlayer.setDeviceMuted(muted)"))
 	override fun setDeviceMuted(muted: Boolean) = activePlayer.setDeviceMuted(muted)
 	override fun setDeviceMuted(muted: Boolean, flags: Int) =
 		activePlayer.setDeviceMuted(muted, flags)
