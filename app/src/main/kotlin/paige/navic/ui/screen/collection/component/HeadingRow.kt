@@ -7,6 +7,7 @@
 package paige.navic.ui.screen.collection.component
 
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,8 +39,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
@@ -49,6 +52,7 @@ import paige.navic.di.LocalSharedTransitionScope
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainSongCollection
+import paige.navic.performance.PerformanceMonitor
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.sheet.ModalBottomSheet
@@ -60,6 +64,9 @@ fun CollectionDetailScreenHeadingRow(
 	collection: DomainSongCollection,
 	titleAlpha: Float
 ) {
+	val performanceMonitor = koinInject<PerformanceMonitor>()
+	val performanceMode by performanceMonitor.mode.collectAsStateWithLifecycle()
+
 	val backStack = LocalNavStack.current
 	val sharedTransitionKey = "${collection.id}-cover"
 	with(LocalSharedTransitionScope.current) {
@@ -81,10 +88,14 @@ fun CollectionDetailScreenHeadingRow(
 				.sharedElement(
 					sharedContentState = this@with.rememberSharedContentState(sharedTransitionKey),
 					boundsTransform = BoundsTransform { _, _ ->
-						tween(
-							durationMillis = 500,
-							easing = EmphasizedDecelerateEasing
-						)
+						if (performanceMode.allowsLayoutAnimations) {
+							tween(
+								durationMillis = 500,
+								easing = EmphasizedDecelerateEasing
+							)
+						} else {
+							snap(200)
+						}
 					},
 					animatedVisibilityScope = LocalNavAnimatedContentScope.current
 				)

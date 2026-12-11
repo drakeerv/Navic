@@ -14,11 +14,12 @@ enum class PerformanceMode {
 //	val allowsSprings: Boolean
 //		get() = this == Normal
 //
-//	val allowsInfiniteAnimations: Boolean
-//		get() = this == Normal
+	val allowsInfiniteAnimations: Boolean
+		get() = this == Normal
 //
-//	val allowsLayoutAnimations: Boolean
-//		get() = this == Normal
+//
+	val allowsLayoutAnimations: Boolean
+		get() = this == Normal
 //
 //	val allowsCrossfades: Boolean
 //		get() = this != Minimal

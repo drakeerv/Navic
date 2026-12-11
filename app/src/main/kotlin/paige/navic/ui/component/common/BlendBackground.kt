@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import coil3.ImageLoader
 import coil3.compose.rememberAsyncImagePainter
@@ -45,6 +46,7 @@ import paige.navic.core.ui.component.PlatformLayerComposable
 import paige.navic.core.ui.component.backwardsCompatibleBlur
 import paige.navic.core.ui.component.disableHardwareIfCucked
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.performance.PerformanceMonitor
 import kotlin.math.roundToInt
 import coil3.compose.LocalPlatformContext as LocalCoilPlatformContext
 
@@ -67,10 +69,12 @@ fun BlendBackground(
 	modifier: Modifier = Modifier,
 	isPaused: Boolean = false
 ) {
+	val performanceMonitor = koinInject<PerformanceMonitor>()
+	val performanceMode by performanceMonitor.mode.collectAsStateWithLifecycle()
 	var elapsedNanos by remember { mutableLongStateOf(0L) }
 
 	val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-	val isActive = !isPaused && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
+	val isActive = !isPaused && performanceMode.allowsInfiniteAnimations && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
 
 	LaunchedEffect(isActive) {
 		if (!isActive) return@LaunchedEffect

@@ -23,6 +23,7 @@ import org.koin.compose.koinInject
 import paige.navic.core.ui.component.SlimSlider
 import paige.navic.core.ui.component.SpermSlider
 import paige.navic.core.ui.component.SpermSliderDefaults
+import paige.navic.designsystem.theme.LocalReduceMotion
 import paige.navic.domain.model.settings.NowPlayingSliderStyle
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
@@ -54,7 +55,7 @@ fun NowPlayingProgressBar() {
 		}
 
 		NowPlayingSliderStyle.Squiggly, NowPlayingSliderStyle.Yoyo -> {
-			val isYoyo = preferenceManager.nowPlayingSliderStyle == NowPlayingSliderStyle.Yoyo
+			val isYoyo = preferenceManager.nowPlayingSliderStyle == NowPlayingSliderStyle.Yoyo && !LocalReduceMotion.current
 			SpermSlider(
 				state = sliderState,
 				onValueChange = onValueChange,
