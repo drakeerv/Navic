@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -50,7 +51,7 @@ import paige.navic.core.ui.component.SegmentedListButton
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.dialog.FormDialog
 import paige.navic.core.ui.component.toolbar.TopBarButton
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.di.LocalSnackBarState
 import paige.navic.domain.manager.runtime.PermissionManager
 import paige.navic.domain.manager.session.LoginManager
@@ -136,7 +137,7 @@ fun LocalLibraryPage(
 						Text(
 							text = stringResource(R.string.subtitle_local_library),
 							style = MaterialTheme.typography.headlineMedium,
-							fontFamily = defaultFont(round = 100f)
+							fontFamily = FontFamily.preferredFont(round = 100f)
 						)
 					},
 					navigationIcon = {
@@ -280,7 +281,7 @@ fun LocalLibraryPage(
 							if (loginManager.hasLocalAccount) R.string.action_save_local_folders
 							else R.string.action_create_local_library
 						),
-						fontFamily = defaultFont(100)
+						fontFamily = FontFamily.preferredFont(100)
 					)
 				}
 			}

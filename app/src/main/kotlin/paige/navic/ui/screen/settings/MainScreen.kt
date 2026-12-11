@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,7 +38,7 @@ import paige.navic.core.navigation.Screen
 import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.isLocal
 import paige.navic.domain.model.settings.ThemeStyle
@@ -213,7 +214,7 @@ private fun PageRow(
 				Text(
 					stringResource(title),
 					style = MaterialTheme.typography.titleSmall.copy(
-						fontFamily = defaultFont(100),
+						fontFamily = FontFamily.preferredFont(100),
 						fontSize = 16.sp,
 						lineHeight = 16.sp
 					)
@@ -221,7 +222,7 @@ private fun PageRow(
 				Text(
 					stringResource(subtitle),
 					style = MaterialTheme.typography.bodyMedium.copy(
-						fontFamily = defaultFont(grade = 10),
+						fontFamily = FontFamily.preferredFont(grade = 10),
 						lineHeight = 14.sp
 					),
 					color = MaterialTheme.colorScheme.onSurfaceVariant

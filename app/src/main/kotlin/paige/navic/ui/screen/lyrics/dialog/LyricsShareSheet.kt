@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextAlign
@@ -75,9 +76,9 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.designsystem.theme.blue
-import paige.navic.designsystem.theme.defaultFont
 import paige.navic.designsystem.theme.pink
 import paige.navic.designsystem.theme.positive
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.designsystem.theme.purple
 import paige.navic.designsystem.theme.red
 import paige.navic.designsystem.theme.warning
@@ -379,7 +380,7 @@ fun AutoResizedText(
 		val initialFontSize =
 			if (proportionalBaseSize < maxFontSize) proportionalBaseSize else maxFontSize
 
-		val fontFamily = defaultFont(grade = 50, round = 100f)
+		val fontFamily = FontFamily.preferredFont(grade = 50, round = 100f)
 		var scaledStyle by remember(text, initialFontSize) {
 			mutableStateOf(
 				TextStyle(

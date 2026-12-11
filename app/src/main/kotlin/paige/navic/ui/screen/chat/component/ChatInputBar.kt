@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -21,9 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 @Composable
 fun ChatInputBar(
@@ -43,7 +44,7 @@ fun ChatInputBar(
 		onKeyboardAction = { onSendAction() },
 		textStyle = TextStyle(
 			color = MaterialTheme.colorScheme.onSurface,
-			fontFamily = defaultFont()
+			fontFamily = FontFamily.preferredFont()
 		),
 		cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
 		decorator = { innerTextField ->

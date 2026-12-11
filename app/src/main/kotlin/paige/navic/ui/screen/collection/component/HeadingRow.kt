@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,7 @@ import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.core.ui.component.StarredTitle
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.di.LocalSharedTransitionScope
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
@@ -137,7 +138,7 @@ fun CollectionDetailScreenHeadingRow(
 							)
 							.sizeIn(maxWidth = 300.dp),
 						style = MaterialTheme.typography.bodyMedium,
-						fontFamily = defaultFont(grade = 100, round = 100f),
+						fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 						overflow = TextOverflow.Ellipsis,
 						maxLines = 1
 					)
@@ -155,7 +156,7 @@ fun CollectionDetailScreenHeadingRow(
 							color = MaterialTheme.colorScheme.onSurfaceVariant,
 							modifier = Modifier.weight(1f, fill = false),
 							style = MaterialTheme.typography.bodyMedium,
-							fontFamily = defaultFont(grade = 100, round = 100f),
+							fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 							overflow = TextOverflow.Ellipsis,
 							maxLines = 1,
 							onTextLayout = { result -> overflowing = result.hasVisualOverflow }
@@ -165,7 +166,7 @@ fun CollectionDetailScreenHeadingRow(
 								text = stringResource(R.string.action_more),
 								color = MaterialTheme.colorScheme.primary,
 								style = MaterialTheme.typography.bodyMedium,
-								fontFamily = defaultFont(grade = 100, round = 100f),
+								fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 								modifier = Modifier.clickable { showDescription = true }
 							)
 						}
@@ -231,7 +232,7 @@ fun CollectionDetailScreenHeadingRow(
 				},
 				color = MaterialTheme.colorScheme.onSurfaceVariant,
 				style = MaterialTheme.typography.bodySmall,
-				fontFamily = defaultFont(grade = 100, round = 100f),
+				fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 				overflow = TextOverflow.Ellipsis,
 				maxLines = 1
 			)

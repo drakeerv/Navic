@@ -32,9 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import paige.navic.designsystem.theme.LocalSizeClass
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 @Composable
 fun SheetToolbar(
@@ -65,7 +66,7 @@ fun SheetToolbar(
 			CompositionLocalProvider(
 				LocalTextStyle provides MaterialTheme.typography.bodyMedium
 					.copy(
-						fontFamily = defaultFont(round = 100f),
+						fontFamily = FontFamily.preferredFont(round = 100f),
 						shadow = Shadow(
 							color = MaterialTheme.colorScheme.inverseOnSurface,
 							offset = Offset(0f, 4f),

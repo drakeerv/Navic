@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -70,7 +71,7 @@ import org.koin.compose.koinInject
 import paige.navic.BuildConfig
 import paige.navic.R
 import paige.navic.core.common.util.Logger
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.Markdown
 import paige.navic.ui.component.dialog.LinkConfirmationDialog
@@ -343,7 +344,7 @@ private fun UpdateSheet() {
 					Text(
 						text = stringResource(R.string.title_update),
 						style = MaterialTheme.typography.titleLarge,
-						fontFamily = defaultFont(round = 100f)
+						fontFamily = FontFamily.preferredFont(round = 100f)
 					)
 					Text(
 						text = if (BuildConfig.CI_BUILD) {
@@ -416,9 +417,10 @@ private fun UpdateSheet() {
 									R.string.action_downloading_progress,
 									((progress ?: 0f) * 100).toInt()
 								)
+
 								else -> stringResource(R.string.action_downloading)
 							},
-							fontFamily = defaultFont(100)
+							fontFamily = FontFamily.preferredFont(100)
 						)
 					}
 				}
@@ -433,7 +435,7 @@ private fun UpdateSheet() {
 				) {
 					Text(
 						text = stringResource(R.string.action_dont_show_again),
-						fontFamily = defaultFont(100)
+						fontFamily = FontFamily.preferredFont(100)
 					)
 				}
 			}

@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,7 +67,7 @@ import paige.navic.core.navigation.Screen.Library
 import paige.navic.core.ui.component.SegmentedListButton
 import paige.navic.core.ui.component.dialog.FormDialog
 import paige.navic.core.ui.component.toolbar.TopBarButton
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.di.LocalSnackBarState
 import paige.navic.domain.manager.runtime.PermissionManager
 import paige.navic.domain.manager.session.LoginManager
@@ -193,7 +194,7 @@ fun LoginPage(
 						Text(
 							text = stringResource(R.string.action_log_in),
 							style = MaterialTheme.typography.headlineMedium,
-							fontFamily = defaultFont(round = 100f)
+							fontFamily = FontFamily.preferredFont(round = 100f)
 						)
 					},
 					subtitle = {
@@ -326,7 +327,7 @@ fun LoginPage(
 					) {
 						Text(
 							text = stringResource(R.string.action_log_in),
-							fontFamily = defaultFont(100)
+							fontFamily = FontFamily.preferredFont(100)
 						)
 					}
 				}

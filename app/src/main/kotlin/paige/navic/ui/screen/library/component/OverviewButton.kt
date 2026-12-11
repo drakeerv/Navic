@@ -25,13 +25,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavKey
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 fun LazyGridScope.libraryScreenOverviewButton(
 	icon: ImageVector,
@@ -70,14 +71,14 @@ fun LazyGridScope.libraryScreenOverviewButton(
 				verticalAlignment = Alignment.CenterVertically
 			) {
 				Icon(
-					icon,
+					imageVector = icon,
 					contentDescription = null
 				)
 				Spacer(Modifier.width(10.dp))
 				Text(
-					stringResource(label),
+					text = stringResource(label),
 					maxLines = 1,
-					fontFamily = defaultFont(100, round = 100f),
+					fontFamily = FontFamily.preferredFont(100, round = 100f),
 					autoSize = TextAutoSize.StepBased(minFontSize = 1.sp, maxFontSize = 14.sp),
 				)
 			}

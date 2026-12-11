@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,7 +85,7 @@ import paige.navic.core.navigation.Screen
 import paige.navic.core.ui.component.snackbar.NavicSnackBar
 import paige.navic.core.ui.component.snackbar.SwipeableSnackBarHost
 import paige.navic.database.entity.QueueSong
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.di.LocalSetSheetGesturesEnabled
 import paige.navic.di.LocalSheetState
 import paige.navic.domain.manager.ui.SnackBarManager
@@ -743,7 +744,7 @@ private fun QueueInfoText(
 			text = songCountText,
 			style = MaterialTheme.typography.titleMedium,
 			fontWeight = FontWeight.SemiBold,
-			fontFamily = defaultFont(round = 100f),
+			fontFamily = FontFamily.preferredFont(round = 100f),
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 			textAlign = TextAlign.Start,
 			maxLines = 1,
@@ -753,7 +754,7 @@ private fun QueueInfoText(
 			text = formattedDurationText,
 			style = MaterialTheme.typography.titleSmall,
 			fontWeight = FontWeight.SemiBold,
-			fontFamily = defaultFont(round = 100f),
+			fontFamily = FontFamily.preferredFont(round = 100f),
 			color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
 			textAlign = TextAlign.Start,
 			maxLines = 1,

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -29,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import paige.navic.R
 import paige.navic.database.entity.DownloadStatus
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.icons.Icons
 import paige.navic.icons.filled.Play
 import paige.navic.icons.outlined.Shuffle
@@ -73,7 +74,7 @@ fun PlayButton(
 					maxFontSize = autoSizeMax
 				),
 				fontWeight = FontWeight.SemiBold,
-				fontFamily = defaultFont(round = 100f)
+				fontFamily = FontFamily.preferredFont(round = 100f)
 			)
 		} else {
 			Text(
@@ -82,7 +83,7 @@ fun PlayButton(
 				style = textStyle ?: LocalTextStyle.current,
 				fontSize = fontSize,
 				fontWeight = FontWeight.SemiBold,
-				fontFamily = defaultFont(round = 100f)
+				fontFamily = FontFamily.preferredFont(round = 100f)
 			)
 		}
 	}
@@ -122,7 +123,7 @@ fun ShuffleButton(
 					maxFontSize = 15.sp
 				),
 				fontWeight = FontWeight.SemiBold,
-				fontFamily = defaultFont(round = 100f)
+				fontFamily = FontFamily.preferredFont(round = 100f)
 			)
 		} else {
 			Icon(

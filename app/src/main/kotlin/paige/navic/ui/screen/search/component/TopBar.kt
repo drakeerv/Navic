@@ -31,11 +31,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.ArrowBack
 import paige.navic.icons.outlined.Close
@@ -94,7 +95,7 @@ fun SearchScreenTopBar(
 			},
 			textStyle = TextStyle(
 				color = MaterialTheme.colorScheme.onSurface,
-				fontFamily = defaultFont()
+				fontFamily = FontFamily.preferredFont()
 			),
 			cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
 			decorator = { innerTextField ->

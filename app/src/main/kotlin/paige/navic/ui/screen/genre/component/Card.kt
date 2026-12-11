@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,7 @@ import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.model.DomainGenre
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
@@ -135,7 +136,7 @@ fun GenreListScreenCard(
 					genre.name,
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight(600),
-					fontFamily = defaultFont(round = 100f),
+					fontFamily = FontFamily.preferredFont(round = 100f),
 					overflow = TextOverflow.Ellipsis,
 					maxLines = 2
 				)

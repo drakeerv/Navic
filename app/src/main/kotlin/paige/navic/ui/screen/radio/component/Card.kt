@@ -26,13 +26,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialkolor.rememberDynamicColorScheme
 import org.koin.compose.koinInject
 import paige.navic.R
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.model.DomainRadio
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Radio
@@ -95,7 +96,7 @@ fun RadioListScreenCard(
 					text = radio.name,
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.Bold,
-					fontFamily = defaultFont(round = 100f),
+					fontFamily = FontFamily.preferredFont(round = 100f),
 					overflow = TextOverflow.Ellipsis,
 					maxLines = 2
 				)

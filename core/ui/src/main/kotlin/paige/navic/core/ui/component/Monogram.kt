@@ -18,9 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 @Composable
 fun Monogram(
@@ -38,7 +39,7 @@ fun Monogram(
 		) {
 			Text(
 				text = text.take(2).uppercase(),
-				fontFamily = defaultFont(grade = 100, round = 100f),
+				fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 				fontSize = 18.sp,
 				modifier = Modifier.semantics { hideFromAccessibility() }
 			)

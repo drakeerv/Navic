@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
@@ -57,7 +58,7 @@ import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.ServerTypeIcon
 import paige.navic.designsystem.theme.LocalSizeClass
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.account.Account
 import paige.navic.domain.server.ServerType
@@ -151,7 +152,7 @@ private fun Header(
 		Text(
 			text = stringResource(R.string.title_welcome),
 			style = MaterialTheme.typography.headlineMedium,
-			fontFamily = defaultFont(round = 100f)
+			fontFamily = FontFamily.preferredFont(round = 100f)
 		)
 		Text(
 			text = stringResource(R.string.subtitle_welcome)

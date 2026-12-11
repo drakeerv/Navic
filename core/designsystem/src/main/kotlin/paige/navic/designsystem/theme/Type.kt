@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import org.koin.compose.koinInject
 import paige.navic.core.common.compat.PlatformSupport
 import paige.navic.core.designsystem.R
+import paige.navic.designsystem.util.roundness
 import paige.navic.domain.model.settings.FontOption
 import paige.navic.preferences.PreferenceManager
 import java.io.File
@@ -27,49 +28,60 @@ private val defaultTypography = Typography()
 
 // https://github.com/tribalfs/oneui-design/blob/1befedd193025f2271f741e10fd12bc0f101b17e/lib/src/main/java/dev/oneuiproject/oneui/utils/TypefaceUtils.kt
 @Composable
-fun oneUiSans(): FontFamily {
-	return remember {
-		FontFamily(
-			Font(DeviceFontFamilyName("sec"), weight = FontWeight.Light),
-			Font(DeviceFontFamilyName("sec"), weight = FontWeight.Normal),
-			Font(DeviceFontFamilyName("sec"), weight = FontWeight.Medium),
-			Font(DeviceFontFamilyName("sec"), weight = FontWeight.SemiBold),
-			Font(DeviceFontFamilyName("sec"), weight = FontWeight.Bold)
-		)
-	}
+fun FontFamily.Companion.oneUiSans(): FontFamily = remember {
+	FontFamily(
+		fonts = (100..1000 step 100).map { weight ->
+			Font(
+				familyName = DeviceFontFamilyName("sec"),
+				weight = FontWeight(weight),
+				variationSettings = FontVariation.Settings(
+					FontVariation.weight(weight)
+				)
+			)
+		}
+	)
 }
 
 // bundled font is instanced to the GRAD/ROND axes only
 // fonttools varLib.instancer google_sans.ttf opsz=18 wght=400 wdth=100 slnt=0
 @Composable
-fun googleSans(
+fun FontFamily.Companion.googleSans(
 	grade: Int = 0,
 	round: Float = 0f
-): FontFamily {
-	val font = Font(
-		R.font.google_sans,
-		variationSettings = FontVariation.Settings(
-			FontVariation.grade(grade),
-			FontVariation.Setting("ROND", round)
+): FontFamily = remember(grade, round) {
+	FontFamily(
+		Font(
+			resId = R.font.google_sans,
+			variationSettings = FontVariation.Settings(
+				FontVariation.grade(grade),
+				FontVariation.roundness(round)
+			)
 		)
 	)
-	return remember { FontFamily(font) }
 }
 
 @Composable
-fun defaultFont(
+fun FontFamily.Companion.preferredFont(
 	grade: Int = 0,
 	round: Float = 0f
 ): FontFamily {
 	val preferenceManager = koinInject<PreferenceManager>()
-	val googleSans = googleSans(grade, round)
-	val oneUiSans = oneUiSans()
-	return remember(preferenceManager.font, preferenceManager.fontPath) {
+	val googleSans = FontFamily.googleSans(grade, round)
+	val oneUiSans = FontFamily.oneUiSans()
+	return remember(preferenceManager.font, preferenceManager.fontPath, grade, round) {
 		when (preferenceManager.font) {
 			FontOption.System -> FontFamily.Default
 			FontOption.GoogleSans -> googleSans
 			FontOption.OneUISans -> if (PlatformSupport.SUPPORTS_ONE_UI_SANS) oneUiSans else FontFamily.Default
-			FontOption.Custom -> FontFamily(Font(File(preferenceManager.fontPath)))
+			FontOption.Custom -> FontFamily(
+				Font(
+					file = File(preferenceManager.fontPath),
+					variationSettings = FontVariation.Settings(
+						FontVariation.grade(grade),
+						FontVariation.roundness(round)
+					)
+				)
+			)
 		}
 	}
 }
@@ -80,9 +92,9 @@ private fun TextStyle.withFontFamily(fontFamily: FontFamily, useOneUiSans: Boole
 )
 
 @Composable
-fun typography(): Typography {
+fun preferredTypography(): Typography {
 	val preferenceManager = koinInject<PreferenceManager>()
-	val fontFamily = defaultFont()
+	val fontFamily = FontFamily.preferredFont()
 
 	val useOneUiSans =
 		preferenceManager.font == FontOption.OneUISans && PlatformSupport.SUPPORTS_ONE_UI_SANS

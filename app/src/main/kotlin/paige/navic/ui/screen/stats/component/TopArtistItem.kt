@@ -20,12 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.common.util.toSummaryString
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.screen.stats.viewmodel.ArtistStats
@@ -61,7 +62,7 @@ fun TopArtistItem(
 			Text(
 				text = "$listenTime • $plays",
 				fontWeight = FontWeight.SemiBold,
-				fontFamily = defaultFont(round = 100f)
+				fontFamily = FontFamily.preferredFont(round = 100f)
 			)
 		},
 		supportingContent = {

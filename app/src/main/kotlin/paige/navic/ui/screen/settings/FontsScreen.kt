@@ -149,7 +149,7 @@ private fun LazyListScope.inbuiltFonts(
 	item {
 		FontRow(
 			fontName = "Google Sans",
-			fontFamily = googleSans(),
+			fontFamily = FontFamily.googleSans(),
 			index = 1,
 			count = count,
 			onClick = { onSelectFont(FontOption.GoogleSans) },
@@ -163,7 +163,7 @@ private fun LazyListScope.inbuiltFonts(
 		item {
 			FontRow(
 				fontName = "One UI Sans",
-				fontFamily = oneUiSans(),
+				fontFamily = FontFamily.oneUiSans(),
 				index = 2,
 				count = count,
 				onClick = { onSelectFont(FontOption.OneUISans) },

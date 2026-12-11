@@ -65,7 +65,7 @@ public fun NavicTheme(
 	MaterialExpressiveTheme(
 		colorScheme = effectiveScheme,
 		motionScheme = motionScheme,
-		typography = typography(),
+		typography = preferredTypography(),
 		content = content
 	)
 }

@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -43,7 +44,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import paige.navic.core.navigation.PredictiveBackState
 import paige.navic.core.navigation.rememberPredictiveBackState
 import paige.navic.core.ui.component.SegmentedListButtonDefaults
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 @Composable
 fun FormDialog(
@@ -131,7 +132,7 @@ fun FormDialog(
 						)
 						CompositionLocalProvider(
 							LocalTextStyle provides MaterialTheme.typography.headlineSmall
-								.copy(fontFamily = defaultFont(round = 100f)),
+								.copy(fontFamily = FontFamily.preferredFont(round = 100f)),
 							content = title
 						)
 						CompositionLocalProvider(

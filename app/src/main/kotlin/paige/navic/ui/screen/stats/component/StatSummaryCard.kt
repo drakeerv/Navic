@@ -1,6 +1,6 @@
 /*
- * Navic, a Subsonic music streaming app for Android
- * Copyright (c) 2026 paige
+ * Navic - https://codeberg.org/paige/Navic
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
@@ -19,10 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 
 @Composable
 fun StatSummaryCard(
@@ -43,7 +44,7 @@ fun StatSummaryCard(
 				style = MaterialTheme.typography.headlineMedium,
 				color = contentColor,
 				fontWeight = FontWeight.SemiBold,
-				fontFamily = defaultFont(round = 100f)
+				fontFamily = FontFamily.preferredFont(round = 100f)
 			)
 			Text(
 				text = label,

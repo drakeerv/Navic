@@ -19,13 +19,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.core.ui.component.SegmentedListItemDefaults
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.model.settings.ThemeStyle
 import paige.navic.preferences.PreferenceManager
-import paige.navic.core.ui.component.SegmentedListItemDefaults
 
 @Composable
 fun SettingsGroup(
@@ -58,7 +59,7 @@ fun SettingsGroup(
 			Box(modifier = Modifier.padding(start = 12.dp)) {
 				CompositionLocalProvider(
 					LocalTextStyle provides MaterialTheme.typography.titleSmallEmphasized.copy(
-						fontFamily = defaultFont(grade = 100, round = 100f),
+						fontFamily = FontFamily.preferredFont(grade = 100, round = 100f),
 						fontWeight = titleFontWeight
 					),
 					LocalContentColor provides titleColor

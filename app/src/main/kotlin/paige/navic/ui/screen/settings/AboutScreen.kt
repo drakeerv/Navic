@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +59,7 @@ import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.core.ui.component.toolbar.NestedTopBarDefaults
 import paige.navic.designsystem.theme.LocalSizeClass
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Code
 import paige.navic.icons.outlined.Globe
@@ -205,7 +206,7 @@ private fun AboutHeader() {
 				text = packageInfo.versionName.toString(),
 				style = MaterialTheme.typography.labelLarge,
 				color = MaterialTheme.colorScheme.primary,
-				fontFamily = defaultFont(round = 100f),
+				fontFamily = FontFamily.preferredFont(round = 100f),
 				fontWeight = FontWeight.Medium
 			)
 		}

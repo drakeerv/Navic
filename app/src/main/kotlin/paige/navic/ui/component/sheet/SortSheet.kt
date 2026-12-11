@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
@@ -37,7 +38,7 @@ import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults
-import paige.navic.designsystem.theme.defaultFont
+import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.manager.session.account.AccountStore
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.settings.ListViewMode
@@ -87,7 +88,7 @@ fun <T> SortSheet(
 				text = stringResource(R.string.title_sort_by),
 				style = MaterialTheme.typography.headlineMedium,
 				fontWeight = FontWeight.Bold,
-				fontFamily = defaultFont(round = 100f),
+				fontFamily = FontFamily.preferredFont(round = 100f),
 				modifier = Modifier.padding(start = 2.dp, bottom = 16.dp)
 			)
 
