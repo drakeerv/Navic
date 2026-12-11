@@ -95,6 +95,7 @@ import paige.navic.core.ui.component.SyncProgressBar
 import paige.navic.core.ui.component.dialog.AlertDialog
 import paige.navic.core.ui.component.snackbar.NavicSnackBar
 import paige.navic.core.ui.component.snackbar.SwipeableSnackBarHost
+import paige.navic.designsystem.theme.LocalReduceMotion
 import paige.navic.designsystem.theme.LocalSizeClass
 import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.di.LocalBottomBarHeight
@@ -108,8 +109,10 @@ import paige.navic.domain.manager.ui.BottomBarScrollManager
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.BottomBarVisibilityMode
 import paige.navic.domain.model.settings.ExplicitContentPlayback
+import paige.navic.domain.model.settings.PerformanceMode
 import paige.navic.domain.model.snackbars.SnackBarEvent
 import paige.navic.domain.server.ServerCommand
+import paige.navic.performance.PerformanceMonitor
 import paige.navic.playback.PlayerRepository
 import paige.navic.playback.exoplayer.ExoStateHolder
 import paige.navic.preferences.PreferenceManager
@@ -183,8 +186,13 @@ fun App(
 	val sizeClass = calculateWindowSizeClass(activity)
 	val sessionManager = koinInject<SessionManager>()
 	val preferenceManager = koinInject<PreferenceManager>()
+	val performanceMonitor = koinInject<PerformanceMonitor>()
 	val player = koinInject<PlayerRepository>()
 	val syncManager = koinInject<SyncManager>()
+
+	val performanceMode by performanceMonitor.mode.collectAsStateWithLifecycle()
+	val reduceMotion = preferenceManager.disableAnimations ||
+		performanceMode == PerformanceMode.Minimal
 
 	val syncState by syncManager.syncState.collectAsStateWithLifecycle()
 
@@ -348,7 +356,8 @@ fun App(
 			LocalSharedTransitionScope provides this@SharedTransitionLayout,
 			LocalBottomBarScrollManager provides scrollManager,
 			LocalBottomBarHeight provides if (showBottomBar) bottomBarHeight else 0.dp,
-			LocalSizeClass provides sizeClass
+			LocalSizeClass provides sizeClass,
+			LocalReduceMotion provides reduceMotion
 		) {
 			NavicTheme {
 				val pendingReplaceAction by player.pendingReplaceAction.collectAsStateWithLifecycle()

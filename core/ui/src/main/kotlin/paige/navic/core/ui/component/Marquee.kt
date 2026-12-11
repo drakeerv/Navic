@@ -38,6 +38,7 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.compose.koinInject
+import paige.navic.designsystem.theme.LocalReduceMotion
 import paige.navic.domain.model.settings.MarqueeSpeed
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Duration.Companion.seconds
@@ -50,7 +51,7 @@ fun MarqueeText(
 	color: Color = Color.Unspecified
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
-	if (preferenceManager.marqueeSpeed != MarqueeSpeed.Disabled) {
+	if (preferenceManager.marqueeSpeed != MarqueeSpeed.Disabled && !LocalReduceMotion.current) {
 		Marquee(modifier) {
 			Text(text, maxLines = 1, style = style, color = color)
 		}
@@ -67,7 +68,7 @@ fun MarqueeText(
 	inlineContent: PersistentMap<String, InlineTextContent> = persistentMapOf()
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
-	if (preferenceManager.marqueeSpeed != MarqueeSpeed.Disabled) {
+	if (preferenceManager.marqueeSpeed != MarqueeSpeed.Disabled && !LocalReduceMotion.current) {
 		Marquee(modifier) {
 			Text(text, maxLines = 1, style = style, inlineContent = inlineContent)
 		}

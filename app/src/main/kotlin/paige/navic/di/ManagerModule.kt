@@ -70,6 +70,7 @@ import paige.navic.domain.server.subsonic.SubsonicMusicServerFactory
 import paige.navic.domain.sync.SyncActionProcessor
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.domain.sync.SyncCoordinator
+import paige.navic.performance.PerformanceMonitor
 import paige.navic.playback.PlaybackNotifier
 import paige.navic.playback.PlaybackThread
 import paige.navic.playback.exoplayer.ExoStateHolder
@@ -202,6 +203,7 @@ val managerModule = module {
 	singleOf(::LoginManager)
 	singleOf(::NotificationManager)
 	singleOf(::PermissionManager)
+	singleOf(::PerformanceMonitor)
 	singleOf(::ShortcutManager)
 	singleOf(::PreferenceManager)
 	singleOf(::ReachabilityFlow)

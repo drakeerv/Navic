@@ -13,9 +13,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.android.ext.android.inject
+import paige.navic.performance.PerformanceMonitor
 import paige.navic.util.withAppLocale
 
 class MainActivity : ComponentActivity() {
+	private val performanceMonitor: PerformanceMonitor by inject()
+
 	val intentFlow = MutableStateFlow<Intent?>(null)
 
 	override fun attachBaseContext(newBase: Context) {
@@ -27,6 +31,14 @@ class MainActivity : ComponentActivity() {
 		enableEdgeToEdge()
 		intentFlow.value = intent
 		setContent { App(intentFlow = intentFlow) }
+		performanceMonitor.track(window)
+	}
+
+	override fun onDestroy() {
+		if (!isChangingConfigurations) {
+			performanceMonitor.stop()
+		}
+		super.onDestroy()
 	}
 
 	override fun onNewIntent(intent: Intent) {

@@ -20,8 +20,10 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import paige.navic.di.ActivityProvider
 import paige.navic.di.initKoin
+import paige.navic.domain.model.settings.PerformanceMode
+import paige.navic.performance.PerformanceMonitor
 import paige.navic.preferences.PreferenceManager
-import paige.navic.util.installNoAnimationMode
+import paige.navic.util.installMotionDurationScale
 import paige.navic.util.network.CronetSupportImpl
 import paige.navic.util.withAppLocale
 import kotlin.system.exitProcess
@@ -62,8 +64,11 @@ class Application : android.app.Application(), KoinComponent {
 			androidLogger()
 		}
 
-		if (inject<PreferenceManager>().value.disableAnimations) {
-			installNoAnimationMode()
+		val preferenceManager = inject<PreferenceManager>().value
+		val performanceMonitor = inject<PerformanceMonitor>().value
+		installMotionDurationScale(this) {
+			preferenceManager.disableAnimations ||
+				performanceMonitor.mode.value == PerformanceMode.Minimal
 		}
 	}
 

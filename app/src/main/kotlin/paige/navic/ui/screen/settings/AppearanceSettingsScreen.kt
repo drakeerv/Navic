@@ -43,7 +43,6 @@ import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.core.ui.component.toolbar.NestedTopBarDefaults
 import paige.navic.designsystem.theme.LocalSizeClass
-import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.AnimationStyle
 import paige.navic.domain.model.settings.MarqueeSpeed
 import paige.navic.preferences.PreferenceManager
@@ -65,7 +64,6 @@ import java.util.Locale.getDefault
 @Composable
 fun AppearanceSettingsScreen() {
 	val preferenceManager = koinInject<PreferenceManager>()
-	val snackBarManager = koinInject<SnackBarManager>()
 
 	val backStack = LocalNavStack.current
 	val sizeClass = LocalSizeClass.current
@@ -233,10 +231,7 @@ fun AppearanceSettingsScreen() {
 					SettingsToggleItem(
 						content = { Text(stringResource(R.string.option_disable_all_animations)) },
 						checked = preferenceManager.disableAnimations,
-						onCheckedChange = {
-							preferenceManager.disableAnimations = it
-							snackBarManager.notifyRestartRequired()
-						},
+						onCheckedChange = { preferenceManager.disableAnimations = it },
 						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 7)
 					)
 					SettingsToggleItem(
