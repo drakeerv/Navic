@@ -21,8 +21,7 @@ import paige.navic.domain.model.state.UiState
 import paige.navic.ui.viewmodel.AsyncViewModel
 
 data class PlaylistUpdateViewState(
-	val playlists: List<DomainPlaylist> = listOf(),
-	val selectedPlaylists: Set<DomainPlaylist> = setOf()
+	val playlists: List<DomainPlaylist> = listOf()
 )
 
 class PlaylistUpdateDialogViewModel(
@@ -47,58 +46,47 @@ class PlaylistUpdateDialogViewModel(
 			playlists = playlistDao
 				.getPlaylistIdsByQuery(DomainPlaylistListType.DateModified.toSqlQuery())
 				.mapNotNull { playlistDao.getPlaylistById(it)?.toDomainModel() }
+				.filter { it.id != playlistToExclude }
 		)
 	}
 
-	fun togglePlaylistSelection(playlist: DomainPlaylist) = updateData {
-		it.copy(
-			playlists = it.playlists,
-			selectedPlaylists = if (playlist in it.selectedPlaylists) {
-				it.selectedPlaylists - playlist
-			} else {
-				it.selectedPlaylists + playlist
-			}
-		)
-	}
-
-	fun confirm() {
-		val data = uiState.value.data ?: return
-		val selected = data.selectedPlaylists
-		val server = sessionManager.server
-		execute {
-			val selectedPlaylists = selected.mapNotNull { playlist ->
-				playlistDao.getPlaylistById(playlist.id)
-			}
-			selectedPlaylists.forEach { playlistWithSongs ->
-				val playlist = playlistWithSongs.playlist
-				val nextPosition =
-					(playlistWithSongs.songs.maxOfOrNull { it.crossRef.position } ?: -1) + 1
-				val crossRefs = songIds.mapIndexed { index, songId ->
+	fun addToPlaylist(playlist: DomainPlaylist) {
+		launch {
+			val playlistWithSongs = playlistDao.getPlaylistById(playlist.id) ?: return@launch
+			val firstPosition =
+				(playlistWithSongs.songs.maxOfOrNull { it.crossRef.position } ?: -1) + 1
+			val positions = songIds.indices.map { firstPosition + it }
+			playlistDao.appendPlaylistSongs(
+				playlistWithSongs.playlist.playlistId,
+				positions.mapIndexed { index, position ->
 					PlaylistSongCrossRef(
-						playlistId = playlist.playlistId,
-						songId = songId,
-						position = nextPosition + index
+						playlistId = playlistWithSongs.playlist.playlistId,
+						songId = songIds[index],
+						position = position
 					)
 				}
-				playlistDao.appendPlaylistSongs(playlist.playlistId, crossRefs)
-			}
-
-			selected.forEach { playlist ->
-				server?.updatePlaylist(
-					playlist.id,
-					songIdsToAdd = songIds
-				)
-			}
-			if (selected.size == 1) {
-				snackBarManager.notify(
-					R.string.notice_added_to_playlist,
-					selected.first().name.orEmpty()
-				)
-			} else if (selected.size > 1) {
-				snackBarManager.notify(R.string.notice_added_to_multiple_playlists)
-			}
+			)
+			sessionManager.server?.updatePlaylist(
+				playlist.id,
+				songIdsToAdd = songIds
+			)
+			snackBarManager.notifyWithAction(
+				resource = R.string.notice_added_to_playlist,
+				actionLabelRes = R.string.action_undo,
+				onAction = { undoAddToPlaylist(playlist.id, positions) },
+				playlist.name.orEmpty()
+			)
 			_events.send(Event.Dismiss)
-			data
+		}
+	}
+
+	private fun undoAddToPlaylist(playlistId: String, positions: List<Int>) {
+		launch {
+			playlistDao.removePlaylistSongs(playlistId, positions)
+			sessionManager.server?.updatePlaylist(
+				playlistId,
+				songIndicesToRemove = positions
+			)
 		}
 	}
 

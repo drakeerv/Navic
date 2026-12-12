@@ -75,20 +75,15 @@ fun NowPlayingInfoRow(
 						},
 						inlineContent = InlineExplicitIconLarge,
 						modifier = Modifier.clickable(onClick = dropUnlessResumed {
-							song.albumId?.let {
-								backStack.removeLastOrNull()
+							song.albumId?.let { albumId ->
+								backStack.remove(Screen.NowPlaying)
 
 								val lastScreen = backStack.lastOrNull()
 								val isSameAlbum =
-									lastScreen is Screen.CollectionDetail && lastScreen.collectionId == song.albumId
+									lastScreen is Screen.CollectionDetail && lastScreen.collectionId == albumId
 
 								if (!isSameAlbum) {
-									backStack.add(
-										Screen.CollectionDetail(
-											playerState.currentCollection?.id
-												?: return@dropUnlessResumed
-										)
-									)
+									backStack.add(Screen.CollectionDetail(albumId))
 								}
 							}
 						}),

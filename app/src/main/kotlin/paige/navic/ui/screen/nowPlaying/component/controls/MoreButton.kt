@@ -81,9 +81,9 @@ fun NowPlayingMoreButton(
 					{ player.playInstantMix(song.toQueueSong()) }
 				},
 				onViewAlbum = dropUnlessResumed {
-					playerState.currentCollection?.let { collection ->
+					song.albumId?.let { albumId ->
 						backStack.remove(Screen.NowPlaying)
-						backStack.add(Screen.CollectionDetail(collection.id))
+						backStack.add(Screen.CollectionDetail(albumId))
 					}
 				},
 				onViewArtist = dropUnlessResumed {

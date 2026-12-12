@@ -102,10 +102,22 @@ interface PlaylistDao {
 	@Query("UPDATE PlaylistEntity SET songCount = songCount + :count WHERE playlistId = :playlistId")
 	suspend fun incrementPlaylistSongCount(playlistId: String, count: Int)
 
+	@Query("UPDATE PlaylistEntity SET songCount = songCount - :count WHERE playlistId = :playlistId")
+	suspend fun decrementPlaylistSongCount(playlistId: String, count: Int)
+
 	@Transaction
 	suspend fun appendPlaylistSongs(playlistId: String, crossRefs: List<PlaylistSongCrossRef>) {
 		insertPlaylistSongCrossRefs(crossRefs)
 		incrementPlaylistSongCount(playlistId, crossRefs.size)
+	}
+
+	@Query("DELETE FROM PlaylistSongCrossRef WHERE playlistId = :playlistId AND position IN (:positions)")
+	suspend fun deletePlaylistSongCrossRefsAtPositions(playlistId: String, positions: List<Int>)
+
+	@Transaction
+	suspend fun removePlaylistSongs(playlistId: String, positions: List<Int>) {
+		deletePlaylistSongCrossRefsAtPositions(playlistId, positions)
+		decrementPlaylistSongCount(playlistId, positions.size)
 	}
 
 	@Transaction
