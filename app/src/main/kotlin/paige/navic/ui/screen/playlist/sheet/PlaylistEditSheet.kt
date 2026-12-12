@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,7 +61,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.materialkolor.dynamiccolor.ColorSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -96,6 +100,25 @@ fun PlaylistEditSheet(
 	playlistId: String,
 	onDismissRequest: () -> Unit,
 	onSaved: (() -> Unit)? = null
+) {
+	val owner = remember { PlaylistEditSheetViewModelOwner() }
+	DisposableEffect(owner) {
+		onDispose { owner.viewModelStore.clear() }
+	}
+	CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+		PlaylistEditSheetContent(playlistId, onDismissRequest, onSaved)
+	}
+}
+
+private class PlaylistEditSheetViewModelOwner : ViewModelStoreOwner {
+	override val viewModelStore = ViewModelStore()
+}
+
+@Composable
+private fun PlaylistEditSheetContent(
+	playlistId: String,
+	onDismissRequest: () -> Unit,
+	onSaved: (() -> Unit)?
 ) {
 	val viewModel = koinViewModel<PlaylistEditSheetViewModel>(
 		key = playlistId,
@@ -134,6 +157,10 @@ fun PlaylistEditSheet(
 			}.getOrNull() ?: return@launch
 			coverBitmap = bytes.decodeToImageBitmap().asAndroidBitmap()
 		}
+	}
+
+	LaunchedEffect(playlistId) {
+		viewModel.load()
 	}
 
 	LaunchedEffect(Unit) {

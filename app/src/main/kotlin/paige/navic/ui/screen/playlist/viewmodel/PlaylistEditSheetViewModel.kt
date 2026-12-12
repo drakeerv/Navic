@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.paging.PagingData
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 import paige.navic.R
 import paige.navic.core.common.util.Logger
 import paige.navic.database.dao.PlaylistDao
@@ -63,10 +65,15 @@ class PlaylistEditSheetViewModel(
 	private val _events = Channel<Event>()
 	val events = _events.receiveAsFlow()
 
-	init {
+	fun load() {
+		_selected.value = emptySet()
 		execute {
-			val entity = playlistDao.getPlaylistEntityById(playlistId)
-			val songs = repository.getPlaylistSongs(playlistId)
+			val entity = withContext(Dispatchers.IO) {
+				playlistDao.getPlaylistEntityById(playlistId)
+			}
+			val songs = withContext(Dispatchers.IO) {
+				repository.getPlaylistSongs(playlistId)
+			}
 			originalSongIds = songs.map { it.id }
 			_songs.value = songs
 			name.setTextAndPlaceCursorAtEnd(entity?.name.orEmpty())
