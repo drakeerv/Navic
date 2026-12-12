@@ -78,8 +78,8 @@ import paige.navic.ui.screen.collection.component.CollectionDetailScreenSongRowD
 import paige.navic.ui.screen.collection.component.CollectionDetailScreenTopBar
 import paige.navic.ui.screen.collection.component.DiscTitleHeading
 import paige.navic.ui.screen.collection.viewmodel.CollectionDetailViewModel
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
 import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable

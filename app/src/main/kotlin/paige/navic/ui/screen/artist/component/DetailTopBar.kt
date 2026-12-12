@@ -31,7 +31,7 @@ import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.common.OverflowMenuButton
 import paige.navic.ui.component.sheet.ArtistSheet
 import paige.navic.ui.screen.artist.viewmodel.ArtistState
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 
 @Composable
 fun ArtistDetailScreenTopBar(

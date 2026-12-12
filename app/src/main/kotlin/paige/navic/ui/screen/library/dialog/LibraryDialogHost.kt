@@ -30,8 +30,8 @@ import paige.navic.ui.component.dialog.ShareSheet
 import paige.navic.ui.component.sheet.ArtistSheet
 import paige.navic.ui.component.sheet.CollectionSheet
 import paige.navic.ui.component.sheet.SongSheet
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
 import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 import paige.navic.ui.screen.song.SongDetailSheet
 
 @Composable

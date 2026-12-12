@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-package paige.navic.ui.screen.playlist.dialog
+package paige.navic.ui.screen.playlist.sheet
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -53,11 +53,11 @@ import paige.navic.domain.model.state.UiState
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Add
 import paige.navic.icons.outlined.Close
+import paige.navic.icons.outlined.Search
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.component.common.ErrorBox
 import paige.navic.ui.component.sheet.ActionSheet
-import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistUpdateDialogViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -93,7 +93,10 @@ fun PlaylistUpdateDialog(
 		data.playlists.filter { it.name?.contains(query.text, ignoreCase = true) == true }
 	}
 
-	ActionSheet(onDismissRequest = onDismissRequest) {
+	ActionSheet(
+		onDismissRequest = onDismissRequest,
+		containerColor = MaterialTheme.colorScheme.background
+	) {
 		Column(
 			modifier = Modifier
 				.fillMaxSize()
@@ -102,7 +105,7 @@ fun PlaylistUpdateDialog(
 			Row(
 				modifier = Modifier
 					.fillMaxWidth()
-					.padding(horizontal = 18.dp),
+					.padding(horizontal = 12.dp),
 				verticalAlignment = Alignment.CenterVertically
 			) {
 				IconButton(onClick = onDismissRequest) {
@@ -111,11 +114,6 @@ fun PlaylistUpdateDialog(
 						contentDescription = stringResource(R.string.action_cancel)
 					)
 				}
-				Text(
-					text = stringResource(R.string.action_add_to_playlist),
-					style = MaterialTheme.typography.headlineSmall,
-					modifier = Modifier.padding(start = 4.dp)
-				)
 			}
 
 			TextField(
@@ -123,7 +121,15 @@ fun PlaylistUpdateDialog(
 				modifier = Modifier
 					.fillMaxWidth()
 					.padding(horizontal = 16.dp, vertical = 8.dp),
-				placeholder = { Text(stringResource(R.string.info_search_playlists)) },
+				leadingIcon = {
+					Icon(
+						Icons.Outlined.Search,
+						null
+					)
+				},
+				placeholder = {
+					Text(stringResource(R.string.info_search_playlists))
+				},
 				lineLimits = TextFieldLineLimits.SingleLine,
 				shape = MaterialTheme.shapes.large,
 				colors = TextFieldDefaults.colors(

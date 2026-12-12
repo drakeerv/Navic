@@ -36,7 +36,7 @@ import paige.navic.ui.component.dialog.ShareSheet
 import paige.navic.ui.component.sheet.SleepTimerSheet
 import paige.navic.ui.component.sheet.SongSheet
 import paige.navic.ui.screen.nowPlaying.PlaybackSpeedSheet
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 import paige.navic.ui.screen.song.SongDetailSheet
 import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 

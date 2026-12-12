@@ -26,7 +26,7 @@ import paige.navic.domain.model.DomainAlbumInfo
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.ui.component.common.OverflowMenuButton
 import paige.navic.ui.component.sheet.CollectionSheet
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 
 @Composable
 fun CollectionDetailScreenTopBar(

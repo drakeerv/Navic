@@ -23,7 +23,7 @@ import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.dialog.QueueDuplicateActionDialog
 import paige.navic.ui.component.dialog.rememberQueueDuplicateAction
 import paige.navic.ui.component.sheet.SongSheet
-import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistUpdateDialog
 import paige.navic.ui.screen.song.SongDetailSheet
 
 @Composable

@@ -31,6 +31,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -344,7 +345,9 @@ private fun SheetContent(
 					style = MaterialTheme.typography.titleMedium,
 					maxLines = 1
 				)
+
 				Spacer(Modifier.weight(1f))
+
 				FilledIconButton(
 					onClick = viewModel::deleteSelected,
 					enabled = !saving,
@@ -537,7 +540,7 @@ private fun PlaylistEditHeader(
 			)
 		)
 
-		OutlinedButton(
+		FilledTonalButton(
 			onClick = onAddMusic,
 			enabled = !saving,
 			modifier = Modifier
