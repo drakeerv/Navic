@@ -16,10 +16,12 @@ import paige.navic.database.dao.PendingScrobbleDao
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.PendingScrobbleEntity
 import paige.navic.database.entity.PendingScrobbleKind
+import paige.navic.domain.scrobble.lastfm.LASTFM_AUTH_CALLBACK
 import paige.navic.domain.scrobble.lastfm.LastFmTarget
 import paige.navic.domain.scrobble.listenbrainz.ListenBrainzTarget
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.preferences.PreferenceManager
+import java.net.URLEncoder
 import kotlin.time.Clock
 
 class ScrobbleService(
@@ -33,20 +35,19 @@ class ScrobbleService(
 	private val allTargets: List<ScrobbleTarget> = listOf(listenBrainz, lastFm)
 	private val targets: List<ScrobbleTarget>
 		get() = allTargets.filter { it.isConfigured }
+	private val loveTargets: List<ScrobbleTarget>
+		get() = allTargets.filter { it.isLovedConfigured }
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 	val lastFmConfigured: Boolean
-		get() = preferenceManager.lastFmApiKey.isNotBlank() &&
-			preferenceManager.lastFmApiSecret.isNotBlank()
+		get() = preferenceManager.lastFmApiKey.isNotBlank()
 
 	val lastFmUsername: String
 		get() = preferenceManager.lastFmUsername
 
 	val lastFmConnected: Boolean
-		get() = preferenceManager.lastFmSessionKey.isNotBlank()
-
-	val lastFmAuthPending: Boolean
-		get() = preferenceManager.lastFmAuthToken.isNotBlank()
+		get() = preferenceManager.lastFmSessionKey.isNotBlank() ||
+				preferenceManager.lastFmWebSession
 
 	suspend fun nowPlaying(songId: String) {
 		if (!preferenceManager.enableScrobbling) return
@@ -78,7 +79,7 @@ class ScrobbleService(
 			if (!preferenceManager.loveOnStar) return@launch
 			val listen = resolve(songId) ?: return@launch
 			var queued = false
-			targets.forEach { target ->
+			loveTargets.forEach { target ->
 				runCatching { target.setLoved(listen, loved) }.onFailure {
 					Logger.w("ScrobbleService", "${target.id}: love failed, queueing", it)
 					queue(target.id, PendingScrobbleKind.LOVE, listen, loved)
@@ -97,26 +98,27 @@ class ScrobbleService(
 		}
 		if (rows.isEmpty()) return@withContext Result.success(Unit)
 
-		val configuredIds = targets.map { it.id }.toSet()
+		val configuredIds = (targets + loveTargets).map { it.id }.toSet()
 		val stale = rows.filter { it.target !in configuredIds }
 		if (stale.isNotEmpty()) pendingDao.remove(stale.map { it.id })
 
 		var failure: Throwable? = null
 		targets.forEach { target ->
-			val mine = rows.filter { it.target == target.id }
-			if (mine.isEmpty()) return@forEach
-
-			val listens = mine.filter { it.kind == PendingScrobbleKind.LISTEN }
-			if (listens.isNotEmpty()) {
-				runCatching { target.submitListens(listens.map { it.toListen() }) }
-					.onSuccess { pendingDao.remove(listens.map { it.id }) }
-					.onFailure {
-						Logger.w("ScrobbleService", "${target.id}: pending listens failed", it)
-						failure = it
-					}
+			val listens = rows.filter {
+				it.target == target.id && it.kind == PendingScrobbleKind.LISTEN
 			}
-
-			mine.filter { it.kind == PendingScrobbleKind.LOVE }.forEach { row ->
+			if (listens.isEmpty()) return@forEach
+			runCatching { target.submitListens(listens.map { it.toListen() }) }
+				.onSuccess { pendingDao.remove(listens.map { it.id }) }
+				.onFailure {
+					Logger.w("ScrobbleService", "${target.id}: pending listens failed", it)
+					failure = it
+				}
+		}
+		loveTargets.forEach { target ->
+			rows.filter {
+				it.target == target.id && it.kind == PendingScrobbleKind.LOVE
+			}.forEach { row ->
 				runCatching { target.setLoved(row.toListen(), row.loved) }
 					.onSuccess { pendingDao.remove(listOf(row.id)) }
 					.onFailure {
@@ -133,25 +135,29 @@ class ScrobbleService(
 			.onFailure { Logger.w("ScrobbleService", "listenbrainz token check failed", it) }
 			.getOrNull()
 
-	suspend fun beginLastFmAuth(): String? =
-		runCatching { lastFm.requestToken() }.onSuccess { preferenceManager.lastFmAuthToken = it }
-			.onFailure { Logger.e("ScrobbleService", "could not start last.fm auth", it) }
-			.getOrNull()
-			?.let { "https://www.last.fm/api/auth/?api_key=${preferenceManager.lastFmApiKey}&token=$it" }
+	fun beginLastFmAuth(): String? {
+		val apiKey = preferenceManager.lastFmApiKey
+		if (apiKey.isBlank()) return null
+		return "https://www.last.fm/api/auth/?api_key=$apiKey" +
+				"&cb=${URLEncoder.encode(LASTFM_AUTH_CALLBACK, "UTF-8")}"
+	}
 
-	suspend fun finishLastFmAuth(): Boolean {
-		val token = preferenceManager.lastFmAuthToken
-		if (token.isBlank()) return lastFmConnected
-		return runCatching { lastFm.requestSession(token) }
-			.onSuccess { preferenceManager.lastFmAuthToken = "" }
-			.onFailure { Logger.w("ScrobbleService", "last.fm auth not finished", it) }
-			.isSuccess
+	suspend fun finishLastFmAuth(token: String?, username: String?): Boolean {
+		if (!token.isNullOrBlank()) {
+			runCatching { lastFm.requestSession(token) }
+				.onFailure { Logger.w("ScrobbleService", "last.fm api auth not finished", it) }
+		}
+		if (!username.isNullOrBlank()) preferenceManager.lastFmUsername = username
+		if (preferenceManager.lastFmUsername.isNotBlank()) {
+			preferenceManager.lastFmWebSession = true
+		}
+		return lastFmConnected
 	}
 
 	suspend fun disconnectLastFm() = withContext(Dispatchers.IO) {
 		preferenceManager.lastFmSessionKey = ""
 		preferenceManager.lastFmUsername = ""
-		preferenceManager.lastFmAuthToken = ""
+		preferenceManager.lastFmWebSession = false
 		pendingDao.removeByTarget(LastFmTarget.ID)
 	}
 

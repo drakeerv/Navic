@@ -259,7 +259,7 @@
 	<string name="subtitle_listenbrainz_invalid">Token not recognized</string>
 	<string name="subtitle_lastfm">Scrobble to your Last.fm account</string>
 	<string name="subtitle_lastfm_connected">Connected as %1$s</string>
-	<string name="subtitle_lastfm_pending">Approve access in the browser, then come back here</string>
+	<string name="subtitle_lastfm_pending">Approve access to finish connecting</string>
 	<string name="subtitle_lastfm_add_keys">Get a key at last.fm/api/account/create, then fill in the two fields above</string>
 	<string name="subtitle_lastfm_api_key">From your own last.fm api account</string>
 	<string name="subtitle_lastfm_api_secret">Shared secret of the same api account</string>

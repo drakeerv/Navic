@@ -9,6 +9,8 @@ package paige.navic.domain.scrobble
 interface ScrobbleTarget {
 	val id: String
 	val isConfigured: Boolean
+	val isLovedConfigured: Boolean
+		get() = isConfigured
 	suspend fun submitNowPlaying(listen: ScrobbleListen)
 	suspend fun submitListens(listens: List<ScrobbleListen>)
 	suspend fun setLoved(listen: ScrobbleListen, loved: Boolean)

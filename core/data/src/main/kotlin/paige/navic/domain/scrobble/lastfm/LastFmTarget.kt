@@ -38,6 +38,7 @@ class LastFmTarget(
 			socketTimeoutMillis = 20_000
 		}
 	}
+	private val websiteClient = LastFmWebsiteClient(client)
 	private val json = Json { ignoreUnknownKeys = true }
 
 	private val apiKey: String
@@ -49,6 +50,12 @@ class LastFmTarget(
 		get() = apiKey.isNotBlank() &&
 			apiSecret.isNotBlank() &&
 			preferenceManager.lastFmSessionKey.isNotBlank()
+
+	override val isLovedConfigured: Boolean
+		get() = isConfigured || (
+			preferenceManager.lastFmWebSession &&
+				preferenceManager.lastFmUsername.isNotBlank()
+			)
 
 	override suspend fun submitNowPlaying(listen: ScrobbleListen) {
 		call("track.updateNowPlaying", listenParams(listen))
@@ -71,13 +78,16 @@ class LastFmTarget(
 	}
 
 	override suspend fun setLoved(listen: ScrobbleListen, loved: Boolean) {
-		call(if (loved) "track.love" else "track.unlove", listenParams(listen))
-	}
-
-	suspend fun requestToken(): String {
-		requireCredentials()
-		return call("auth.getToken", emptyMap()).string("token")
-			?: error("last.fm did not return a token")
+		check(
+			websiteClient.setLoved(
+				preferenceManager.lastFmUsername,
+				listen.artist,
+				listen.track,
+				loved
+			)
+		) {
+			"last.fm website did not accept the love"
+		}
 	}
 
 	suspend fun requestSession(token: String): String {

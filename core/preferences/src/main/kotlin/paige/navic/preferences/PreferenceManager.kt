@@ -92,7 +92,7 @@ class PreferenceManager(
 	var lastFmApiSecret by preference("")
 	var lastFmSessionKey by preference("")
 	var lastFmUsername by preference("")
-	var lastFmAuthToken by preference("")
+	var lastFmWebSession by preference(false)
 	var replayGainMode by preference(ReplayGainMode.Off)
 	var rgAmpGain by preference(0f)
 	var ampGain by preference(0f)

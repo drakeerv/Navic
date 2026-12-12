@@ -6,35 +6,51 @@
 
 package paige.navic.ui.screen.settings
 
+import android.annotation.SuppressLint
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
+import org.json.JSONTokener
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.supportsPlaySubmission
+import paige.navic.domain.metadata.artist.lastfm.LASTFM_USER_AGENT
 import paige.navic.domain.scrobble.ScrobbleService
+import paige.navic.domain.scrobble.lastfm.LASTFM_AUTH_CALLBACK
 import paige.navic.preferences.DEFAULT_LISTENBRAINZ_URL
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.screen.settings.component.SettingsGroup
@@ -51,20 +67,10 @@ fun ScrobblingSettingsScreen() {
 	val sessionManager = koinInject<SessionManager>()
 	val scrobbleService = koinInject<ScrobbleService>()
 	val scope = rememberCoroutineScope()
-	val uriHandler = LocalUriHandler.current
-	val lifecycleOwner = LocalLifecycleOwner.current
 	val showServerScrobbling = sessionManager.supportsPlaySubmission()
 	val enableScrobbling = preferenceManager.enableScrobbling
-
-	DisposableEffect(lifecycleOwner, scrobbleService) {
-		val observer = LifecycleEventObserver { _, event ->
-			if (event == Lifecycle.Event.ON_RESUME) {
-				scope.launch { scrobbleService.finishLastFmAuth() }
-			}
-		}
-		lifecycleOwner.lifecycle.addObserver(observer)
-		onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-	}
+	var lastFmAuthUrl by remember { mutableStateOf<String?>(null) }
+	var lastFmAuthInProgress by remember { mutableStateOf(false) }
 
 	val validateListenBrainz: () -> Unit = {
 		val currentToken = preferenceManager.listenBrainzToken
@@ -232,7 +238,6 @@ fun ScrobblingSettingsScreen() {
 								if (trimmed != preferenceManager.lastFmApiKey) {
 									preferenceManager.lastFmApiKey = trimmed
 									preferenceManager.lastFmSessionKey = ""
-									preferenceManager.lastFmUsername = ""
 								}
 							},
 							defaultValue = "",
@@ -251,7 +256,6 @@ fun ScrobblingSettingsScreen() {
 								if (trimmed != preferenceManager.lastFmApiSecret) {
 									preferenceManager.lastFmApiSecret = trimmed
 									preferenceManager.lastFmSessionKey = ""
-									preferenceManager.lastFmUsername = ""
 								}
 							},
 							defaultValue = "",
@@ -270,8 +274,7 @@ fun ScrobblingSettingsScreen() {
 									scope.launch { scrobbleService.disconnectLastFm() }
 								} else {
 									scope.launch {
-										val url = scrobbleService.beginLastFmAuth()
-										if (url != null) uriHandler.openUri(url)
+										lastFmAuthUrl = scrobbleService.beginLastFmAuth()
 									}
 								}
 							},
@@ -288,7 +291,6 @@ fun ScrobblingSettingsScreen() {
 											scrobbleService.lastFmUsername
 										)
 
-										scrobbleService.lastFmAuthPending -> stringResource(R.string.subtitle_lastfm_pending)
 										else -> stringResource(R.string.subtitle_lastfm)
 									}
 								)
@@ -304,6 +306,100 @@ fun ScrobblingSettingsScreen() {
 						)
 					}
 				}
+			}
+		}
+	}
+
+	lastFmAuthUrl?.let { url ->
+		LastFmLoginDialog(
+			url = url,
+			onAuthorized = { token, username ->
+				if (!lastFmAuthInProgress) {
+					lastFmAuthInProgress = true
+					scope.launch {
+						if (scrobbleService.finishLastFmAuth(token, username)) {
+							CookieManager.getInstance().flush()
+							lastFmAuthUrl = null
+						}
+						lastFmAuthInProgress = false
+					}
+				}
+			},
+			onDismiss = {
+				CookieManager.getInstance().flush()
+				lastFmAuthUrl = null
+			}
+		)
+	}
+}
+
+private const val LASTFM_USERNAME_SCRIPT =
+	"(function(){var a=document.querySelectorAll('a');for(var i=0;i<a.length;i++){" +
+		"var c=String(a[i].className||'');var l=a[i].getAttribute('data-analytics-label')||'';" +
+		"if(/auth-link|user-nav-link--profile|masthead-avatar/.test(c)||l==='profile'){" +
+		"var h=a[i].getAttribute('href')||'';var m=h.match(/^\\/user\\/([^\\/?#]+)/);" +
+		"if(m){return decodeURIComponent(m[1]);}}}return null;})()"
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun LastFmLoginDialog(
+	url: String,
+	onAuthorized: (token: String?, username: String?) -> Unit,
+	onDismiss: () -> Unit
+) {
+	Dialog(
+		onDismissRequest = onDismiss,
+		properties = DialogProperties(usePlatformDefaultWidth = false)
+	) {
+		Surface(modifier = Modifier.fillMaxSize()) {
+			Column {
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(horizontal = 8.dp),
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					Text(
+						text = stringResource(R.string.action_connect_lastfm),
+						modifier = Modifier
+							.weight(1f)
+							.padding(horizontal = 8.dp)
+					)
+					TextButton(onClick = onDismiss) {
+						Text(stringResource(R.string.action_cancel))
+					}
+				}
+				AndroidView(
+					modifier = Modifier.weight(1f),
+					factory = { context ->
+						WebView(context).apply {
+							settings.javaScriptEnabled = true
+							settings.domStorageEnabled = true
+							settings.userAgentString = LASTFM_USER_AGENT
+							webViewClient = object : WebViewClient() {
+								override fun shouldOverrideUrlLoading(
+									view: WebView,
+									request: WebResourceRequest
+								): Boolean {
+									if (!request.url.toString().startsWith(LASTFM_AUTH_CALLBACK)) {
+										return false
+									}
+									view.evaluateJavascript(LASTFM_USERNAME_SCRIPT) { raw ->
+										val username = runCatching {
+											JSONTokener(raw).nextValue() as? String
+										}.getOrNull()
+										onAuthorized(
+											request.url.getQueryParameter("token"),
+											username
+										)
+									}
+									return true
+								}
+							}
+							loadUrl(url)
+						}
+					}
+				)
 			}
 		}
 	}
