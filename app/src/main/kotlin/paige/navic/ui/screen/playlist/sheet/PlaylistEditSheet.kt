@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,8 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.materialkolor.dynamiccolor.ColorSpec
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -77,6 +80,7 @@ import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.designsystem.theme.red
 import paige.navic.di.LocalSetSheetGesturesEnabled
 import paige.navic.di.LocalSheetState
+import paige.navic.domain.model.DomainPlaylist
 import paige.navic.feature.imagemanip.component.ImageCropperDialog
 import paige.navic.feature.imagemanip.controller.rememberCropController
 import paige.navic.feature.imagemanip.model.CropDefaults
@@ -97,16 +101,24 @@ import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable
 fun PlaylistEditSheet(
-	playlistId: String,
+	playlistId: String?,
 	onDismissRequest: () -> Unit,
-	onSaved: (() -> Unit)? = null
+	onSaved: (() -> Unit)? = null,
+	onCreated: ((DomainPlaylist) -> Unit)? = null,
+	songIds: ImmutableList<String> = persistentListOf()
 ) {
 	val owner = remember { PlaylistEditSheetViewModelOwner() }
 	DisposableEffect(owner) {
 		onDispose { owner.viewModelStore.clear() }
 	}
 	CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-		PlaylistEditSheetContent(playlistId, onDismissRequest, onSaved)
+		PlaylistEditSheetContent(
+			playlistId = playlistId,
+			songIds = songIds,
+			onDismissRequest = onDismissRequest,
+			onSaved = onSaved,
+			onCreated = onCreated
+		)
 	}
 }
 
@@ -116,13 +128,15 @@ private class PlaylistEditSheetViewModelOwner : ViewModelStoreOwner {
 
 @Composable
 private fun PlaylistEditSheetContent(
-	playlistId: String,
+	playlistId: String?,
+	songIds: ImmutableList<String>,
 	onDismissRequest: () -> Unit,
-	onSaved: (() -> Unit)?
+	onSaved: (() -> Unit)?,
+	onCreated: ((DomainPlaylist) -> Unit)?
 ) {
 	val viewModel = koinViewModel<PlaylistEditSheetViewModel>(
-		key = playlistId,
-		parameters = { parametersOf(playlistId) }
+		key = playlistId.orEmpty(),
+		parameters = { parametersOf(playlistId.orEmpty(), songIds) }
 	)
 	val preferenceManager = koinInject<PreferenceManager>()
 	val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -166,9 +180,10 @@ private fun PlaylistEditSheetContent(
 	LaunchedEffect(Unit) {
 		viewModel.events.collect { event ->
 			when (event) {
-				PlaylistEditSheetViewModel.Event.Dismiss -> {
+				is PlaylistEditSheetViewModel.Event.Dismiss -> {
 					onSaved?.invoke()
 					onDismissRequest()
+					event.playlist?.let { onCreated?.invoke(it) }
 				}
 			}
 		}
@@ -239,7 +254,8 @@ private fun PlaylistEditSheetContent(
 							Spacer(Modifier.weight(1f))
 							Button(
 								onClick = viewModel::confirm,
-								enabled = data != null && !saving
+								enabled = data != null && !saving &&
+									(playlistId != null || viewModel.name.text.isNotBlank())
 							) {
 								Text(stringResource(R.string.action_done))
 							}
@@ -293,7 +309,12 @@ private fun PlaylistEditSheetContent(
 										modifier = Modifier
 											.size(200.dp)
 											.padding(top = 12.dp)
-											.clip(shape = preferenceManager.coverArtShape.decreasedShape),
+											.clip(shape = preferenceManager.coverArtShape.decreasedShape)
+											.clickable(
+												enabled = data != null &&
+													data.supportsCoverEdit &&
+													!saving
+											) { coverMenuShown = true },
 										contentAlignment = Alignment.Center
 									) {
 										CoverArt(

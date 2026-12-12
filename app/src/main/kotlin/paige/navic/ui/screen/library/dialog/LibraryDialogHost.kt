@@ -30,7 +30,6 @@ import paige.navic.ui.component.dialog.ShareSheet
 import paige.navic.ui.component.sheet.ArtistSheet
 import paige.navic.ui.component.sheet.CollectionSheet
 import paige.navic.ui.component.sheet.SongSheet
-import paige.navic.ui.screen.playlist.dialog.PlaylistCreateDialog
 import paige.navic.ui.screen.playlist.dialog.PlaylistUpdateDialog
 import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.screen.song.SongDetailSheet
@@ -203,10 +202,15 @@ fun LibraryDialogHost(
 			onRefresh = actions.refreshPlaylists
 		)
 
-		is LibraryDialog.CreatePlaylist -> PlaylistCreateDialog(
+		is LibraryDialog.CreatePlaylist -> PlaylistEditSheet(
+			playlistId = null,
 			songIds = dialog.songIds,
-			onDismissRequest = onDismiss,
-			onRefresh = { actions.refreshPlaylists?.invoke() }
+			onDismissRequest = dismiss,
+			onSaved = { actions.refreshPlaylists?.invoke() },
+			onCreated = { playlist ->
+				if (backStack.contains(Screen.NowPlaying)) backStack.remove(Screen.NowPlaying)
+				backStack.add(Screen.CollectionDetail(playlist.id))
+			}
 		)
 
 		is LibraryDialog.AddToPlaylist -> PlaylistUpdateDialog(

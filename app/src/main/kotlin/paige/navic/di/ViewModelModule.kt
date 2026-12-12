@@ -29,7 +29,6 @@ import paige.navic.ui.screen.library.dialog.LibraryDialogViewModel
 import paige.navic.ui.screen.login.viewmodel.LoginViewModel
 import paige.navic.ui.screen.lyrics.viewmodel.LyricsScreenViewModel
 import paige.navic.ui.screen.nowPlaying.viewmodel.NowPlayingViewModel
-import paige.navic.ui.screen.playlist.viewmodel.PlaylistCreateDialogViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistEditSheetViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistListViewModel
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistUpdateDialogViewModel
@@ -113,12 +112,15 @@ val viewModelModule = module {
 		)
 	}
 
-	viewModel { [playlistId: String] ->
+	viewModel { [playlistId: String, songIds: List<String>] ->
 		PlaylistEditSheetViewModel(
 			playlistId = playlistId,
+			songIds = songIds,
 			repository = get(),
 			playlistDao = get(),
+			songDao = get(),
 			sessionManager = get(),
+			syncManager = get(),
 			snackBarManager = get(),
 			downloadManager = get()
 		)
@@ -182,16 +184,6 @@ val viewModelModule = module {
 	viewModelOf(::ShareListViewModel)
 	viewModelOf(::DeletionViewModel)
 	viewModelOf(::ShareDialogViewModel)
-	viewModel { [songIds: List<String>] ->
-		PlaylistCreateDialogViewModel(
-			songIds = songIds,
-			playlistDao = get(),
-			songDao = get(),
-			syncManager = get(),
-			sessionManager = get(),
-			snackBarManager = get()
-		)
-	}
 	viewModel { params ->
 		CollectionDetailViewModel(
 			collectionId = params.get(),

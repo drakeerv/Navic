@@ -57,6 +57,7 @@ import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.component.common.ErrorBox
 import paige.navic.ui.component.sheet.ActionSheet
+import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistUpdateDialogViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -193,11 +194,11 @@ fun PlaylistUpdateDialog(
 	}
 
 	if (createDialogShown) {
-		PlaylistCreateDialog(
-			navigateAfterwards = false,
+		PlaylistEditSheet(
+			playlistId = null,
 			songIds = songIds,
 			onDismissRequest = { createDialogShown = false },
-			onRefresh = { viewModel.refreshResults() }
+			onSaved = { viewModel.refreshResults() }
 		)
 	}
 }

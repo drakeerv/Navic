@@ -80,7 +80,7 @@ import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.component.sheet.ModalBottomSheet
 import paige.navic.ui.component.sheet.SheetDragHandle
-import paige.navic.ui.screen.playlist.dialog.PlaylistCreateDialog
+import paige.navic.ui.screen.playlist.sheet.PlaylistEditSheet
 import paige.navic.ui.screen.queue.component.SongList
 import paige.navic.ui.screen.queue.viewmodel.QueueViewModel
 import kotlin.time.Duration.Companion.milliseconds
@@ -273,10 +273,14 @@ fun QueueSheet(onDismissRequest: () -> Unit) {
 	}
 
 	if (playlistDialogShown) {
-		PlaylistCreateDialog(
+		PlaylistEditSheet(
+			playlistId = null,
 			songIds = queue.map { it.id }.toPersistentList(),
 			onDismissRequest = { playlistDialogShown = false },
-			onRefresh = {}
+			onCreated = { playlist ->
+				if (backStack.contains(Screen.NowPlaying)) backStack.remove(Screen.NowPlaying)
+				backStack.add(Screen.CollectionDetail(playlist.id))
+			}
 		)
 	}
 }

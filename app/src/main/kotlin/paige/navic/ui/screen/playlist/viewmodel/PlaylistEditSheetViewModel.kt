@@ -19,17 +19,28 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import paige.navic.R
 import paige.navic.core.common.util.Logger
 import paige.navic.database.dao.PlaylistDao
+import paige.navic.database.dao.SongDao
+import paige.navic.database.entity.CreatePlaylistContent
+import paige.navic.database.entity.PlaylistEntity
+import paige.navic.database.entity.PlaylistSongCrossRef
 import paige.navic.database.entity.QueueSong
+import paige.navic.database.entity.SyncActionType
+import paige.navic.database.mapper.toDomainModel
 import paige.navic.domain.manager.session.DownloadManager
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.manager.session.SyncManager
 import paige.navic.domain.manager.ui.SnackBarManager
+import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.repository.CollectionRepository
 import paige.navic.ui.viewmodel.AsyncViewModel
 import java.io.ByteArrayOutputStream
+import java.util.UUID
 import kotlin.time.Clock
+import kotlin.time.Duration
 
 data class PlaylistEditState(
 	val coverArtId: String? = null,
@@ -40,12 +51,17 @@ data class PlaylistEditState(
 
 class PlaylistEditSheetViewModel(
 	private val playlistId: String,
+	private val songIds: List<String>,
 	private val repository: CollectionRepository,
 	private val playlistDao: PlaylistDao,
+	private val songDao: SongDao,
 	private val sessionManager: SessionManager,
+	private val syncManager: SyncManager,
 	private val snackBarManager: SnackBarManager,
 	downloadManager: DownloadManager
 ) : AsyncViewModel<PlaylistEditState>(snackBarManager = snackBarManager) {
+	private val isCreating = playlistId.isBlank()
+
 	val name = TextFieldState()
 	val comment = TextFieldState()
 	val downloadedSongs = downloadManager.downloadedSongs
@@ -68,25 +84,35 @@ class PlaylistEditSheetViewModel(
 	fun load() {
 		_selected.value = emptySet()
 		execute {
-			val entity = withContext(Dispatchers.IO) {
-				playlistDao.getPlaylistEntityById(playlistId)
+			if (isCreating) {
+				val songs = withContext(Dispatchers.IO) {
+					val byId = songDao.getQueueSongsByIds(songIds).associateBy { it.id }
+					songIds.mapNotNull(byId::get)
+				}
+				originalSongIds = songs.map { it.id }
+				_songs.value = songs
+				PlaylistEditState(coverArtId = songs.firstOrNull()?.coverArtId)
+			} else {
+				val entity = withContext(Dispatchers.IO) {
+					playlistDao.getPlaylistEntityById(playlistId)
+				}
+				val songs = withContext(Dispatchers.IO) {
+					repository.getPlaylistSongs(playlistId)
+				}
+				originalSongIds = songs.map { it.id }
+				_songs.value = songs
+				name.setTextAndPlaceCursorAtEnd(entity?.name.orEmpty())
+				comment.setTextAndPlaceCursorAtEnd(entity?.comment.orEmpty())
+				val covers = sessionManager.playlistCovers
+				PlaylistEditState(
+					coverArtId = entity?.coverArtId ?: playlistId,
+					coverVersion = entity?.modifiedAt?.toEpochMilliseconds()?.toString(),
+					supportsCoverEdit = covers != null,
+					hasCover = covers != null && runCatching {
+						!covers.isImageAbsent(playlistId)
+					}.getOrDefault(false)
+				)
 			}
-			val songs = withContext(Dispatchers.IO) {
-				repository.getPlaylistSongs(playlistId)
-			}
-			originalSongIds = songs.map { it.id }
-			_songs.value = songs
-			name.setTextAndPlaceCursorAtEnd(entity?.name.orEmpty())
-			comment.setTextAndPlaceCursorAtEnd(entity?.comment.orEmpty())
-			val covers = sessionManager.playlistCovers
-			PlaylistEditState(
-				coverArtId = entity?.coverArtId ?: playlistId,
-				coverVersion = entity?.modifiedAt?.toEpochMilliseconds()?.toString(),
-				supportsCoverEdit = covers != null,
-				hasCover = covers != null && runCatching {
-					!covers.isImageAbsent(playlistId)
-				}.getOrDefault(false)
-			)
 		}
 	}
 
@@ -149,18 +175,67 @@ class PlaylistEditSheetViewModel(
 		_saving.value = true
 		execute { state ->
 			try {
-				repository.savePlaylist(
-					playlistId = playlistId,
-					name = name.text.toString().trim(),
-					comment = comment.text.toString().trim(),
-					songs = _songs.value,
-					originalSongIds = originalSongIds
-				)
-				_events.send(Event.Dismiss)
+				if (isCreating) {
+					_events.send(Event.Dismiss(createPlaylist()))
+				} else {
+					repository.savePlaylist(
+						playlistId = playlistId,
+						name = name.text.toString().trim(),
+						comment = comment.text.toString().trim(),
+						songs = _songs.value,
+						originalSongIds = originalSongIds
+					)
+					_events.send(Event.Dismiss(null))
+				}
 				state ?: PlaylistEditState()
 			} finally {
 				_saving.value = false
 			}
+		}
+	}
+
+	private suspend fun createPlaylist(): DomainPlaylist {
+		val playlistName = name.text.toString().trim()
+		val songs = _songs.value
+		val localId = "local_${UUID.randomUUID()}"
+		val now = Clock.System.now()
+
+		val entity = PlaylistEntity(
+			playlistId = localId,
+			name = playlistName,
+			comment = comment.text.toString().trim().ifBlank { null },
+			owner = sessionManager.username,
+			coverArtId = songs.firstOrNull()?.coverArtId,
+			songCount = songs.size,
+			duration = songs.fold(Duration.ZERO) { acc, song -> acc + song.duration },
+			public = false,
+			readOnly = false,
+			createdAt = now,
+			modifiedAt = now,
+			validUntil = null,
+			allowedUsers = emptyList()
+		)
+
+		withContext(Dispatchers.IO) {
+			playlistDao.insertPlaylist(entity)
+			playlistDao.insertPlaylistSongCrossRefs(
+				songs.mapIndexed { index, song ->
+					PlaylistSongCrossRef(localId, song.id, index)
+				}
+			)
+		}
+
+		syncManager.enqueueAction(
+			actionType = SyncActionType.CREATE_PLAYLIST,
+			itemId = localId,
+			content = Json.encodeToString(
+				CreatePlaylistContent(playlistName, songs.map { it.id })
+			)
+		)
+
+		snackBarManager.notify(R.string.notice_created_playlist, playlistName)
+		return withContext(Dispatchers.IO) {
+			playlistDao.getPlaylistById(localId)?.toDomainModel() ?: entity.toDomainModel()
 		}
 	}
 
@@ -172,6 +247,6 @@ class PlaylistEditSheetViewModel(
 	}
 
 	sealed class Event {
-		data object Dismiss : Event()
+		data class Dismiss(val playlist: DomainPlaylist? = null) : Event()
 	}
 }
