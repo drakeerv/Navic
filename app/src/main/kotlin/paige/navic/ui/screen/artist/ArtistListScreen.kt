@@ -155,13 +155,14 @@ fun ArtistListScreen(
 fun ArtistListScreenGridItem(
 	modifier: Modifier = Modifier,
 	artist: DomainArtist,
-	onLongClick: () -> Unit
+	onLongClick: () -> Unit,
+	onClick: (() -> Unit)? = null
 ) {
 	val backStack = LocalNavStack.current
 
 	ArtGridItem(
 		modifier = modifier,
-		onClick = dropUnlessResumed {
+		onClick = onClick ?: dropUnlessResumed {
 			backStack.add(Screen.ArtistDetail(artist.id))
 		},
 		onLongClick = onLongClick,

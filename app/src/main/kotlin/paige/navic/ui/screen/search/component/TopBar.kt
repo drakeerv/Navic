@@ -67,7 +67,7 @@ fun SearchScreenTopBar(
 				IconButton(
 					onClick = {
 						focusManager.clearFocus(true)
-						if (backStack.size > 1) backStack.removeLastOrNull()
+						backStack.removeLastOrNull()
 					}
 				) {
 					Icon(

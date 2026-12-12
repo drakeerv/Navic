@@ -438,6 +438,9 @@
 	<string name="action_clear_search">Clear</string>
 	<string name="action_more">More</string>
 	<string name="action_add_to_playlist">Add to playlist</string>
+	<string name="action_add_music">Add music</string>
+	<string name="action_add">Add</string>
+	<string name="action_clear_selection">Clear selection</string>
 	<string name="action_save_as_playlist">Save as playlist</string>
 	<string name="action_add_to_another_playlist">Add to another playlist</string>
 	<string name="action_remove_from_playlist">Remove from playlist</string>
@@ -515,6 +518,7 @@
 	<string name="notice_instant_mix_failed">Couldn\'t start instant mix.</string>
 	<string name="notice_playback_failed">Playback failed.</string>
 	<string name="notice_added_to_playlist">Added to %1$s.</string>
+	<string name="notice_added_songs">Added %1$d songs.</string>
 	<string name="notice_added_to_multiple_playlists">Added to multiple playlists.</string>
 	<string name="notice_download_started">Download started.</string>
 	<string name="notice_copied">Copied to clipboard.</string>

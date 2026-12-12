@@ -9,6 +9,8 @@
 package paige.navic.ui.screen.playlist.sheet
 
 import android.graphics.Bitmap
+import android.net.Uri
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,9 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -76,6 +77,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import paige.navic.R
+import paige.navic.database.entity.QueueSong
 import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.designsystem.theme.red
 import paige.navic.di.LocalSetSheetGesturesEnabled
@@ -90,12 +92,13 @@ import paige.navic.icons.outlined.Close
 import paige.navic.icons.outlined.Delete
 import paige.navic.icons.outlined.Edit
 import paige.navic.icons.outlined.ImageArrowUp
+import paige.navic.icons.outlined.PlaylistAdd
 import paige.navic.preferences.PreferenceManager
-import paige.navic.ui.component.common.ContentUnavailable
 import paige.navic.ui.component.common.CoverArt
 import paige.navic.ui.component.sheet.ModalBottomSheet
 import paige.navic.ui.component.sheet.SheetDragHandle
 import paige.navic.ui.screen.playlist.viewmodel.PlaylistEditSheetViewModel
+import paige.navic.ui.screen.playlist.viewmodel.PlaylistEditState
 import paige.navic.ui.screen.queue.component.SongList
 import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
@@ -158,7 +161,7 @@ private fun PlaylistEditSheetContent(
 	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
 	var coverBitmap by remember { mutableStateOf<Bitmap?>(null) }
-	var coverMenuShown by remember { mutableStateOf(false) }
+	var addMusicShown by remember { mutableStateOf(false) }
 	val coverPicker = rememberLauncherForActivityResult(
 		ActivityResultContracts.PickVisualMedia()
 	) { uri ->
@@ -207,13 +210,14 @@ private fun PlaylistEditSheetContent(
 			ModalBottomSheet(
 				onDismissRequest = onDismissRequest,
 				sheetState = sheetState,
+				containerColor = MaterialTheme.colorScheme.background,
 				sheetGesturesEnabled = sheetGesturesEnabled,
 				dragHandle = {
 					Box(
 						modifier = Modifier
 							.fillMaxWidth()
 							.background(
-								if (selected.isEmpty()) {
+								color = if (selected.isEmpty()) {
 									Color.Transparent
 								} else {
 									MaterialTheme.colorScheme.secondaryContainer
@@ -223,253 +227,24 @@ private fun PlaylistEditSheetContent(
 					) {
 						SheetDragHandle(verticalPadding = 12.dp)
 					}
+				}, content = {
+					SheetContent(
+						selected,
+						onDismissRequest,
+						saving,
+						viewModel,
+						data,
+						playlistId,
+						preferenceManager,
+						onAddMusic = { addMusicShown = true },
+						coverPicker = coverPicker,
+						songs,
+						sheetState,
+						setSheetGesturesEnabled,
+						downloadedSongs
+					)
 				}
-			) {
-				Column(
-					modifier = Modifier.fillMaxSize()
-				) {
-					Row(
-						modifier = Modifier
-							.fillMaxWidth()
-							.background(
-								if (selected.isEmpty()) {
-									Color.Transparent
-								} else {
-									MaterialTheme.colorScheme.secondaryContainer
-								}
-							)
-							.padding(
-								horizontal = 18.dp
-							),
-						verticalAlignment = Alignment.CenterVertically,
-						horizontalArrangement = Arrangement.spacedBy(8.dp)
-					) {
-						if (selected.isEmpty()) {
-							OutlinedButton(
-								onClick = onDismissRequest,
-								enabled = !saving
-							) {
-								Text(stringResource(R.string.action_cancel))
-							}
-							Spacer(Modifier.weight(1f))
-							Button(
-								onClick = viewModel::confirm,
-								enabled = data != null && !saving &&
-									(playlistId != null || viewModel.name.text.isNotBlank())
-							) {
-								Text(stringResource(R.string.action_done))
-							}
-						} else {
-							IconButton(
-								onClick = viewModel::clearSelection,
-								enabled = !saving
-							) {
-								Icon(
-									imageVector = Icons.Outlined.Close,
-									contentDescription = stringResource(R.string.action_cancel)
-								)
-							}
-							Text(
-								text = pluralStringResource(
-									R.plurals.count_songs,
-									selected.size,
-									selected.size.toString()
-								),
-								style = MaterialTheme.typography.titleMedium,
-								maxLines = 1
-							)
-							Spacer(Modifier.weight(1f))
-							FilledIconButton(
-								onClick = viewModel::deleteSelected,
-								enabled = !saving,
-								colors = IconButtonDefaults.filledIconButtonColors(
-									containerColor = MaterialTheme.colorScheme.errorContainer,
-									contentColor = MaterialTheme.colorScheme.onErrorContainer
-								)
-							) {
-								Icon(
-									imageVector = Icons.Outlined.Delete,
-									contentDescription = stringResource(R.string.action_delete)
-								)
-							}
-						}
-					}
-					Column(
-						modifier = Modifier
-							.weight(1f)
-							.fillMaxWidth()
-					) {
-						val header: @Composable () -> Unit = {
-							Column {
-								Box(
-									modifier = Modifier.fillMaxWidth(),
-									contentAlignment = Alignment.Center
-								) {
-									Box(
-										modifier = Modifier
-											.size(200.dp)
-											.padding(top = 12.dp)
-											.clip(shape = preferenceManager.coverArtShape.decreasedShape)
-											.clickable(
-												enabled = data != null &&
-													data.supportsCoverEdit &&
-													!saving
-											) { coverMenuShown = true },
-										contentAlignment = Alignment.Center
-									) {
-										CoverArt(
-											modifier = Modifier.alpha(0.5f),
-											coverArtId = data?.coverArtId,
-											coverVersion = data?.coverVersion
-										)
-
-										if (data != null && data.supportsCoverEdit) {
-											Box {
-												IconButton(
-													onClick = { coverMenuShown = true },
-													enabled = !saving,
-													modifier = Modifier
-														.clip(MaterialTheme.shapes.extraLarge)
-														.background(
-															MaterialTheme.colorScheme.background
-														),
-												) {
-													Icon(
-														modifier = Modifier
-															.size(120.dp)
-															.padding(6.dp),
-														imageVector = Icons.Outlined.Edit,
-														contentDescription = null,
-														tint = MaterialTheme.colorScheme.onBackground
-													)
-												}
-												DropdownMenu(
-													expanded = coverMenuShown,
-													onDismissRequest = { coverMenuShown = false }
-												) {
-													DropdownMenuItem(
-														enabled = !saving,
-														leadingIcon = {
-															Icon(
-																Icons.Outlined.ImageArrowUp,
-																null
-															)
-														},
-														text = {
-															Text(
-																stringResource(
-																	if (data.hasCover) {
-																		R.string.action_replace_cover
-																	} else {
-																		R.string.action_upload_cover
-																	}
-																)
-															)
-														},
-														onClick = {
-															coverMenuShown = false
-															coverPicker.launch(
-																PickVisualMediaRequest(
-																	ActivityResultContracts.PickVisualMedia.ImageOnly
-																)
-															)
-														}
-													)
-													if (data.hasCover) {
-														DropdownMenuItem(
-															enabled = !saving,
-															leadingIcon = {
-																Icon(
-																	Icons.Outlined.Delete,
-																	null,
-																	tint = MaterialTheme.colorScheme.red
-																)
-															},
-															text = {
-																Text(
-																	stringResource(
-																		R.string.action_remove_cover
-																	),
-																	color = MaterialTheme.colorScheme.red
-																)
-															},
-															onClick = {
-																coverMenuShown = false
-																viewModel.removeCover()
-															}
-														)
-													}
-												}
-											}
-										}
-									}
-								}
-
-								Spacer(Modifier.padding(12.dp))
-
-								Column(
-									modifier = Modifier.fillMaxWidth(),
-									verticalArrangement = Arrangement.spacedBy(14.dp)
-								) {
-									OutlinedTextField(
-										state = viewModel.name,
-										label = { Text(stringResource(R.string.option_playlist_name)) },
-										lineLimits = TextFieldLineLimits.SingleLine,
-										enabled = !saving,
-										modifier = Modifier.fillMaxWidth()
-									)
-
-									OutlinedTextField(
-										state = viewModel.comment,
-										label = { Text(stringResource(R.string.option_description)) },
-										lineLimits = TextFieldLineLimits.MultiLine(
-											maxHeightInLines = 4
-										),
-										enabled = !saving,
-										modifier = Modifier.fillMaxWidth()
-									)
-								}
-
-								HorizontalDivider(
-									Modifier.padding(vertical = 32.dp)
-								)
-							}
-						}
-
-						if (songs.isEmpty()) {
-							Column(
-								modifier = Modifier
-									.fillMaxSize()
-									.padding(12.dp)
-									.verticalScroll(rememberScrollState())
-							) {
-								header()
-								ContentUnavailable(label = stringResource(R.string.info_no_songs))
-							}
-						} else {
-							SongList(
-								modifier = Modifier
-									.fillMaxSize()
-									.padding(12.dp),
-								header = header,
-								pagingData = viewModel.pagingData,
-								songCount = songs.size,
-								sheetState = sheetState,
-								setSheetGesturesEnabled = setSheetGesturesEnabled,
-								onPlay = { viewModel.toggleSelection(it) },
-								onRemove = viewModel::remove,
-								onMove = viewModel::move,
-								selectionEnabled = true,
-								selectedIndices = selected,
-								enabled = !saving,
-								downloadedSongs = downloadedSongs,
-								emptyLabelRes = R.string.info_no_songs,
-								removeLabelRes = R.string.action_remove_from_playlist
-							)
-						}
-					}
-				}
-			}
+			)
 		}
 	}
 
@@ -490,5 +265,288 @@ private fun PlaylistEditSheetContent(
 				coverBitmap = null
 			}
 		)
+	}
+
+	if (addMusicShown) {
+		PlaylistAddMusicSheet(
+			onDismissRequest = { addMusicShown = false },
+			onAddSongs = { songIds -> viewModel.addSongs(songIds) }
+		)
+	}
+}
+
+@Composable
+private fun SheetContent(
+	selected: Set<Int>,
+	onDismissRequest: () -> Unit,
+	saving: Boolean,
+	viewModel: PlaylistEditSheetViewModel,
+	data: PlaylistEditState?,
+	playlistId: String?,
+	preferenceManager: PreferenceManager,
+	onAddMusic: () -> Unit,
+	coverPicker: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>,
+	songs: List<QueueSong>,
+	sheetState: SheetState,
+	setSheetGesturesEnabled: (Boolean) -> Unit,
+	downloadedSongs: Map<String, String>
+) {
+	Column(
+		modifier = Modifier.fillMaxSize()
+	) {
+		Row(
+			modifier = Modifier
+				.fillMaxWidth()
+				.background(
+					if (selected.isEmpty()) {
+						Color.Transparent
+					} else {
+						MaterialTheme.colorScheme.secondaryContainer
+					}
+				)
+				.padding(
+					horizontal = 18.dp
+				),
+			verticalAlignment = Alignment.CenterVertically,
+			horizontalArrangement = Arrangement.spacedBy(8.dp)
+		) {
+			if (selected.isEmpty()) {
+				OutlinedButton(
+					onClick = onDismissRequest,
+					enabled = !saving
+				) {
+					Text(stringResource(R.string.action_cancel))
+				}
+				Spacer(Modifier.weight(1f))
+				Button(
+					onClick = viewModel::confirm,
+					enabled = data != null && !saving &&
+						(playlistId != null || viewModel.name.text.isNotBlank())
+				) {
+					Text(stringResource(R.string.action_done))
+				}
+			} else {
+				IconButton(
+					onClick = viewModel::clearSelection,
+					enabled = !saving
+				) {
+					Icon(
+						imageVector = Icons.Outlined.Close,
+						contentDescription = stringResource(R.string.action_cancel)
+					)
+				}
+				Text(
+					text = pluralStringResource(
+						R.plurals.count_songs,
+						selected.size,
+						selected.size.toString()
+					),
+					style = MaterialTheme.typography.titleMedium,
+					maxLines = 1
+				)
+				Spacer(Modifier.weight(1f))
+				FilledIconButton(
+					onClick = viewModel::deleteSelected,
+					enabled = !saving,
+					colors = IconButtonDefaults.filledIconButtonColors(
+						containerColor = MaterialTheme.colorScheme.errorContainer,
+						contentColor = MaterialTheme.colorScheme.onErrorContainer
+					)
+				) {
+					Icon(
+						imageVector = Icons.Outlined.Delete,
+						contentDescription = stringResource(R.string.action_delete)
+					)
+				}
+			}
+		}
+		SongList(
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(
+					start = 24.dp,
+					end = 24.dp,
+					top = 12.dp
+				),
+			header = {
+				PlaylistEditHeader(
+					data = data,
+					saving = saving,
+					preferenceManager = preferenceManager,
+					coverPicker = coverPicker,
+					viewModel = viewModel,
+					onAddMusic = onAddMusic
+				)
+			},
+			pagingData = viewModel.pagingData,
+			songCount = songs.size,
+			sheetState = sheetState,
+			setSheetGesturesEnabled = setSheetGesturesEnabled,
+			onPlay = { viewModel.toggleSelection(it) },
+			onRemove = viewModel::remove,
+			onMove = viewModel::move,
+			selectionEnabled = true,
+			selectedIndices = selected,
+			enabled = !saving,
+			downloadedSongs = downloadedSongs,
+			emptyLabelRes = R.string.info_no_songs,
+			removeLabelRes = R.string.action_remove_from_playlist
+		)
+	}
+}
+
+@Composable
+private fun PlaylistEditHeader(
+	data: PlaylistEditState?,
+	saving: Boolean,
+	preferenceManager: PreferenceManager,
+	coverPicker: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>,
+	viewModel: PlaylistEditSheetViewModel,
+	onAddMusic: () -> Unit
+) {
+	var coverMenuShown by remember { mutableStateOf(false) }
+	Column(
+		modifier = Modifier.fillMaxWidth(),
+		verticalArrangement = Arrangement.spacedBy(14.dp)
+	) {
+		Box(
+			modifier = Modifier
+				.size(200.dp)
+				.padding(top = 12.dp)
+				.clip(shape = preferenceManager.coverArtShape.decreasedShape)
+				.clickable(
+					enabled = data != null &&
+						data.supportsCoverEdit &&
+						!saving
+				) { coverMenuShown = true }
+				.fillMaxWidth()
+				.align(Alignment.CenterHorizontally),
+			contentAlignment = Alignment.Center
+		) {
+			CoverArt(
+				modifier = Modifier.alpha(0.5f),
+				coverArtId = data?.coverArtId,
+				coverVersion = data?.coverVersion
+			)
+
+			if (data != null && data.supportsCoverEdit) {
+				Box {
+					IconButton(
+						onClick = { coverMenuShown = true },
+						enabled = !saving,
+						modifier = Modifier
+							.clip(MaterialTheme.shapes.extraLarge)
+							.background(
+								MaterialTheme.colorScheme.background
+							),
+					) {
+						Icon(
+							modifier = Modifier
+								.size(120.dp)
+								.padding(6.dp),
+							imageVector = Icons.Outlined.Edit,
+							contentDescription = null,
+							tint = MaterialTheme.colorScheme.onBackground
+						)
+					}
+					DropdownMenu(
+						expanded = coverMenuShown,
+						onDismissRequest = {
+							coverMenuShown = false
+						}
+					) {
+						DropdownMenuItem(
+							enabled = !saving,
+							leadingIcon = {
+								Icon(
+									Icons.Outlined.ImageArrowUp,
+									null
+								)
+							},
+							text = {
+								Text(
+									stringResource(
+										if (data.hasCover) {
+											R.string.action_replace_cover
+										} else {
+											R.string.action_upload_cover
+										}
+									)
+								)
+							},
+							onClick = {
+								coverMenuShown = false
+								coverPicker.launch(
+									PickVisualMediaRequest(
+										ActivityResultContracts.PickVisualMedia.ImageOnly
+									)
+								)
+							}
+						)
+						if (data.hasCover) {
+							DropdownMenuItem(
+								enabled = !saving,
+								leadingIcon = {
+									Icon(
+										Icons.Outlined.Delete,
+										null,
+										tint = MaterialTheme.colorScheme.red
+									)
+								},
+								text = {
+									Text(
+										stringResource(
+											R.string.action_remove_cover
+										),
+										color = MaterialTheme.colorScheme.red
+									)
+								},
+								onClick = {
+									coverMenuShown = false
+									viewModel.removeCover()
+								}
+							)
+						}
+					}
+				}
+			}
+		}
+
+		OutlinedTextField(
+			state = viewModel.name,
+			label = { Text(stringResource(R.string.option_playlist_name)) },
+			lineLimits = TextFieldLineLimits.SingleLine,
+			enabled = !saving,
+			modifier = Modifier.fillMaxWidth()
+		)
+
+		OutlinedTextField(
+			state = viewModel.comment,
+			label = { Text(stringResource(R.string.option_description)) },
+			lineLimits = TextFieldLineLimits.MultiLine(
+				maxHeightInLines = 4
+			),
+			enabled = !saving,
+			modifier = Modifier.fillMaxWidth()
+		)
+
+		HorizontalDivider(
+			Modifier.padding(
+				top = 24.dp,
+				bottom = 16.dp
+			)
+		)
+
+		OutlinedButton(
+			onClick = onAddMusic,
+			enabled = !saving,
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(bottom = 24.dp)
+		) {
+			Icon(Icons.Outlined.PlaylistAdd, null)
+			Spacer(Modifier.size(8.dp))
+			Text(stringResource(R.string.action_add_music))
+		}
 	}
 }

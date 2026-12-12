@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.paging.PagingData
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,6 +117,22 @@ class PlaylistEditSheetViewModel(
 		}
 	}
 
+	fun addSongs(songIds: List<String>) = launch {
+		appendSongs(
+			withContext(Dispatchers.IO) {
+				val byId = songDao.getQueueSongsByIds(songIds).associateBy { it.id }
+				songIds.mapNotNull(byId::get)
+			}
+		)
+	}
+
+	private fun appendSongs(songs: List<QueueSong>) {
+		val newSongs = songs.filter { song -> _songs.value.none { it.id == song.id } }
+		if (newSongs.isEmpty()) return
+		_songs.update { it + newSongs }
+		snackBarManager.notify(R.string.notice_added_songs, newSongs.size)
+	}
+
 	fun move(from: Int, to: Int) {
 		_songs.update { songs -> songs.toMutableList().apply { add(to, removeAt(from)) } }
 		_selected.value = emptySet()
@@ -197,6 +214,21 @@ class PlaylistEditSheetViewModel(
 	private suspend fun createPlaylist(): DomainPlaylist {
 		val playlistName = name.text.toString().trim()
 		val songs = _songs.value
+		val songIds = songs.map { it.id }
+
+		val remote = try {
+			repository.createPlaylist(playlistName, songIds)
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			Logger.e("PlaylistEditSheetViewModel", "playlist creation failed, queueing it", e)
+			null
+		}
+		if (remote != null) {
+			snackBarManager.notify(R.string.notice_created_playlist, playlistName)
+			return remote
+		}
+
 		val localId = "local_${UUID.randomUUID()}"
 		val now = Clock.System.now()
 

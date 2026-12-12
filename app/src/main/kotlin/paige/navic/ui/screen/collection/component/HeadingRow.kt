@@ -62,16 +62,31 @@ import paige.navic.ui.util.EmphasizedDecelerateEasing
 @Composable
 fun CollectionDetailScreenHeadingRow(
 	collection: DomainSongCollection,
-	titleAlpha: Float
+	titleAlpha: Float,
+	embedded: Boolean = false,
+	isCoverAbsent: Boolean = false
 ) {
 	val performanceMonitor = koinInject<PerformanceMonitor>()
 	val performanceMode by performanceMonitor.mode.collectAsStateWithLifecycle()
 
 	val backStack = LocalNavStack.current
 	val sharedTransitionKey = "${collection.id}-cover"
+
+	val montageCoverArtIds = if (isCoverAbsent && collection is DomainPlaylist) {
+		collection.songs
+			.mapNotNull { it.coverArtId }
+			.filter { it.isNotBlank() }
+			.distinct()
+			.take(4)
+	} else {
+		emptyList()
+	}
+	val showMontage = montageCoverArtIds.isNotEmpty()
+
 	with(LocalSharedTransitionScope.current) {
 		CoverArt(
-			coverArtId = collection.coverArtId,
+			coverArtId = if (showMontage) null else collection.coverArtId,
+			montageCoverArtIds = montageCoverArtIds,
 			coverVersion = (collection as? DomainPlaylist)
 				?.modifiedAt
 				?.toEpochMilliseconds()
@@ -85,23 +100,31 @@ fun CollectionDetailScreenHeadingRow(
 				.widthIn(0.dp, 420.dp)
 				.padding(horizontal = 64.dp)
 				.aspectRatio(1f)
-				.sharedElement(
-					sharedContentState = this@with.rememberSharedContentState(sharedTransitionKey),
-					boundsTransform = BoundsTransform { _, _ ->
-						if (performanceMode.allowsLayoutAnimations) {
-							tween(
-								durationMillis = 500,
-								easing = EmphasizedDecelerateEasing
-							)
-						} else {
-							snap(200)
-						}
-					},
-					animatedVisibilityScope = LocalNavAnimatedContentScope.current
+				.then(
+					if (embedded) {
+						Modifier
+					} else {
+						Modifier.sharedElement(
+							sharedContentState = this@with.rememberSharedContentState(
+								sharedTransitionKey
+							),
+							boundsTransform = BoundsTransform { _, _ ->
+								if (performanceMode.allowsLayoutAnimations) {
+									tween(
+										durationMillis = 500,
+										easing = EmphasizedDecelerateEasing
+									)
+								} else {
+									snap(200)
+								}
+							},
+							animatedVisibilityScope = LocalNavAnimatedContentScope.current
+						)
+					}
 				)
 				.alpha(titleAlpha),
 			crossfadeMs = 0,
-			onClick = collection.coverArtId?.let { coverArtId ->
+			onClick = if (showMontage) null else collection.coverArtId?.let { coverArtId ->
 				dropUnlessResumed {
 					backStack.add(
 						Screen.ImageView(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -35,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,7 +92,10 @@ enum class SearchCategory(@StringRes val res: Int) {
 // TODO: clean this up, holy shit
 @Composable
 fun SearchScreen(
-	nested: Boolean
+	nested: Boolean,
+	embedded: Boolean = false,
+	selectedSongIds: Set<String> = emptySet(),
+	onToggleSongSelection: ((DomainSong) -> Unit)? = null
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val downloadManager = koinInject<DownloadManager>()
@@ -142,12 +148,19 @@ fun SearchScreen(
 	}
 
 	Scaffold(
+		containerColor = if (embedded) Color.Transparent else MaterialTheme.colorScheme.background,
+		contentColor = MaterialTheme.colorScheme.onSurface,
+		contentWindowInsets = if (embedded) WindowInsets() else ScaffoldDefaults.contentWindowInsets,
 		topBar = {
 			Column(
 				modifier = Modifier
-					.background(MaterialTheme.colorScheme.surface)
-					.padding(
-						TopAppBarDefaults.windowInsets.asPaddingValues()
+					.background(if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface)
+					.then(
+						if (embedded) {
+							Modifier
+						} else {
+							Modifier.padding(TopAppBarDefaults.windowInsets.asPaddingValues())
+						}
 					)
 			) {
 				SearchScreenTopBar(
@@ -163,7 +176,9 @@ fun SearchScreen(
 				)
 			}
 		},
-		bottomBar = { RootBottomBarSpace() }
+		bottomBar = {
+			if (!embedded) RootBottomBarSpace()
+		}
 	) { contentPadding ->
 		AnimatedContent(
 			state,
@@ -220,17 +235,27 @@ fun SearchScreen(
 								) { index ->
 									val song = displaySongs[index]
 									val download = downloadsMap[song.id]
+									val select = onToggleSongSelection
 
 									SongListScreenItem(
 										modifier = Modifier.animateItem(),
 										song = song,
-										onClick = { player.playNow(song.toQueueSong()) },
-										onLongClick = {
-											dialogViewModel.show(LibraryDialog.SongSheet(song))
+										onClick = if (select != null) {
+											{ select(song) }
+										} else {
+											{ player.playNow(song.toQueueSong()) }
+										},
+										onLongClick = if (select != null) {
+											{}
+										} else {
+											{ dialogViewModel.show(LibraryDialog.SongSheet(song)) }
 										},
 										onPlayNext = { queueSong(song, true) },
 										onAddToQueue = { queueSong(song, false) },
-										download = download
+										download = download,
+										selected = select?.let { song.id in selectedSongIds },
+										onSelectedChange = select?.let { { select(song) } },
+										swipeGesturesEnabled = select == null
 									)
 								}
 							}

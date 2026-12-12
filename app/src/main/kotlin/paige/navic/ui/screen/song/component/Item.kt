@@ -6,12 +6,14 @@
 
 package paige.navic.ui.screen.song.component
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,7 +51,10 @@ fun SongListScreenItem(
 	onLongClick: () -> Unit,
 	onPlayNext: () -> Unit,
 	onAddToQueue: () -> Unit,
-	download: DownloadEntity?
+	download: DownloadEntity?,
+	selected: Boolean? = null,
+	onSelectedChange: (() -> Unit)? = null,
+	swipeGesturesEnabled: Boolean = true
 ) {
 	val dismissState = rememberSwipeToDismissBoxState()
 	val scope = rememberCoroutineScope()
@@ -59,6 +65,7 @@ fun SongListScreenItem(
 	SwipeToDismissBox(
 		modifier = modifier,
 		state = dismissState,
+		gesturesEnabled = swipeGesturesEnabled,
 		onDismiss = {
 			if (it == SwipeToDismissBoxValue.StartToEnd) onAddToQueue()
 			if (it == SwipeToDismissBoxValue.EndToStart) onPlayNext()
@@ -72,7 +79,7 @@ fun SongListScreenItem(
 		}
 	) {
 		ListItem(
-			modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+			colors = ListItemDefaults.colors(containerColor = Color.Transparent),
 			onClick = onClick,
 			onLongClick = onLongClick,
 			verticalAlignment = Alignment.CenterVertically,
@@ -91,12 +98,23 @@ fun SongListScreenItem(
 				}
 			},
 			leadingContent = {
-				CoverArt(
-					coverArtId = song.coverArtId,
-					placeholderIcon = CoverArtPlaceholderIcon.Song,
-					modifier = Modifier.size(50.dp),
-					shape = preferenceManager.coverArtShape.decreasedShape
-				)
+				Row(
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.spacedBy(12.dp)
+				) {
+					selected?.let { checked ->
+						Checkbox(
+							checked = checked,
+							onCheckedChange = { onSelectedChange?.invoke() }
+						)
+					}
+					CoverArt(
+						coverArtId = song.coverArtId,
+						placeholderIcon = CoverArtPlaceholderIcon.Song,
+						modifier = Modifier.size(50.dp),
+						shape = preferenceManager.coverArtShape.decreasedShape
+					)
+				}
 			},
 			trailingContent = {
 				if (song.starredAt != null) {

@@ -12,7 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.runtime.Composable
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.paging.PagingData
 import androidx.paging.PagingDataAdapter
@@ -66,10 +66,15 @@ fun SongList(
 	header: (@Composable () -> Unit)? = null
 ) {
 	if (songCount == 0) {
-		ContentUnavailable(
-			label = stringResource(emptyLabelRes),
-			modifier = modifier
-		)
+		Column(
+			modifier = modifier,
+			verticalArrangement = Arrangement.SpaceBetween
+		) {
+			header?.invoke()
+			ContentUnavailable(
+				label = stringResource(emptyLabelRes),
+			)
+		}
 		return
 	}
 
@@ -98,9 +103,7 @@ fun SongList(
 	}
 
 	AndroidView(
-		modifier = modifier
-			.padding(horizontal = 12.dp)
-			.clipToBounds(),
+		modifier = modifier.clipToBounds(),
 		factory = { context ->
 			SongRecyclerView(context, sheetState, setSheetGesturesEnabled).apply {
 				overScrollMode = View.OVER_SCROLL_NEVER

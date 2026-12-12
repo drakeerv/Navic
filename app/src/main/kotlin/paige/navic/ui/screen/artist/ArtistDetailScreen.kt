@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -37,6 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -60,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -116,7 +119,11 @@ import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable
 fun ArtistDetailScreen(
-	artistId: String
+	artistId: String,
+	selectedSongIds: Set<String> = emptySet(),
+	onToggleSongSelection: ((DomainSong) -> Unit)? = null,
+	embedded: Boolean = false,
+	topContentPadding: Dp = 0.dp
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 
@@ -146,7 +153,7 @@ fun ArtistDetailScreen(
 	val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
 	val effectSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
 
-	val scrolled by remember {
+	val scrolled by remember(viewModel) {
 		derivedStateOf {
 			with(density) { viewModel.scrollState.value.toDp() } >= 200.dp
 		}
@@ -181,38 +188,45 @@ fun ArtistDetailScreen(
 	}
 
 	NavicTheme(
-		colorScheme,
-		systemBarsDark = if (scrolled) null else statusBarLuminance < 0.5f
+		if (embedded) MaterialTheme.colorScheme else colorScheme,
+		systemBarsDark = if (embedded || scrolled) null else statusBarLuminance < 0.5f
 	) {
 		Scaffold(
+			containerColor = if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface,
+			contentColor = MaterialTheme.colorScheme.onSurface,
+			contentWindowInsets = if (embedded) WindowInsets() else ScaffoldDefaults.contentWindowInsets,
 			topBar = {
-				if (!scrolled && statusBarLuminance in 0.1f..0.5f) {
-					Box(
-						modifier = Modifier
-							.fillMaxWidth()
-							.windowInsetsTopHeight(WindowInsets.statusBars)
-							.background(
-								Brush.verticalGradient(
-									0.0f to Color.Black.copy(
-										alpha = 0.95f
-									),
-									1.0f to Color.Transparent
+				if (!embedded) {
+					if (!scrolled && statusBarLuminance in 0.1f..0.5f) {
+						Box(
+							modifier = Modifier
+								.fillMaxWidth()
+								.windowInsetsTopHeight(WindowInsets.statusBars)
+								.background(
+									Brush.verticalGradient(
+										0.0f to Color.Black.copy(
+											alpha = 0.95f
+										),
+										1.0f to Color.Transparent
+									)
 								)
-							)
+						)
+					}
+					ArtistDetailScreenTopBar(
+						scrolled = scrolled,
+						artistState = artistState,
+						starred = starred,
+						onSetStarred = viewModel::starArtist,
+						onRefreshMetadata = viewModel::refreshArtistMetadata
 					)
 				}
-				ArtistDetailScreenTopBar(
-					scrolled = scrolled,
-					artistState = artistState,
-					starred = starred,
-					onSetStarred = viewModel::starArtist,
-					onRefreshMetadata = viewModel::refreshArtistMetadata
-				)
 			},
-			bottomBar = { RootBottomBarSpace() }
+			bottomBar = {
+				if (!embedded) RootBottomBarSpace()
+			}
 		) { contentPadding ->
 			PullToRefreshBox(
-				modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+				modifier = Modifier.background(if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface),
 				indicatorPadding = contentPadding,
 				isRefreshing = isFetchingMetadata,
 				onRefresh = viewModel::refreshArtistMetadata
@@ -279,39 +293,45 @@ fun ArtistDetailScreen(
 									coverArtId = state.artist.coverArtId,
 									coverVersion = state.artist.metadataFetchedAt?.toString(),
 									subtitle = state.artist.biography?.stripBioHtml(),
-									innerPadding = contentPadding,
+									innerPadding = if (embedded) {
+										PaddingValues(top = topContentPadding)
+									} else {
+										contentPadding
+									},
 									scrolled = scrolled,
 									onReadStatusBarLuminance = { statusBarLuminance = it },
 									onReadMoreClick = { showBioSheet = true }
 								)
-								ArtistActionButtons(
-									onPlay = { viewModel.playArtistAlbums(player) },
-									onPlayShuffled = { viewModel.playArtistAlbumsShuffled(player) },
-									onDownload = {
-										showDownloadDialog = true
-									},
-									onCancelDownload = {
-										state.albums.forEach { album ->
-											downloadManager.cancelCollectionDownload(album.songs.map { it.id })
-										}
-									},
-									onDeleteDownload = {
-										val allSongIds =
-											state.albums.flatMap { album -> album.songs.map { it.id } }
-										downloadDeletionHandler.requestDelete(
-											target = DeleteDownloadTarget.Collection(
-												state.artist.name,
-												allSongIds,
-												DownloadDeletionType.ARTIST
-											),
-											notifySnackBar = true
-										)
-									},
-									downloadStatus = downloadStatus,
-									playEnabled = state.albums.isNotEmpty(),
-									showDownloadButton = sessionManager.supportsDownloads(),
-									modifier = Modifier.padding(top = 8.dp)
-								)
+								if (!embedded) {
+									ArtistActionButtons(
+										onPlay = { viewModel.playArtistAlbums(player) },
+										onPlayShuffled = { viewModel.playArtistAlbumsShuffled(player) },
+										onDownload = {
+											showDownloadDialog = true
+										},
+										onCancelDownload = {
+											state.albums.forEach { album ->
+												downloadManager.cancelCollectionDownload(album.songs.map { it.id })
+											}
+										},
+										onDeleteDownload = {
+											val allSongIds =
+												state.albums.flatMap { album -> album.songs.map { it.id } }
+											downloadDeletionHandler.requestDelete(
+												target = DeleteDownloadTarget.Collection(
+													state.artist.name,
+													allSongIds,
+													DownloadDeletionType.ARTIST
+												),
+												notifySnackBar = true
+											)
+										},
+										downloadStatus = downloadStatus,
+										playEnabled = state.albums.isNotEmpty(),
+										showDownloadButton = sessionManager.supportsDownloads(),
+										modifier = Modifier.padding(top = 8.dp)
+									)
+								}
 								Column(
 									modifier = Modifier
 										.fillMaxWidth()
@@ -334,7 +354,9 @@ fun ArtistDetailScreen(
 											onSongSelected = {
 												dialogViewModel.show(LibraryDialog.SongSheet(it))
 											},
-											artistId = state.artist.id
+											artistId = state.artist.id,
+											selectedSongIds = selectedSongIds,
+											onToggleSongSelection = onToggleSongSelection
 										)
 									}
 
@@ -467,7 +489,9 @@ fun ArtistDetailScreen(
 											songs = state.appearsOnSongs.toImmutableList(),
 											onSongSelected = {
 												dialogViewModel.show(LibraryDialog.SongSheet(it))
-											}
+											},
+											selectedSongIds = selectedSongIds,
+											onToggleSongSelection = onToggleSongSelection
 										)
 									}
 									if (state.similarArtists.isNotEmpty()) {
@@ -520,7 +544,9 @@ fun String.stripBioHtml(): String = AnnotatedString.fromHtml(this).text
 private fun TopSongsList(
 	songs: ImmutableList<DomainSong>,
 	onSongSelected: (DomainSong) -> Unit,
-	artistId: String
+	artistId: String,
+	selectedSongIds: Set<String> = emptySet(),
+	onToggleSongSelection: ((DomainSong) -> Unit)? = null
 ) {
 	val backStack = LocalNavStack.current
 
@@ -583,7 +609,9 @@ private fun TopSongsList(
 						SongRow(
 							modifier = Modifier.fillMaxWidth(),
 							song = song,
-							onClick = {
+							onClick = onToggleSongSelection?.let { toggle ->
+								{ toggle(song) }
+							} ?: {
 								if (playerState.currentSong?.id != song.id) {
 									player.playNow(songs.map { it.toQueueSong() }, index)
 								} else {
@@ -591,7 +619,11 @@ private fun TopSongsList(
 								}
 							},
 							onLongClick = { onSongSelected(song) },
-							download = download
+							download = download,
+							selected = onToggleSongSelection?.let { song.id in selectedSongIds },
+							onSelectedChange = onToggleSongSelection?.let { toggle ->
+								{ toggle(song) }
+							}
 						)
 					}
 				}
@@ -603,7 +635,9 @@ private fun TopSongsList(
 @Composable
 private fun AppearsOnList(
 	songs: ImmutableList<DomainSong>,
-	onSongSelected: (DomainSong) -> Unit
+	onSongSelected: (DomainSong) -> Unit,
+	selectedSongIds: Set<String> = emptySet(),
+	onToggleSongSelection: ((DomainSong) -> Unit)? = null
 ) {
 	val downloadManager = koinInject<DownloadManager>()
 	val allDownloads by downloadManager.allDownloads.collectAsStateWithLifecycle(
@@ -641,7 +675,9 @@ private fun AppearsOnList(
 			SongRow(
 				modifier = Modifier.fillMaxWidth(),
 				song = song,
-				onClick = {
+				onClick = onToggleSongSelection?.let { toggle ->
+					{ toggle(song) }
+				} ?: {
 					if (playerState.currentSong?.id != song.id) {
 						player.playNow(songs.map { it.toQueueSong() }, songs.indexOf(song))
 					} else {
@@ -649,7 +685,11 @@ private fun AppearsOnList(
 					}
 				},
 				onLongClick = { onSongSelected(song) },
-				download = download
+				download = download,
+				selected = onToggleSongSelection?.let { song.id in selectedSongIds },
+				onSelectedChange = onToggleSongSelection?.let { toggle ->
+					{ toggle(song) }
+				}
 			)
 		}
 	}

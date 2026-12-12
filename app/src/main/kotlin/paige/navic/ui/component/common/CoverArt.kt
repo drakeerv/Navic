@@ -11,8 +11,11 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +57,7 @@ fun CoverArt(
 	modifier: Modifier = Modifier,
 	coverArtId: String?,
 	coverVersion: String? = null,
+	montageCoverArtIds: List<String> = emptyList(),
 	isArtist: Boolean = false,
 	// only Subsonic prefixes IDs so placeholderIcon will have to be specified manually in most call sites, annoyingly
 	// sometimes the placeholder icon might also not want to be shown, like in the artist detail screen
@@ -78,29 +82,13 @@ fun CoverArt(
 	shape: Shape? = null,
 	allowHardware: Boolean = true
 ) {
-	val coilPlatformContext = LocalCoilPlatformContext.current
-
 	val imageLoader = koinInject<ImageLoader>()
-	val sessionManager = koinInject<SessionManager>()
 	val preferenceManager = koinInject<PreferenceManager>()
 
 	val shape = shape ?: if (isArtist) {
 		preferenceManager.artistImageShape.shape
 	} else {
 		preferenceManager.coverArtShape.shape
-	}
-
-	val model = remember(coverArtId, coverVersion, allowHardware) {
-		val cacheKey = listOfNotNull(coverArtId, coverVersion).joinToString("_")
-		ImageRequest.Builder(coilPlatformContext)
-			.data(coverArtId?.let { sessionManager.getCoverArtUrl(it) })
-			.memoryCacheKey(cacheKey)
-			.diskCacheKey(cacheKey)
-			.diskCachePolicy(CachePolicy.ENABLED)
-			.memoryCachePolicy(CachePolicy.ENABLED)
-			.crossfade(crossfadeMs)
-			.allowHardware(allowHardware)
-			.build()
 	}
 
 	val commonModifier = modifier
@@ -133,6 +121,15 @@ fun CoverArt(
 
 	if (coverArtId.isNullOrBlank()) {
 		return Box(commonModifier) {
+			if (montageCoverArtIds.isNotEmpty()) {
+				CoverArtMontage(
+					coverArtIds = montageCoverArtIds,
+					coverVersion = coverVersion,
+					crossfadeMs = crossfadeMs,
+					allowHardware = allowHardware
+				)
+				return@Box
+			}
 			val icon = when (placeholderIcon) {
 				CoverArtPlaceholderIcon.None -> return@Box
 				CoverArtPlaceholderIcon.Artist -> Icons.Outlined.Artist
@@ -153,11 +150,78 @@ fun CoverArt(
 		}
 	}
 	AsyncImage(
-		model = model,
+		model = rememberCoverArtModel(
+			coverArtId = coverArtId,
+			coverVersion = coverVersion,
+			crossfadeMs = crossfadeMs,
+			allowHardware = allowHardware
+		),
 		imageLoader = imageLoader,
 		contentDescription = contentDescription,
 		modifier = commonModifier,
 		contentScale = contentScale,
 		onSuccess = { onLoad?.invoke() }
 	)
+}
+
+@Composable
+private fun CoverArtMontage(
+	coverArtIds: List<String>,
+	coverVersion: String?,
+	crossfadeMs: Int,
+	allowHardware: Boolean
+) {
+	val imageLoader = koinInject<ImageLoader>()
+	val cells = if (coverArtIds.size == 1) {
+		coverArtIds
+	} else {
+		List(4) { coverArtIds[it % coverArtIds.size] }
+	}
+	Column(modifier = Modifier.fillMaxSize()) {
+		cells.chunked(2).forEach { row ->
+			Row(modifier = Modifier
+				.weight(1f)
+				.fillMaxWidth()) {
+				row.forEach { coverArtId ->
+					AsyncImage(
+						model = rememberCoverArtModel(
+							coverArtId = coverArtId,
+							coverVersion = coverVersion,
+							crossfadeMs = crossfadeMs,
+							allowHardware = allowHardware
+						),
+						imageLoader = imageLoader,
+						contentDescription = null,
+						modifier = Modifier
+							.weight(1f)
+							.fillMaxHeight(),
+						contentScale = ContentScale.Crop
+					)
+				}
+			}
+		}
+	}
+}
+
+@Composable
+private fun rememberCoverArtModel(
+	coverArtId: String,
+	coverVersion: String?,
+	crossfadeMs: Int,
+	allowHardware: Boolean
+): ImageRequest {
+	val context = LocalCoilPlatformContext.current
+	val sessionManager = koinInject<SessionManager>()
+	return remember(coverArtId, coverVersion, allowHardware) {
+		val cacheKey = listOfNotNull(coverArtId, coverVersion).joinToString("_")
+		ImageRequest.Builder(context)
+			.data(sessionManager.getCoverArtUrl(coverArtId))
+			.memoryCacheKey(cacheKey)
+			.diskCacheKey(cacheKey)
+			.diskCachePolicy(CachePolicy.ENABLED)
+			.memoryCachePolicy(CachePolicy.ENABLED)
+			.crossfade(crossfadeMs)
+			.allowHardware(allowHardware)
+			.build()
+	}
 }

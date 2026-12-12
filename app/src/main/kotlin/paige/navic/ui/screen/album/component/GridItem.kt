@@ -21,14 +21,15 @@ import paige.navic.ui.component.layout.ArtGridItem
 fun AlbumListScreenGridItem(
 	modifier: Modifier = Modifier,
 	album: DomainAlbum,
-	onLongClick: () -> Unit
+	onLongClick: () -> Unit,
+	onClick: (() -> Unit)? = null
 ) {
 	val backStack = LocalNavStack.current
 	val scope = rememberCoroutineScope()
 
 	ArtGridItem(
 		modifier = modifier,
-		onClick = dropUnlessResumed {
+		onClick = onClick ?: dropUnlessResumed {
 			scope.launch {
 				backStack.add(Screen.CollectionDetail(album.id))
 			}

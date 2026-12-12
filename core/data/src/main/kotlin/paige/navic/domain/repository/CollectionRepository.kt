@@ -86,6 +86,29 @@ class CollectionRepository(
 			?: DomainAlbumInfo(null, null, null, null, null, null)
 	}
 
+	suspend fun createPlaylist(
+		name: String,
+		songIds: List<String>,
+		replacesLocalId: String? = null
+	): DomainPlaylist? {
+		val server = sessionManager.server ?: return null
+		val playlist = server.createPlaylist(name, songIds)
+
+		if (replacesLocalId != null) {
+			playlistDao.deletePlaylist(replacesLocalId)
+			playlistDao.deletePlaylistSongCrossRefs(replacesLocalId)
+		}
+
+		playlistDao.insertPlaylist(playlist.toEntity())
+		playlistDao.replacePlaylistSongs(
+			playlist.id,
+			(playlist.songs.map { it.id }.ifEmpty { songIds }).mapIndexed { index, songId ->
+				PlaylistSongCrossRef(playlist.id, songId, index)
+			}
+		)
+		return playlist
+	}
+
 	suspend fun removeSongFromPlaylist(playlistId: String, position: Int) {
 		sessionManager.server?.updatePlaylist(
 			id = playlistId,

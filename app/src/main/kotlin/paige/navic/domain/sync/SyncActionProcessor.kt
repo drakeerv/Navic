@@ -9,18 +9,16 @@ package paige.navic.domain.sync
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import paige.navic.core.common.util.Logger
-import paige.navic.database.dao.PlaylistDao
 import paige.navic.database.dao.SyncActionDao
 import paige.navic.database.entity.CreatePlaylistContent
-import paige.navic.database.entity.PlaylistSongCrossRef
 import paige.navic.database.entity.SyncActionType
-import paige.navic.database.mapper.toEntity
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.repository.CollectionRepository
 import paige.navic.domain.server.ScrobbleProvider
 
 class SyncActionProcessor(
 	private val syncDao: SyncActionDao,
-	private val playlistDao: PlaylistDao,
+	private val collectionRepository: CollectionRepository,
 	private val sessionManager: SessionManager
 ) {
 	suspend fun processPending(): Result<Unit> {
@@ -66,36 +64,14 @@ class SyncActionProcessor(
 							val songIds = contentObj?.songIds ?: emptyList()
 
 							if (!name.isNullOrBlank()) {
-								val remotePlaylist = server.createPlaylist(name, songIds)
-								val remoteEntity = remotePlaylist.toEntity()
-
-								playlistDao.deletePlaylist(itemId)
-								playlistDao.deletePlaylistSongCrossRefs(itemId)
-
-								playlistDao.insertPlaylist(remoteEntity)
-								val remoteCrossRefs = if (remotePlaylist.songs.isNotEmpty()) {
-									remotePlaylist.songs.mapIndexed { index, song ->
-										PlaylistSongCrossRef(
-											playlistId = remotePlaylist.id,
-											songId = song.id,
-											position = index
-										)
-									}
-								} else {
-									songIds.mapIndexed { index, songId ->
-										PlaylistSongCrossRef(
-											playlistId = remotePlaylist.id,
-											songId = songId,
-											position = index
-										)
-									}
+								val remotePlaylist = collectionRepository
+									.createPlaylist(name, songIds, replacesLocalId = itemId)
+								if (remotePlaylist != null) {
+									syncDao.updateItemId(
+										oldItemId = itemId,
+										newItemId = remotePlaylist.id
+									)
 								}
-								playlistDao.insertPlaylistSongCrossRefs(remoteCrossRefs)
-
-								syncDao.updateItemId(
-									oldItemId = itemId,
-									newItemId = remotePlaylist.id
-								)
 							}
 						}
 					}

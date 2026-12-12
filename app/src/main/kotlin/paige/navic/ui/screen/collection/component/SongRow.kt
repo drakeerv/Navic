@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.collection.component
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -60,7 +62,10 @@ fun CollectionDetailScreenSongRow(
 	onAddToQueue: (() -> Unit),
 	isStarred: Boolean,
 	download: DownloadEntity? = null,
-	showArtist: Boolean = true
+	showArtist: Boolean = true,
+	selected: Boolean? = null,
+	onSelectedChange: (() -> Unit)? = null,
+	swipeGesturesEnabled: Boolean = true
 ) {
 	val state = rememberSongRowState(song = song, download = download)
 
@@ -72,7 +77,7 @@ fun CollectionDetailScreenSongRow(
 	SwipeToDismissBox(
 		modifier = Modifier.padding(horizontal = 16.dp, vertical = 1.5.dp),
 		state = dismissState,
-		gesturesEnabled = !state.isExplicit,
+		gesturesEnabled = swipeGesturesEnabled && !state.isExplicit,
 		onDismiss = {
 			if (it == SwipeToDismissBoxValue.StartToEnd) {
 				queueDuplicateAction.request(playNext = false, action = onAddToQueue)
@@ -102,23 +107,35 @@ fun CollectionDetailScreenSongRow(
 			),
 			verticalAlignment = Alignment.CenterVertically,
 			leadingContent = {
-				if (isPlaylist)
-					CoverArt(
-						modifier = Modifier.size(48.dp),
-						coverArtId = song.coverArtId,
-						placeholderIcon = CoverArtPlaceholderIcon.Song,
-						shape = MaterialTheme.shapes.small
-					)
-				else
-					Text(
-						text = song.trackNumber?.toString() ?: "-",
-						modifier = Modifier.width(25.dp),
-						style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-						fontWeight = FontWeight(400),
-						maxLines = 1,
-						textAlign = TextAlign.Center,
-						autoSize = TextAutoSize.StepBased(6.sp, 13.sp)
-					)
+				Row(
+					horizontalArrangement = Arrangement.spacedBy(8.dp),
+					verticalAlignment = Alignment.CenterVertically,
+				) {
+					selected?.let { checked ->
+						Checkbox(
+							checked = checked,
+							onCheckedChange = { onSelectedChange?.invoke() }
+						)
+					}
+					when {
+						isPlaylist -> CoverArt(
+							modifier = Modifier.size(48.dp),
+							coverArtId = song.coverArtId,
+							placeholderIcon = CoverArtPlaceholderIcon.Song,
+							shape = MaterialTheme.shapes.small
+						)
+
+						selected == null -> Text(
+							text = song.trackNumber?.toString() ?: "-",
+							modifier = Modifier.width(25.dp),
+							style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+							fontWeight = FontWeight(400),
+							maxLines = 1,
+							textAlign = TextAlign.Center,
+							autoSize = TextAutoSize.StepBased(6.sp, 13.sp)
+						)
+					}
+				}
 			},
 			content = {
 				Column {

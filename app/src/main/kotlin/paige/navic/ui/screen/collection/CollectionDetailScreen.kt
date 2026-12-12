@@ -9,13 +9,17 @@ package paige.navic.ui.screen.collection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -26,7 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -52,6 +59,7 @@ import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.supportsDownloads
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainPlaylist
+import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.DomainSongCollection
 import paige.navic.domain.model.state.UiState
 import paige.navic.playback.PlayerRepository
@@ -76,7 +84,11 @@ import paige.navic.ui.util.rememberColorSchemeFromCoverArt
 
 @Composable
 fun CollectionDetailScreen(
-	collectionId: String
+	collectionId: String,
+	selectedSongIds: Set<String> = emptySet(),
+	onToggleSongSelection: ((DomainSong) -> Unit)? = null,
+	embedded: Boolean = false,
+	topContentPadding: Dp = 0.dp
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val sessionManager = koinInject<SessionManager>()
@@ -104,7 +116,7 @@ fun CollectionDetailScreen(
 	val downloadsMap = remember(allDownloads) { allDownloads.associateBy { it.songId } }
 	val backStack = LocalNavStack.current
 
-	val titleAlpha by remember {
+	val titleAlpha by remember(viewModel) {
 		derivedStateOf {
 			if (viewModel.listState.firstVisibleItemIndex >= 1) return@derivedStateOf 1f
 			val height =
@@ -143,45 +155,53 @@ fun CollectionDetailScreen(
 		}
 	}
 
-	NavicTheme(colorScheme) {
+	NavicTheme(if (embedded) MaterialTheme.colorScheme else colorScheme) {
 		Scaffold(
+			containerColor = if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface,
+			contentColor = MaterialTheme.colorScheme.onSurface,
+			contentWindowInsets = if (embedded) WindowInsets() else ScaffoldDefaults.contentWindowInsets,
 			topBar = {
-				CollectionDetailScreenTopBar(
-					albumInfo = state.data?.albumInfo,
-					collection = collection,
-					titleAlpha = titleAlpha,
-					onSetShareId = { shareId = it },
-					onPlayNext = { if (collection != null) player.playNext(collection) },
-					onAddToQueue = { if (collection != null) player.appendQueue(collection) },
-					rating = state.data?.rating,
-					onSetRating = if (collection !is DomainPlaylist) {
-						{ viewModel.rateAlbum(it) }
-					} else null,
-					starred = state.data?.starred,
-					onSetStarred = { viewModel.starCollection(it) },
-					onEditSongs = if (collection is DomainPlaylist &&
-						collection.readOnly != true &&
-						!collection.id.startsWith("local_m3u_")
-					) {
-						{ editSheetShown = true }
-					} else null
-				)
+				if (!embedded) {
+					CollectionDetailScreenTopBar(
+						albumInfo = state.data?.albumInfo,
+						collection = collection,
+						titleAlpha = titleAlpha,
+						onSetShareId = { shareId = it },
+						onPlayNext = { if (collection != null) player.playNext(collection) },
+						onAddToQueue = { if (collection != null) player.appendQueue(collection) },
+						rating = state.data?.rating,
+						onSetRating = if (collection !is DomainPlaylist) {
+							{ viewModel.rateAlbum(it) }
+						} else null,
+						starred = state.data?.starred,
+						onSetStarred = { viewModel.starCollection(it) },
+						onEditSongs = if (collection is DomainPlaylist &&
+							collection.readOnly != true &&
+							!collection.id.startsWith("local_m3u_")
+						) {
+							{ editSheetShown = true }
+						} else null
+					)
+				}
 			},
-			bottomBar = { RootBottomBarSpace() }
+			bottomBar = {
+				if (!embedded) RootBottomBarSpace()
+			}
 		) { contentPadding ->
 			PullToRefreshBox(
 				modifier = Modifier
 					.padding(top = contentPadding.calculateTopPadding())
-					.background(MaterialTheme.colorScheme.surface),
+					.background(if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface),
 				isRefreshing = state is UiState.Loading,
 				onRefresh = { viewModel.refreshCollection(true) }
 			) {
 				LazyColumn(
 					modifier = Modifier
-						.background(MaterialTheme.colorScheme.surface)
+						.background(if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface)
 						.fillMaxSize(),
 					horizontalAlignment = Alignment.CenterHorizontally,
-					contentPadding = contentPadding.withoutTop(),
+					contentPadding = contentPadding.withoutTop() +
+						PaddingValues(top = topContentPadding),
 					state = viewModel.listState
 				) {
 					if (collection == null) return@LazyColumn
@@ -189,15 +209,19 @@ fun CollectionDetailScreen(
 					item {
 						CollectionDetailScreenHeadingRow(
 							collection = collection,
-							titleAlpha = 1f - titleAlpha
+							titleAlpha = 1f - titleAlpha,
+							embedded = embedded,
+							isCoverAbsent = state.data?.isCoverAbsent == true
 						)
 					}
 
-					item {
-						CollectionDetailScreenHeadingRowButtons(
-							collection = collection,
-							showDownloadButton = sessionManager.supportsDownloads()
-						)
+					if (!embedded) {
+						item {
+							CollectionDetailScreenHeadingRowButtons(
+								collection = collection,
+								showDownloadButton = sessionManager.supportsDownloads()
+							)
+						}
 					}
 
 					if (collection is DomainAlbum) {
@@ -231,7 +255,10 @@ fun CollectionDetailScreen(
 											index = index,
 											count = group.value.count(),
 											isPlaylist = false,
-											onClick = {
+											swipeGesturesEnabled = !embedded,
+											onClick = onToggleSongSelection?.let { toggle ->
+												{ toggle(song) }
+											} ?: {
 												player.playNow(
 													collection = album,
 													startIndex = album.songs.indexOf(song)
@@ -248,7 +275,11 @@ fun CollectionDetailScreen(
 											},
 											isStarred = song.starredAt != null,
 											download = download,
-											showArtist = song.artists.toSet() != song.albumArtists.toSet()
+											showArtist = song.artists.toSet() != song.albumArtists.toSet(),
+											selected = onToggleSongSelection?.let { song.id in selectedSongIds },
+											onSelectedChange = onToggleSongSelection?.let { toggle ->
+												{ toggle(song) }
+											}
 										)
 										CollectionDetailScreenSongRowDropdown(
 											expanded = state.data?.selectedSong == song,
@@ -287,7 +318,10 @@ fun CollectionDetailScreen(
 									index = index,
 									count = pagedPlaylistSongs.itemCount,
 									isPlaylist = true,
-									onClick = {
+									swipeGesturesEnabled = !embedded,
+									onClick = onToggleSongSelection?.let { toggle ->
+										{ toggle(song) }
+									} ?: {
 										if (playerState.currentSong?.id != song.id) {
 											player.playNow(collection, index)
 										} else {
@@ -304,7 +338,11 @@ fun CollectionDetailScreen(
 										player.addToQueueSingle(song.toQueueSong())
 									},
 									isStarred = song.starredAt != null,
-									download = download
+									download = download,
+									selected = onToggleSongSelection?.let { song.id in selectedSongIds },
+									onSelectedChange = onToggleSongSelection?.let { toggle ->
+										{ toggle(song) }
+									}
 								)
 								CollectionDetailScreenSongRowDropdown(
 									expanded = state.data?.selectedIndex == index && state.data?.selectedSong?.id == song.id,

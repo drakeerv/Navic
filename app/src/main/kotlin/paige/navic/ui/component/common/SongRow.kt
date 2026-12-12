@@ -6,10 +6,12 @@
 
 package paige.navic.ui.component.common
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,7 +31,9 @@ fun SongRow(
 	song: DomainSong,
 	onClick: () -> Unit,
 	onLongClick: () -> Unit,
-	download: DownloadEntity? = null
+	download: DownloadEntity? = null,
+	selected: Boolean? = null,
+	onSelectedChange: (() -> Unit)? = null
 ) {
 	val preferenceManager = koinInject<PreferenceManager>()
 	val state = rememberSongRowState(song = song, download = download)
@@ -60,12 +64,23 @@ fun SongRow(
 			}
 		},
 		leadingContent = {
-			CoverArt(
-				coverArtId = song.coverArtId,
-				placeholderIcon = CoverArtPlaceholderIcon.Song,
-				modifier = Modifier.size(50.dp),
-				shape = preferenceManager.coverArtShape.decreasedShape
-			)
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				horizontalArrangement = Arrangement.spacedBy(12.dp)
+			) {
+				selected?.let { checked ->
+					Checkbox(
+						checked = checked,
+						onCheckedChange = { onSelectedChange?.invoke() }
+					)
+				}
+				CoverArt(
+					coverArtId = song.coverArtId,
+					placeholderIcon = CoverArtPlaceholderIcon.Song,
+					modifier = Modifier.size(50.dp),
+					shape = preferenceManager.coverArtShape.decreasedShape
+				)
+			}
 		},
 		trailingContent = {
 			Row(verticalAlignment = Alignment.CenterVertically) {
