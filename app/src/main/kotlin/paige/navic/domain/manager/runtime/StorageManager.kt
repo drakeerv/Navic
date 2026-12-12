@@ -13,6 +13,8 @@ import android.os.StatFs
 import android.system.ErrnoException
 import android.system.Os
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import paige.navic.core.common.util.text.xxHash32
 import paige.navic.domain.manager.session.account.AccountStore
@@ -23,6 +25,17 @@ import java.io.InputStream
 import java.io.RandomAccessFile
 import java.util.UUID
 import android.os.storage.StorageManager as AndroidStorageManager
+
+sealed interface StorageOperationState {
+	data object Starting : StorageOperationState
+
+	data class Progress(
+		val completeFiles: Int,
+		val totalFiles: Int
+	) : StorageOperationState
+
+	data object Complete : StorageOperationState
+}
 
 class StorageManager(
 	private val context: Context,
@@ -324,9 +337,25 @@ class StorageManager(
 		}
 	}
 
-	fun clearDownloads() {
-		allDownloadDirs().forEach(::clearAccountEntries)
-	}
+	fun clearDownloads() = flow {
+		emit(StorageOperationState.Starting)
+
+		val dirs = if (usesLegacyDirs) {
+			allDownloadDirs()
+		} else {
+			allDownloadDirs().map { File(it, accountName()) }
+		}
+		val files = dirs
+			.mapNotNull(File::listFiles)
+			.flatMap(Array<File>::toList)
+		emit(StorageOperationState.Progress(0, files.size))
+		files.forEachIndexed { index, file ->
+			file.deleteRecursively()
+			emit(StorageOperationState.Progress(index + 1, files.size))
+		}
+
+		emit(StorageOperationState.Complete)
+	}.flowOn(dispatcher)
 
 	fun deleteAccountData(accountId: String) {
 		allDownloadDirs().forEach { deleteAccountEntries(it, accountId, false) }

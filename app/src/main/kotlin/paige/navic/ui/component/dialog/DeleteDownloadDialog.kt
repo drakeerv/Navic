@@ -6,21 +6,32 @@
 
 package paige.navic.ui.component.dialog
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.SegmentedListButton
 import paige.navic.core.ui.component.SegmentedListButtonDefaults
 import paige.navic.core.ui.component.dialog.FormDialog
+import paige.navic.domain.manager.runtime.StorageOperationState
 import paige.navic.domain.manager.session.DownloadManager
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainAlbum
@@ -108,13 +119,13 @@ class DownloadDeletionHandler(
 		}
 	}
 
-	fun confirmDelete() {
-		val target = activeTarget ?: return
-		activeTarget = null
+	fun confirmDelete(): Flow<StorageOperationState> = flow {
+		val target = activeTarget ?: return@flow emit(StorageOperationState.Complete)
 
 		when (target) {
 			is DeleteDownloadTarget.Single -> {
 				downloadManager.deleteDownload(target.id)
+				emit(StorageOperationState.Complete)
 			}
 
 			is DeleteDownloadTarget.Collection -> {
@@ -124,12 +135,14 @@ class DownloadDeletionHandler(
 			}
 
 			is DeleteDownloadTarget.Library -> {
-				downloadManager.clearAllDownloads()
+				downloadManager.clearAllDownloadsFlow().collect(::emit)
 			}
 		}
+
 		snackBarManager.notify(R.string.notice_deleted_download)
 		pendingCallback?.invoke()
 		pendingCallback = null
+		activeTarget = null
 	}
 
 	fun dismiss() {
@@ -151,17 +164,17 @@ fun rememberDownloadDeletionHandler(
 	DeleteDownloadDialog(
 		target = handler.activeTarget,
 		onDismissRequest = handler::dismiss,
-		onConfirmDelete = { handler.confirmDelete() }
+		onConfirmDelete = handler::confirmDelete
 	)
 
 	return handler
 }
 
 @Composable
-fun DeleteDownloadDialog(
+private fun DeleteDownloadDialog(
 	target: DeleteDownloadTarget?,
 	onDismissRequest: () -> Unit,
-	onConfirmDelete: () -> Unit,
+	onConfirmDelete: () -> Flow<StorageOperationState>
 ) {
 	if (target != null) {
 		val message = when (target) {
@@ -179,18 +192,44 @@ fun DeleteDownloadDialog(
 				R.string.info_delete_download_library
 			)
 		}
+		val scope = rememberCoroutineScope()
+		var operationState by remember { mutableStateOf<StorageOperationState?>(null) }
 
 		FormDialog(
 			onDismissRequest = onDismissRequest,
 			icon = { Icon(Icons.Outlined.Delete, null) },
 			title = { Text(stringResource(R.string.title_delete_download)) },
-			content = { Text(message) },
+			content = {
+				Text(message)
+				when (val state = operationState) {
+					is StorageOperationState.Starting -> LinearProgressIndicator()
+					is StorageOperationState.Progress -> {
+						Spacer(Modifier.height(8.dp))
+						Column(
+							horizontalAlignment = Alignment.CenterHorizontally
+						) {
+							LinearProgressIndicator()
+							Text("${state.completeFiles}/${state.totalFiles}")
+						}
+					}
+
+					else -> {}
+				}
+			},
 			buttons = {
 				SegmentedListButton(
 					modifier = Modifier.fillMaxWidth(),
+					enabled = operationState == null,
 					onClick = {
-						onConfirmDelete()
-						onDismissRequest()
+						operationState = StorageOperationState.Starting
+						scope.launch {
+							onConfirmDelete().collect {
+								operationState = it
+								if (it is StorageOperationState.Complete) {
+									onDismissRequest()
+								}
+							}
+						}
 					},
 					shapes = SegmentedListButtonDefaults.shapes(index = 0, count = 2),
 					colors = SegmentedListButtonDefaults.errorColors()
@@ -199,6 +238,7 @@ fun DeleteDownloadDialog(
 				}
 				SegmentedListButton(
 					modifier = Modifier.fillMaxWidth(),
+					enabled = operationState == null,
 					onClick = onDismissRequest,
 					shapes = SegmentedListButtonDefaults.shapes(index = 1, count = 2)
 				) {
