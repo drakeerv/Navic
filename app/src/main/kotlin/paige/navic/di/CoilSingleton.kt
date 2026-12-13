@@ -125,10 +125,6 @@ class CoilSingleton(
 		sharedMemoryCache?.clear()
 	}
 
-	fun clearDiskCache() {
-		sharedDiskCache?.clear()
-	}
-
 	private fun getDiskCache(): DiskCache {
 		return sharedDiskCache ?: DiskCache.Builder()
 			.directory(context.cacheDir.resolve("image_cache"))
