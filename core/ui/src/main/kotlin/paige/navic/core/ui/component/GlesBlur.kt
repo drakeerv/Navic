@@ -106,10 +106,10 @@ internal object GlesBlur {
 				drawPass(textures[0], framebuffers[1], 1f / w, 0f, sigma)
 				drawPass(textures[1], framebuffers[0], 0f, 1f / h, sigma)
 
-				val pixels = readTarget(w, h)
+				val buffer = readTarget(w, h)
 
 				return createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
-					setPixels(pixels, 0, w, 0, 0, w, h)
+					copyPixelsFromBuffer(buffer)
 				}
 			} finally {
 				if (source !== input) source.recycle()
@@ -119,9 +119,8 @@ internal object GlesBlur {
 
 	private var readBuffer: ByteBuffer? = null
 
-	private fun readTarget(w: Int, h: Int): IntArray {
-		val size = w * h
-		val needed = size * 4
+	private fun readTarget(w: Int, h: Int): ByteBuffer {
+		val needed = w * h * 4
 		val buffer = readBuffer?.takeIf { it.capacity() >= needed }
 			?: ByteBuffer.allocateDirect(needed).order(ByteOrder.nativeOrder())
 				.also { readBuffer = it }
@@ -132,8 +131,9 @@ internal object GlesBlur {
 			0, 0, w, h,
 			GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer
 		)
+		buffer.rewind()
 
-		return rgbaToArgb(buffer, size)
+		return buffer
 	}
 
 	private fun drawPass(source: Int, target: Int, stepX: Float, stepY: Float, sigma: Float) {
@@ -302,16 +302,4 @@ internal object GlesBlur {
 		check(status[0] == GLES20.GL_TRUE) { "compile: ${GLES20.glGetShaderInfoLog(shader)}" }
 		return shader
 	}
-}
-
-internal fun rgbaToArgb(buffer: ByteBuffer, size: Int): IntArray {
-	val pixels = IntArray(size)
-	for (i in 0 until size) {
-		val o = i * 4
-		pixels[i] = ((buffer.get(o + 3).toInt() and 0xff) shl 24) or
-			((buffer.get(o).toInt() and 0xff) shl 16) or
-			((buffer.get(o + 1).toInt() and 0xff) shl 8) or
-			(buffer.get(o + 2).toInt() and 0xff)
-	}
-	return pixels
 }

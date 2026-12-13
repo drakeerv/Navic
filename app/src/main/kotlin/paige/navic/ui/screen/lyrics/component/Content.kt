@@ -265,6 +265,7 @@ fun LyricsScreenContent(
 						scaleX = lineScale
 						scaleY = lineScale
 						translationY = lineOffsetY.toPx()
+						clip = false
 					}
 					.then(
 						if (lineBlurRadius > 0.dp && !isSelecting && preferenceManager.lyricsBlur) {

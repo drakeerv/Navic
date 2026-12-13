@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -25,6 +26,7 @@ import androidx.core.graphics.createBitmap
 import org.koin.compose.koinInject
 import paige.navic.core.common.compat.PlatformSupport
 import paige.navic.preferences.PreferenceManager
+import kotlin.math.ceil
 
 @Composable
 fun allowsBlurHardware(): Boolean {
@@ -38,7 +40,7 @@ fun Modifier.backwardsCompatibleBlur(radius: Dp): Modifier {
 		val forceGles = koinInject<PreferenceManager>().forceGlesBlur
 
 		if (PlatformSupport.SUPPORTS_COMPOSE_BLUR && !forceGles) {
-			return@composed Modifier.blur(radius)
+			return@composed Modifier.blur(radius, BlurredEdgeTreatment.Unbounded)
 		}
 
 		this.drawWithContent {
@@ -50,10 +52,15 @@ fun Modifier.backwardsCompatibleBlur(radius: Dp): Modifier {
 				return@drawWithContent
 			}
 
-			val contentBitmap = createBitmap(originalWidth, originalHeight)
-			val offscreenCanvas = androidx.compose.ui.graphics.Canvas(
-				Canvas(contentBitmap)
-			)
+			val pad = ceil(radius.toPx()).toInt().coerceAtLeast(0)
+			val paddedWidth = originalWidth + pad * 2
+			val paddedHeight = originalHeight + pad * 2
+
+			val contentBitmap = createBitmap(paddedWidth, paddedHeight)
+			val androidCanvas = Canvas(contentBitmap).apply {
+				translate(pad.toFloat(), pad.toFloat())
+			}
+			val offscreenCanvas = androidx.compose.ui.graphics.Canvas(androidCanvas)
 
 			// render this fuckass fuck offscreen
 			drawIntoCanvas {
@@ -75,7 +82,7 @@ fun Modifier.backwardsCompatibleBlur(radius: Dp): Modifier {
 				canvas.nativeCanvas.drawBitmap(
 					output,
 					Rect(0, 0, output.width, output.height),
-					Rect(0, 0, originalWidth, originalHeight),
+					Rect(-pad, -pad, originalWidth + pad, originalHeight + pad),
 					Paint(Paint.FILTER_BITMAP_FLAG)
 				)
 			}
