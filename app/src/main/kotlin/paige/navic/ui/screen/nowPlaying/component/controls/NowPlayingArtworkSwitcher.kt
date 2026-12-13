@@ -94,6 +94,7 @@ fun NowPlayingArtworkSwitcher(
 			lastSongId = songId
 
 			if (activeIndex < 0) {
+				slideJob?.cancel()
 				shownIndex = 0
 				offset = 0f
 				return@LaunchedEffect
@@ -102,6 +103,7 @@ fun NowPlayingArtworkSwitcher(
 
 			// shuffle/reorder only moves the index of the song already on screen
 			if (sameSong) {
+				slideJob?.cancel()
 				shownIndex = activeIndex
 				offset = 0f
 				return@LaunchedEffect
