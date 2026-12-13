@@ -58,10 +58,10 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import org.koin.compose.koinInject
 import paige.navic.R
-import paige.navic.core.common.compat.PlatformSupport
 import paige.navic.core.common.util.text.truncateText
 import paige.navic.core.ui.component.MarqueeText
 import paige.navic.core.ui.component.StarredTitle
+import paige.navic.core.ui.component.allowsBlurHardware
 import paige.navic.core.ui.component.backwardsCompatibleBlur
 import paige.navic.core.ui.util.toImageBitmap
 import paige.navic.di.CoilSingleton
@@ -183,7 +183,7 @@ fun ArtistDetailScreenHeading(
 					shape = RectangleShape,
 					square = false,
 					// < s fallback blurs through a software canvas
-					allowHardware = !PlatformSupport.IS_BITMAP_HARDWARE_RENDERING_BROKEN
+					allowHardware = allowsBlurHardware()
 				)
 			}
 			Box(

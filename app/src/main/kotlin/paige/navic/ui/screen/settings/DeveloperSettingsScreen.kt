@@ -127,11 +127,23 @@ fun DeveloperSettingsScreen() {
 							preferenceManager.showAirPlayDuplicates = enabled
 							castController.setShowAirPlayDuplicates(enabled)
 						},
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 1),
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 2),
 						supportingContent = {
 							Text(stringResource(R.string.subtitle_show_airplay_duplicates))
 						},
 						content = { Text(stringResource(R.string.title_show_airplay_duplicates)) }
+					)
+
+					SettingsToggleItem(
+						checked = preferenceManager.forceGlesBlur,
+						onCheckedChange = { enabled ->
+							preferenceManager.forceGlesBlur = enabled
+						},
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 2),
+						supportingContent = {
+							Text(stringResource(R.string.subtitle_force_gles_blur))
+						},
+						content = { Text(stringResource(R.string.title_force_gles_blur)) }
 					)
 				}
 

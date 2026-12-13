@@ -151,6 +151,9 @@ class PreferenceManager(
 	var autoFillQueue by preference(false)
 	var shushQueueDuplicateDialog by preference(false)
 	var showAirPlayDuplicates by preference(false)
+
+	// forces the gles blur fallback on api 31+, so it can be tested on newer devices
+	var forceGlesBlur by preference(false)
 	var statsCalculationMode by preference(StatsCalculationMode.Duration)
 
 	// navigation bar settings

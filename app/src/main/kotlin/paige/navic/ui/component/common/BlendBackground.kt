@@ -40,11 +40,12 @@ import coil3.ImageLoader
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import paige.navic.core.ui.component.PlatformLayerComposable
+import paige.navic.core.ui.component.allowsBlurHardware
 import paige.navic.core.ui.component.backwardsCompatibleBlur
-import paige.navic.core.ui.component.disableHardwareIfCucked
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.performance.PerformanceMonitor
 import kotlin.math.roundToInt
@@ -97,6 +98,7 @@ fun BlendBackground(
 	val coilPlatformContext = LocalCoilPlatformContext.current
 	val staticImageLoader = koinInject<ImageLoader>(named("static"))
 	val sessionManager = koinInject<SessionManager>()
+	val allowHardware = allowsBlurHardware()
 
 	PlatformLayerComposable(
 		modifier = modifier
@@ -110,12 +112,16 @@ fun BlendBackground(
 			animationSpec = tween(CROSSFADE_MS),
 			modifier = Modifier.fillMaxSize(),
 		) { targetCoverArtId ->
-			val model = remember(targetCoverArtId, coilPlatformContext) {
+			val model = remember(targetCoverArtId, coilPlatformContext, allowHardware) {
 				ImageRequest.Builder(coilPlatformContext)
-					.disableHardwareIfCucked()
+					.allowHardware(allowHardware)
 					.data(targetCoverArtId?.let { sessionManager.getCoverArtUrl(it) })
 					.size(ART_SIZE_PX, ART_SIZE_PX)
-					.memoryCacheKey(targetCoverArtId?.let { "${it}_static_$ART_SIZE_PX" })
+					.memoryCacheKey(
+						targetCoverArtId?.let {
+							"${it}_static_$ART_SIZE_PX${if (allowHardware) "" else "_sw"}"
+						}
+					)
 					.diskCacheKey(targetCoverArtId)
 					.diskCachePolicy(CachePolicy.ENABLED)
 					.memoryCachePolicy(CachePolicy.ENABLED)
