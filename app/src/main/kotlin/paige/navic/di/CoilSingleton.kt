@@ -59,10 +59,8 @@ class CoilSingleton(
 					.build()
 
 				val idParam = uri.getQueryParameter("id")
-				val baseKey = idParam ?: request.diskCacheKey
-				val sizedKey = "#size=$targetSize".let { suffix ->
-					idParam?.let { "$it$suffix" } ?: "$url$suffix"
-				}
+				val baseKey = idParam ?: request.diskCacheKey ?: url
+				val sizedKey = "${baseKey}#size=$targetSize"
 
 				val diskCache = getDiskCache()
 				val [finalData, finalCacheKey] = when {
@@ -70,7 +68,7 @@ class CoilSingleton(
 						newUri to sizedKey
 					}
 
-					baseKey != null && diskCache.openSnapshot(baseKey)?.use { true } == true -> {
+					diskCache.openSnapshot(baseKey)?.use { true } == true -> {
 						request.data to baseKey
 					}
 

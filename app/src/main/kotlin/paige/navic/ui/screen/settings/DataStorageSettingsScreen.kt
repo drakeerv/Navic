@@ -242,8 +242,8 @@ fun DataStorageSettingsScreen() {
 
 	LaunchedEffect(Unit) {
 		withContext(Dispatchers.IO) {
-			val sizeBytes = imageLoader.diskCache?.size ?: 0L
-			imageCacheSizeMb = "${sizeBytes / (1024 * 1024)} MB"
+			val sizeBytes = (imageLoader.diskCache?.size ?: 0L) + storageManager.getCoverArtsSize()
+			imageCacheSizeMb = sizeBytes.toFileSize()
 			streamCacheSize = streamCacheManager.size.toFileSize()
 		}
 	}
@@ -342,7 +342,7 @@ fun DataStorageSettingsScreen() {
 							imageLoader.memoryCache?.clear()
 							scope.launch(Dispatchers.IO) {
 								imageLoader.diskCache?.clear()
-								imageCacheSizeMb = "0 MB"
+								imageCacheSizeMb = storageManager.getCoverArtsSize().toFileSize()
 							}
 						},
 						content = { Text(stringResource(R.string.option_cover_art_quality)) },
@@ -716,8 +716,9 @@ fun DataStorageSettingsScreen() {
 							downloadManager.clearCachedCoverArts()
 							scope.launch(Dispatchers.IO) {
 								imageLoader.diskCache?.clear()
-								val sizeBytes = imageLoader.diskCache?.size ?: 0L
-								imageCacheSizeMb = "${sizeBytes / (1024 * 1024)} MB"
+								val sizeBytes = (imageLoader.diskCache?.size
+									?: 0L) + storageManager.getCoverArtsSize()
+								imageCacheSizeMb = sizeBytes.toFileSize()
 							}
 						},
 						content = { Text(stringResource(R.string.action_clear_image_cache)) },

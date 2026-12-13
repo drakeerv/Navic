@@ -125,6 +125,13 @@ class StorageManager(
 		clearAccountEntries(coverArtBase())
 	}
 
+	fun getCoverArtsSize(): Long {
+		val musikr = musikrCoverDir()
+		return coverArtDir().walkTopDown()
+			.filter { it.isFile && !it.path.startsWith(musikr.path + File.separator) }
+			.sumOf { it.length() }
+	}
+
 	fun clearCachedCoverArts(pinnedCoverArtIds: Collection<String>) {
 		val pinned = pinnedCoverArtIds.flatMapTo(HashSet()) { id ->
 			COVER_ART_SIZES.map { coverArtPath(id, it).path }
