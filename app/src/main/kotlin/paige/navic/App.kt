@@ -17,25 +17,37 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.EaseOutQuart
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.unveilIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -105,6 +117,7 @@ import paige.navic.di.LocalSnackBarState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.manager.session.SyncManager
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.manager.ui.BottomBarScrollManager
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.BottomBarVisibilityMode
@@ -112,6 +125,8 @@ import paige.navic.domain.model.settings.ExplicitContentPlayback
 import paige.navic.domain.model.settings.PerformanceMode
 import paige.navic.domain.model.snackbars.SnackBarEvent
 import paige.navic.domain.server.ServerCommand
+import paige.navic.icons.Icons
+import paige.navic.icons.outlined.Offline
 import paige.navic.performance.PerformanceMonitor
 import paige.navic.playback.PlayerRepository
 import paige.navic.playback.exoplayer.ExoStateHolder
@@ -189,12 +204,14 @@ fun App(
 	val performanceMonitor = koinInject<PerformanceMonitor>()
 	val player = koinInject<PlayerRepository>()
 	val syncManager = koinInject<SyncManager>()
+	val reachability = koinInject<ReachabilityFlow>()
 
 	val performanceMode by performanceMonitor.mode.collectAsStateWithLifecycle()
 	val reduceMotion = preferenceManager.disableAnimations ||
 		performanceMode == PerformanceMode.Minimal
 
 	val syncState by syncManager.syncState.collectAsStateWithLifecycle()
+	val isReachable by reachability.isReachable.collectAsStateWithLifecycle()
 
 	val sessionState by sessionManager.sessionState.collectAsStateWithLifecycle()
 	val backStack = rememberNavBackStack(
@@ -411,8 +428,52 @@ fun App(
 							}
 						}
 					) { _ ->
-						Box(modifier = Modifier.fillMaxSize()) {
-							NavDisplay(
+						val showOfflineBanner =
+							!isReachable && !backStack.any { it is Screen.Login }
+						Column(modifier = Modifier.fillMaxSize()) {
+							AnimatedVisibility(
+								visible = showOfflineBanner,
+								enter = expandVertically(),
+								exit = shrinkVertically()
+							) {
+								Row(
+									modifier = Modifier
+										.fillMaxWidth()
+										.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+										.statusBarsPadding()
+										.padding(horizontal = 16.dp, vertical = 6.dp),
+									horizontalArrangement = Arrangement.spacedBy(
+										8.dp,
+										Alignment.CenterHorizontally
+									),
+									verticalAlignment = Alignment.CenterVertically
+								) {
+									Icon(
+										imageVector = Icons.Outlined.Offline,
+										contentDescription = null,
+										modifier = Modifier.size(16.dp),
+										tint = MaterialTheme.colorScheme.onSurfaceVariant
+									)
+									Text(
+										text = resources.getString(R.string.info_offline),
+										style = MaterialTheme.typography.labelMedium,
+										color = MaterialTheme.colorScheme.onSurfaceVariant
+									)
+								}
+							}
+							Box(
+								modifier = Modifier
+									.weight(1f)
+									.fillMaxWidth()
+									.then(
+										if (showOfflineBanner) {
+											Modifier.consumeWindowInsets(WindowInsets.statusBars)
+										} else {
+											Modifier
+										}
+									)
+							) {
+								NavDisplay(
 								modifier = Modifier
 									.fillMaxSize()
 									.consumeWindowInsets(
@@ -503,6 +564,7 @@ fun App(
 								)
 							}
 						}
+					}
 					}
 				}
 				if (preferenceManager.checkForUpdates) {

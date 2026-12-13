@@ -18,6 +18,12 @@ import kotlinx.coroutines.launch
 import paige.navic.R
 import paige.navic.domain.model.snackbars.SnackBarEvent
 import paige.navic.util.rebirth
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.nio.channels.UnresolvedAddressException
 import kotlin.coroutines.cancellation.CancellationException
 
 class SnackBarManager(
@@ -58,7 +64,7 @@ class SnackBarManager(
 	fun notifyError(
 		error: Exception
 	) {
-		if (error is CancellationException) return // doesn't really matter
+		if (error is CancellationException || error.isConnectivityError()) return // doesn't really matter
 
 		scope.launch {
 			_events.emit(
@@ -68,6 +74,16 @@ class SnackBarManager(
 			)
 		}
 	}
+
+	private fun Throwable.isConnectivityError(): Boolean =
+		generateSequence(this) { it.cause }.any {
+			it is UnknownHostException ||
+				it is ConnectException ||
+				it is SocketTimeoutException ||
+				it is SocketException ||
+				it is UnresolvedAddressException ||
+				(it is IOException && it.message?.contains("network", ignoreCase = true) == true)
+		}
 
 	fun notifyRestartRequired() {
 		notifyWithAction(

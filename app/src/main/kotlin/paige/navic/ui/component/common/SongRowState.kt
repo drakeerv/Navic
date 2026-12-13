@@ -14,7 +14,6 @@ import org.koin.compose.koinInject
 import paige.navic.database.entity.DownloadEntity
 import paige.navic.database.entity.DownloadStatus
 import paige.navic.domain.manager.session.DownloadManager
-import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainExplicitStatus
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.settings.ExplicitContentPlayback
@@ -27,7 +26,6 @@ data class SongRowState(
 	val isDownloadUnavailable: Boolean,
 	val isCurrentTrack: Boolean,
 	val isExplicit: Boolean,
-	val maybeUnavailable: Boolean,
 	val downloadProgress: Float?,
 	val isPlaying: Boolean
 )
@@ -38,8 +36,6 @@ fun rememberSongRowState(
 	download: DownloadEntity?
 ): SongRowState {
 	val preferenceManager = koinInject<PreferenceManager>()
-	val reachability = koinInject<ReachabilityFlow>()
-	val isReachable by reachability.isReachable.collectAsStateWithLifecycle()
 	val player = koinInject<PlayerRepository>()
 	val playerState by player.uiState.collectAsStateWithLifecycle()
 	val downloadManager = koinInject<DownloadManager>()
@@ -54,7 +50,6 @@ fun rememberSongRowState(
 		isCurrentTrack = playerState.currentSong?.id == song.id,
 		isExplicit = song.explicitStatus == DomainExplicitStatus.Explicit &&
 			preferenceManager.explicitContentPlayback != ExplicitContentPlayback.Allowed,
-		maybeUnavailable = !isReachable && !isDownloaded,
 		downloadProgress = progressBySong[song.id]?.percent,
 		isPlaying = !playerState.isPaused
 	)

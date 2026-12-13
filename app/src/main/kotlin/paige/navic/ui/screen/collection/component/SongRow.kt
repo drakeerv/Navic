@@ -163,7 +163,6 @@ fun CollectionDetailScreenSongRow(
 						downloadProgress = state.downloadProgress,
 						isStarred = isStarred,
 						isExplicit = state.isExplicit,
-						maybeUnavailable = state.maybeUnavailable,
 						isDownloadUnavailable = state.isDownloadUnavailable,
 						isCurrentTrack = state.isCurrentTrack,
 						isPlaying = state.isPlaying,

@@ -89,7 +89,6 @@ fun SongRow(
 					downloadProgress = state.downloadProgress,
 					isStarred = song.starredAt != null,
 					isExplicit = state.isExplicit,
-					maybeUnavailable = state.maybeUnavailable,
 					isDownloadUnavailable = state.isDownloadUnavailable,
 					isCurrentTrack = state.isCurrentTrack,
 					isPlaying = state.isPlaying

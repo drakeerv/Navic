@@ -23,7 +23,6 @@ import paige.navic.database.entity.DownloadEntity
 import paige.navic.icons.Icons
 import paige.navic.icons.filled.Star
 import paige.navic.icons.outlined.Lock
-import paige.navic.icons.outlined.Offline
 import paige.navic.icons.outlined.SdCardAlert
 
 @Composable
@@ -32,7 +31,6 @@ fun SongRowIndicators(
 	downloadProgress: Float?,
 	isStarred: Boolean,
 	isExplicit: Boolean,
-	maybeUnavailable: Boolean,
 	isDownloadUnavailable: Boolean,
 	isCurrentTrack: Boolean,
 	isPlaying: Boolean,
@@ -52,14 +50,6 @@ fun SongRowIndicators(
 		Icon(
 			imageVector = Icons.Outlined.Lock,
 			contentDescription = stringResource(R.string.info_explicit),
-			modifier = Modifier.size(20.dp)
-		)
-		Spacer(Modifier.width(6.dp))
-	}
-	if (maybeUnavailable) {
-		Icon(
-			imageVector = Icons.Outlined.Offline,
-			contentDescription = stringResource(R.string.info_not_available_offline),
 			modifier = Modifier.size(20.dp)
 		)
 		Spacer(Modifier.width(6.dp))
