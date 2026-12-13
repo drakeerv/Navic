@@ -13,6 +13,14 @@ import com.russhwolf.settings.Settings
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.floatOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.longOrNull
 import paige.navic.core.common.util.Logger
 import kotlin.enums.enumEntries
 import kotlin.reflect.KProperty
@@ -36,6 +44,17 @@ abstract class BasePreferenceManager(
 	internal val keyPrefix: String = "",
 	migrations: List<(Settings) -> Unit> = emptyList()
 ) {
+	private class PreferenceEntry(
+		val key: String,
+		val export: () -> JsonElement,
+		val import: (JsonElement) -> Unit
+	)
+
+	private val entries = mutableListOf<PreferenceEntry>()
+	private val exportJsonFormat = Json {
+		prettyPrint = true
+		ignoreUnknownKeys = true
+	}
 	init {
 		val versionKey = keyPrefix + SETTINGS_VERSION_KEY
 		var version = settings.getInt(versionKey, 0)
@@ -61,6 +80,8 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::get,
 		setter = settings::set,
+		toJson = { JsonPrimitive(it) },
+		fromJson = { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content },
 		keyPrefix = keyPrefix
 	)
 
@@ -74,6 +95,8 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::get,
 		setter = settings::set,
+		toJson = { JsonPrimitive(it) },
+		fromJson = { (it as? JsonPrimitive)?.booleanOrNull },
 		keyPrefix = keyPrefix
 	)
 
@@ -87,6 +110,8 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::get,
 		setter = settings::set,
+		toJson = { JsonPrimitive(it) },
+		fromJson = { (it as? JsonPrimitive)?.intOrNull },
 		keyPrefix = keyPrefix
 	)
 
@@ -100,6 +125,8 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::get,
 		setter = settings::set,
+		toJson = { JsonPrimitive(it) },
+		fromJson = { (it as? JsonPrimitive)?.floatOrNull },
 		keyPrefix = keyPrefix
 	)
 
@@ -113,6 +140,8 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::get,
 		setter = settings::set,
+		toJson = { JsonPrimitive(it) },
+		fromJson = { (it as? JsonPrimitive)?.longOrNull },
 		keyPrefix = keyPrefix
 	)
 
@@ -126,6 +155,11 @@ abstract class BasePreferenceManager(
 		defaultValue = defaultValue,
 		getter = settings::getEnum,
 		setter = settings::putEnum,
+		toJson = { JsonPrimitive(it.name) },
+		fromJson = { elem ->
+			val name = (elem as? JsonPrimitive)?.takeIf { it.isString }?.content
+			enumEntries<E>().firstOrNull { it.name == name }
+		},
 		keyPrefix = keyPrefix
 	)
 
@@ -153,6 +187,14 @@ abstract class BasePreferenceManager(
 			setter = { k, newValue ->
 				settings.putString(k, json.encodeToString(newValue))
 			},
+			toJson = { json.encodeToJsonElement(kotlinx.serialization.serializer(), it) },
+			fromJson = { elem ->
+				try {
+					json.decodeFromJsonElement(kotlinx.serialization.serializer(), elem)
+				} catch (_: Exception) {
+					null
+				}
+			},
 			keyPrefix = keyPrefix
 		)
 	}
@@ -174,6 +216,13 @@ abstract class BasePreferenceManager(
 	) {
 		private var value by mutableStateOf(getter(key, defaultValue))
 
+		fun get(): T = value
+
+		fun set(newValue: T) {
+			this.value = newValue
+			setter(key, newValue)
+		}
+
 		operator fun getValue(
 			thisRef: Any,
 			property: KProperty<*>
@@ -184,8 +233,7 @@ abstract class BasePreferenceManager(
 			property: KProperty<*>,
 			value: T
 		) {
-			this.value = value
-			setter(key, value)
+			set(value)
 		}
 	}
 
@@ -198,17 +246,40 @@ abstract class BasePreferenceManager(
 	 * @property getter
 	 * @property setter
 	 */
-	protected class PreferenceProvider<T>(
+	protected inner class PreferenceProvider<T>(
 		private val key: String?,
 		private val defaultValue: T,
 		private val getter: Getter<T>,
 		private val setter: Setter<T>,
+		private val toJson: (T) -> JsonElement,
+		private val fromJson: (JsonElement) -> T?,
 		private val keyPrefix: String
 	) {
 		operator fun provideDelegate(
 			thisRef: Any,
 			property: KProperty<*>
-		) = Preferences(keyPrefix + (key ?: property.name), defaultValue, getter, setter)
+		): Preferences<T> {
+			val fullKey = keyPrefix + (key ?: property.name)
+			val pref = Preferences(fullKey, defaultValue, getter, setter)
+			entries += PreferenceEntry(
+				key = fullKey,
+				export = { toJson(pref.get()) },
+				import = { elem -> fromJson(elem)?.let(pref::set) }
+			)
+			return pref
+		}
+	}
+
+	fun exportJson(): String {
+		val map = entries.associate { it.key to it.export() }
+		return exportJsonFormat.encodeToString(JsonObject.serializer(), JsonObject(map))
+	}
+
+	fun importJson(raw: String): Result<Unit> = runCatching {
+		val obj = exportJsonFormat.decodeFromString(JsonObject.serializer(), raw)
+		entries.forEach { entry ->
+			obj[entry.key]?.takeIf { it !is JsonNull }?.let(entry.import)
+		}
 	}
 
 	fun clear() = settings.clear()

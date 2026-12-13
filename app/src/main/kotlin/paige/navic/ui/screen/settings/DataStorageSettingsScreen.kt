@@ -6,6 +6,8 @@
 
 package paige.navic.ui.screen.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +76,7 @@ import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SyncManager
 import paige.navic.domain.manager.session.isLocal
 import paige.navic.domain.manager.session.supportsDownloads
+import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.CoverArtQuality
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.domain.model.settings.OfflineMode
@@ -118,8 +122,47 @@ fun DataStorageSettingsScreen() {
 	val showStreamCache = !sessionManager.isLocal()
 	val storageManager = koinInject<StorageManager>()
 	val streamCacheManager = koinInject<StreamCacheManager>()
-	val downloadManager = koinInject<DownloadManager>()
+	val snackBarManager = koinInject<SnackBarManager>()
+	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
+
+	val exportPrefsLauncher = rememberLauncherForActivityResult(
+		ActivityResultContracts.CreateDocument("application/json")
+	) { uri ->
+		val uri = uri ?: return@rememberLauncherForActivityResult
+		scope.launch {
+			val ok = withContext(Dispatchers.IO) {
+				runCatching {
+					context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+						it.write(preferenceManager.exportJson())
+					} ?: error("failed to open output stream")
+				}.isSuccess
+			}
+			snackBarManager.notify(
+				if (ok) R.string.info_preferences_exported else R.string.error_preferences_export
+			)
+		}
+	}
+
+	val importPrefsLauncher = rememberLauncherForActivityResult(
+		ActivityResultContracts.OpenDocument()
+	) { uri ->
+		val uri = uri ?: return@rememberLauncherForActivityResult
+		scope.launch {
+			val ok = withContext(Dispatchers.IO) {
+				runCatching {
+					val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+						it.readText()
+					} ?: error("failed to open input stream")
+					preferenceManager.importJson(raw).getOrThrow()
+				}.isSuccess
+			}
+			snackBarManager.notify(
+				if (ok) R.string.info_preferences_imported else R.string.error_preferences_import
+			)
+		}
+	}
+	val downloadManager = koinInject<DownloadManager>()
 	val imageLoader = koinInject<ImageLoader>()
 
 	val syncManager = koinInject<SyncManager>()
@@ -645,6 +688,21 @@ fun DataStorageSettingsScreen() {
 							shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 2)
 						)
 					}
+				}
+
+				SettingsGroup(title = { Text(stringResource(R.string.title_preferences_backup)) }) {
+					SegmentedListItem(
+						onClick = { exportPrefsLauncher.launch("navic-preferences.json") },
+						content = { Text(stringResource(R.string.action_export_preferences)) },
+						supportingContent = { Text(stringResource(R.string.subtitle_export_preferences)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 2)
+					)
+					SegmentedListItem(
+						onClick = { importPrefsLauncher.launch(arrayOf("application/json")) },
+						content = { Text(stringResource(R.string.action_import_preferences)) },
+						supportingContent = { Text(stringResource(R.string.subtitle_import_preferences)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 2)
+					)
 				}
 
 				SettingsGroup(title = { Text(stringResource(R.string.title_danger_zone)) }) {

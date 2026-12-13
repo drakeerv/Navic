@@ -23,6 +23,15 @@
 	<string name="title_playback">Playback</string>
 	<string name="title_data_storage">Data &amp; Storage</string>
 	<string name="title_sync_control">Synchronization control</string>
+	<string name="title_preferences_backup">Preferences</string>
+	<string name="action_export_preferences">Export preferences</string>
+	<string name="subtitle_export_preferences">Save settings to a JSON file</string>
+	<string name="action_import_preferences">Import preferences</string>
+	<string name="subtitle_import_preferences">Restore settings from a JSON file</string>
+	<string name="info_preferences_exported">Preferences exported</string>
+	<string name="info_preferences_imported">Preferences imported</string>
+	<string name="error_preferences_export">Failed to export preferences</string>
+	<string name="error_preferences_import">Failed to import preferences</string>
 	<string name="title_storage_usage">Storage usage</string>
 	<string name="title_cache">Cache</string>
 	<string name="title_danger_zone">Danger zone</string>
