@@ -81,7 +81,6 @@ import paige.navic.R
 import paige.navic.database.entity.QueueSong
 import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.designsystem.theme.red
-import paige.navic.di.LocalSetSheetGesturesEnabled
 import paige.navic.di.LocalSheetState
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.feature.imagemanip.component.ImageCropperDialog
@@ -156,9 +155,6 @@ private fun PlaylistEditSheetContent(
 		enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
 		confirmValueChange = { it != SheetValue.Hidden || !savingState.value }
 	)
-	var sheetGesturesEnabled by remember { mutableStateOf(true) }
-	val setSheetGesturesEnabled: (Boolean) -> Unit = { sheetGesturesEnabled = it }
-
 	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
 	var coverBitmap by remember { mutableStateOf<Bitmap?>(null) }
@@ -205,14 +201,12 @@ private fun PlaylistEditSheetContent(
 		colorScheme
 	) {
 		CompositionLocalProvider(
-			LocalSheetState provides sheetState,
-			LocalSetSheetGesturesEnabled provides setSheetGesturesEnabled
+			LocalSheetState provides sheetState
 		) {
 			ModalBottomSheet(
 				onDismissRequest = onDismissRequest,
 				sheetState = sheetState,
 				containerColor = MaterialTheme.colorScheme.background,
-				sheetGesturesEnabled = sheetGesturesEnabled,
 				dragHandle = {
 					Box(
 						modifier = Modifier
@@ -241,7 +235,6 @@ private fun PlaylistEditSheetContent(
 						coverPicker = coverPicker,
 						songs,
 						sheetState,
-						setSheetGesturesEnabled,
 						downloadedSongs
 					)
 				}
@@ -289,7 +282,6 @@ private fun SheetContent(
 	coverPicker: ManagedActivityResultLauncher<PickVisualMediaRequest, Uri?>,
 	songs: List<QueueSong>,
 	sheetState: SheetState,
-	setSheetGesturesEnabled: (Boolean) -> Unit,
 	downloadedSongs: Map<String, String>
 ) {
 	Column(
@@ -383,8 +375,6 @@ private fun SheetContent(
 			},
 			pagingData = viewModel.pagingData,
 			songCount = songs.size,
-			sheetState = sheetState,
-			setSheetGesturesEnabled = setSheetGesturesEnabled,
 			onPlay = { viewModel.toggleSelection(it) },
 			onRemove = viewModel::remove,
 			onMove = viewModel::move,

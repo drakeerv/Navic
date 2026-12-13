@@ -6,7 +6,6 @@
 
 package paige.navic.ui.screen.queue.component
 
-import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
@@ -14,8 +13,6 @@ import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -43,14 +40,11 @@ import paige.navic.R
 import paige.navic.database.entity.QueueSong
 import paige.navic.ui.component.common.ContentUnavailable
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongList(
 	modifier: Modifier,
 	pagingData: Flow<PagingData<QueueSong>>,
 	songCount: Int,
-	sheetState: SheetState,
-	setSheetGesturesEnabled: (Boolean) -> Unit,
 	onRemove: (Int) -> Unit,
 	onMove: (Int, Int) -> Unit,
 	currentIndex: Int = -1,
@@ -105,7 +99,7 @@ fun SongList(
 	AndroidView(
 		modifier = modifier.clipToBounds(),
 		factory = { context ->
-			SongRecyclerView(context, sheetState, setSheetGesturesEnabled).apply {
+			SongRecyclerView(context).apply {
 				overScrollMode = View.OVER_SCROLL_NEVER
 				itemAnimator = null
 				layoutManager = LinearLayoutManager(context)
@@ -129,9 +123,7 @@ fun SongList(
 				}
 				this.adapter = headerAdapter?.let { ConcatAdapter(it, adapter) } ?: adapter
 				adapter.onDragStateChanged = { dragging ->
-					isItemDragging = dragging
 					parent?.requestDisallowInterceptTouchEvent(dragging)
-					setSheetGesturesEnabled(!dragging)
 				}
 				val touchHelper = ItemTouchHelper(adapter.touchCallback)
 				touchHelper.attachToRecyclerView(this)
@@ -143,11 +135,8 @@ fun SongList(
 
 // this almost helped me, almost...
 // https://stackoverflow.com/questions/56012918/recyclerview-in-bottomsheet-not-working-as-expected
-@SuppressLint("ViewConstructor")
-private class SongRecyclerView @OptIn(ExperimentalMaterial3Api::class) constructor(
-	context: android.content.Context,
-	private val sheetState: SheetState,
-	private val setSheetGesturesEnabled: (Boolean) -> Unit
+private class SongRecyclerView(
+	context: android.content.Context
 ) : RecyclerView(context) {
 	private var lastY = 0f
 	var isItemDragging = false
@@ -155,7 +144,6 @@ private class SongRecyclerView @OptIn(ExperimentalMaterial3Api::class) construct
 	override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
 		if (isItemDragging) {
 			parent?.requestDisallowInterceptTouchEvent(true)
-			setSheetGesturesEnabled(false)
 			return super.onInterceptTouchEvent(event)
 		}
 
@@ -173,9 +161,6 @@ private class SongRecyclerView @OptIn(ExperimentalMaterial3Api::class) construct
 
 				if (draggingDown && !canScrollVertically(-1)) {
 					parent?.requestDisallowInterceptTouchEvent(false)
-					setSheetGesturesEnabled(true)
-				} else {
-					setSheetGesturesEnabled(false)
 				}
 			}
 
@@ -184,10 +169,6 @@ private class SongRecyclerView @OptIn(ExperimentalMaterial3Api::class) construct
 		}
 		return super.onInterceptTouchEvent(event)
 	}
-
-	@OptIn(ExperimentalMaterial3Api::class)
-	override fun startNestedScroll(axes: Int, type: Int): Boolean =
-		!isItemDragging && !sheetState.isAnimationRunning && super.startNestedScroll(axes, type)
 }
 
 private class SongHeaderAdapter(

@@ -39,7 +39,3 @@ val LocalBottomBarHeight = staticCompositionLocalOf { 0.dp }
 val LocalSheetState = staticCompositionLocalOf<SheetState> {
 	error("LocalSheetState used outside of a sheet")
 }
-
-val LocalSetSheetGesturesEnabled = staticCompositionLocalOf<(Boolean) -> Unit> {
-	error("No SetSheetGestures provided")
-}

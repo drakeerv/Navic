@@ -69,7 +69,6 @@ import paige.navic.core.ui.component.snackbar.NavicSnackBar
 import paige.navic.core.ui.component.snackbar.SwipeableSnackBarHost
 import paige.navic.database.entity.QueueSong
 import paige.navic.designsystem.theme.preferredFont
-import paige.navic.di.LocalSetSheetGesturesEnabled
 import paige.navic.di.LocalSheetState
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.QueueInfoType
@@ -101,8 +100,6 @@ fun QueueSheet(onDismissRequest: () -> Unit) {
 		initialValue = SheetValue.Hidden,
 		enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
 	)
-	var sheetGesturesEnabled by remember { mutableStateOf(true) }
-	val setSheetGesturesEnabled: (Boolean) -> Unit = { sheetGesturesEnabled = it }
 
 	val downloadedSongs by viewModel.downloadedSongs.collectAsStateWithLifecycle()
 	val haptic = LocalHapticFeedback.current
@@ -143,12 +140,10 @@ fun QueueSheet(onDismissRequest: () -> Unit) {
 
 	CompositionLocalProvider(
 		LocalSheetState provides sheetState,
-		LocalSetSheetGesturesEnabled provides setSheetGesturesEnabled
 	) {
 		ModalBottomSheet(
 			onDismissRequest = onDismissRequest,
 			sheetState = sheetState,
-			sheetGesturesEnabled = sheetGesturesEnabled,
 			dragHandle = {
 				SheetDragHandle(
 					color = MaterialTheme.colorScheme.primary,
@@ -225,10 +220,10 @@ fun QueueSheet(onDismissRequest: () -> Unit) {
 					SongList(
 						modifier = Modifier
 							.fillMaxSize()
+							.padding(horizontal = 16.dp)
 							.navigationBarsPadding(),
 						pagingData = viewModel.queue,
 						songCount = queueState.size,
-						sheetState = sheetState,
 						currentIndex = activeIndex,
 						currentSongId = playerState.currentSong?.id,
 						isPaused = playerState.isPaused,
@@ -248,8 +243,7 @@ fun QueueSheet(onDismissRequest: () -> Unit) {
 						onMove = { from, to ->
 							haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
 							player.moveQueueItem(from, to)
-						},
-						setSheetGesturesEnabled = setSheetGesturesEnabled
+						}
 					)
 				}
 
