@@ -32,7 +32,8 @@ fun AlbumEntity.toDomainModel(songs: List<DomainSong> = emptyList()) = DomainAlb
 	version = this.version,
 	songs = songs,
 	isExternal = this.isExternal,
-	discTitles = this.discTitles
+	discTitles = this.discTitles,
+	musicFolderId = this.musicFolderId
 )
 
 fun AlbumWithSongs.toDomainModel() = album.toDomainModel(
@@ -64,5 +65,6 @@ fun DomainAlbum.toEntity(
 	version = this.version,
 	isExternal = this.isExternal,
 	displayArtist = this.displayArtist,
-	discTitles = this.discTitles
+	discTitles = this.discTitles,
+	musicFolderId = this.musicFolderId
 )

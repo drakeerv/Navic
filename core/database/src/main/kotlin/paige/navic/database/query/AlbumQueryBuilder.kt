@@ -13,7 +13,8 @@ import paige.navic.domain.model.DomainFilter
 fun DomainAlbumListType.toSqlQuery(
 	reversed: Boolean = false,
 	filters: Set<DomainFilter> = emptySet(),
-	idsOnly: Boolean = false
+	idsOnly: Boolean = false,
+	musicFolderId: String? = null
 ): RoomRawQuery {
 	val whereClauses = mutableListOf<String>()
 	val args = mutableListOf<Any>()
@@ -59,6 +60,11 @@ fun DomainAlbumListType.toSqlQuery(
 		)
 	}
 
+	if (musicFolderId != null) {
+		whereClauses.add("musicFolderId = ?")
+		args.add(musicFolderId)
+	}
+
 	val whereSql = if (whereClauses.isNotEmpty()) {
 		" WHERE " + whereClauses.joinToString(" AND ")
 	} else {
@@ -94,7 +100,8 @@ fun DomainAlbumListType.toSqlQuery(
 
 fun getAlbumLetterCountsQuery(
 	reversed: Boolean = false,
-	filters: Set<DomainFilter> = emptySet()
+	filters: Set<DomainFilter> = emptySet(),
+	musicFolderId: String? = null
 ): RoomRawQuery {
 	val whereClauses = mutableListOf<String>()
 	val args = mutableListOf<Any>()
@@ -111,6 +118,11 @@ fun getAlbumLetterCountsQuery(
 				"AND s.songId NOT IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED')" +
 				")",
 		)
+	}
+
+	if (musicFolderId != null) {
+		whereClauses.add("musicFolderId = ?")
+		args.add(musicFolderId)
 	}
 
 	val whereSql = if (whereClauses.isNotEmpty()) {

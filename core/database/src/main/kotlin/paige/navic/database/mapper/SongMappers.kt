@@ -46,7 +46,8 @@ fun SongEntity.toDomainModel() = DomainSong(
 	explicitStatus = this.explicitStatus,
 	artists = this.artists,
 	albumArtists = this.albumArtists,
-	isExternal = this.isExternal
+	isExternal = this.isExternal,
+	musicFolderId = this.musicFolderId
 )
 
 fun DomainSong.toEntity(
@@ -90,5 +91,6 @@ fun DomainSong.toEntity(
 	explicitStatus = this.explicitStatus,
 	artists = this.artists,
 	albumArtists = this.albumArtists,
-	isExternal = this.isExternal
+	isExternal = this.isExternal,
+	musicFolderId = this.musicFolderId
 )

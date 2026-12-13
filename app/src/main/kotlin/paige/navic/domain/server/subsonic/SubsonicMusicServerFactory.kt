@@ -22,7 +22,7 @@ import paige.navic.preferences.AccountSettings
 import paige.navic.util.network.buildKtorEngine
 
 open class SubsonicMusicServerFactory(
-	private val accountSettings: AccountSettings,
+	protected val accountSettings: AccountSettings,
 	private val okHttpClient: OkHttpClient
 ) : RemoteMusicServerFactory {
 	protected val tape: TapeJson? by lazy { TapeJson.open() }
@@ -48,7 +48,8 @@ open class SubsonicMusicServerFactory(
 			client = createClient(baseUrl, auth),
 			username = (authorization as? AuthorizationData.SubsonicUsername)?.username
 				?: (authorization as? AuthorizationData.SubsonicToken)?.username,
-			tape = tape
+			tape = tape,
+			musicFolderIdProvider = accountSettings::activeMusicFolderId
 		)
 	}
 

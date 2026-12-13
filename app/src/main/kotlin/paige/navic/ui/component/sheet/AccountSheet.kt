@@ -52,8 +52,10 @@ import coil3.ImageLoader
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.navigation.LocalNavStack
@@ -71,6 +73,7 @@ import paige.navic.domain.manager.session.account.Account
 import paige.navic.domain.manager.session.canShare
 import paige.navic.domain.manager.session.getUser
 import paige.navic.domain.manager.session.supportsFeature
+import paige.navic.domain.model.DomainMusicFolder
 import paige.navic.domain.server.EntitySyncStatus
 import paige.navic.domain.server.ServerFeature
 import paige.navic.domain.server.ServerType
@@ -80,9 +83,12 @@ import paige.navic.icons.outlined.Add
 import paige.navic.icons.outlined.ChevronForward
 import paige.navic.icons.outlined.Delete
 import paige.navic.icons.outlined.Edit
+import paige.navic.icons.outlined.Folder
 import paige.navic.icons.outlined.Forum
 import paige.navic.icons.outlined.Refresh
 import paige.navic.icons.outlined.Share
+import paige.navic.preferences.AccountSettings
+import paige.navic.ui.component.dialog.MusicFolderDialog
 import coil3.compose.LocalPlatformContext as LocalCoilPlatformContext
 
 @Composable
@@ -234,10 +240,15 @@ fun AccountSheet(
 	val backStack = LocalNavStack.current
 	val loginManager = koinInject<LoginManager>()
 	val sessionManager = koinInject<SessionManager>()
+	val accountSettings = koinInject<AccountSettings>()
 	val syncManager = koinInject<SyncManager>()
 	val syncState by syncManager.syncState.collectAsStateWithLifecycle()
 	val accounts by sessionManager.accounts.collectAsStateWithLifecycle()
 	var accountToRemove by remember { mutableStateOf<Account?>(null) }
+	var folders by remember(sessionManager.activeAccountId) {
+		mutableStateOf<List<DomainMusicFolder>>(emptyList())
+	}
+	var showMusicFolderDialog by remember { mutableStateOf(false) }
 
 	val sheetState = rememberBottomSheetState(
 		initialValue = SheetValue.Hidden,
@@ -257,6 +268,14 @@ fun AccountSheet(
 		} catch (_: Exception) {
 			profilePictureUrl = null
 		}
+	}
+
+	LaunchedEffect(sessionManager.activeAccountId) {
+		folders = runCatching {
+			withContext(Dispatchers.IO) {
+				sessionManager.musicFolders?.getMusicFolders().orEmpty()
+			}
+		}.getOrDefault(emptyList())
 	}
 
 	val scope = rememberCoroutineScope()
@@ -287,20 +306,22 @@ fun AccountSheet(
 	) {
 		val isSharingAllowed = sessionManager.getUser()?.canShare() == true
 		val supportsChat = sessionManager.supportsFeature(ServerFeature.CHAT)
+		val showMusicFolderRow = sessionManager.musicFolders != null
+		val activeAccount = accounts.firstOrNull { it.id == sessionManager.activeAccountId }
 
-		var count = 0
-		if (isSharingAllowed) count++
-		if (supportsChat) count++
+		val count = (if (activeAccount != null) 1 else 0) +
+			(if (isSharingAllowed) 1 else 0) +
+			(if (supportsChat) 1 else 0) +
+			(if (showMusicFolderRow) 1 else 0)
+		var itemIndex = 0
 
 		Column(
 			modifier = Modifier.verticalScroll(rememberScrollState()),
 			verticalArrangement = Arrangement.spacedBy(SegmentedListItemDefaults.segmentedGap())
 		) {
-			accounts.firstOrNull { it.id == sessionManager.activeAccountId }?.let { activeAccount ->
-				count++
-
+			activeAccount?.let { activeAccount ->
 				AccountRow(
-					index = 0,
+					index = itemIndex++,
 					count = count,
 					account = activeAccount,
 					active = true,
@@ -322,7 +343,7 @@ fun AccountSheet(
 				if (isSharingAllowed) {
 					SegmentedListItem(
 						shapes = SegmentedListItemDefaults.segmentedShapes(
-							index = count - 1,
+							index = itemIndex++,
 							count = count
 						),
 						onClick = {
@@ -337,7 +358,7 @@ fun AccountSheet(
 				if (supportsChat) {
 					SegmentedListItem(
 						shapes = SegmentedListItemDefaults.segmentedShapes(
-							index = count - 1,
+							index = itemIndex++,
 							count = count
 						),
 						onClick = {
@@ -346,6 +367,23 @@ fun AccountSheet(
 						},
 						leadingContent = { Icon(Icons.Outlined.Forum, null) },
 						content = { Text(stringResource(R.string.title_chat)) }
+					)
+				}
+
+				if (showMusicFolderRow) {
+					val folderLabel = accountSettings.musicFolderName.ifBlank {
+						accountSettings.activeMusicFolderId()
+							?: stringResource(R.string.option_all_music_folders)
+					}
+					SegmentedListItem(
+						shapes = SegmentedListItemDefaults.segmentedShapes(
+							index = itemIndex++,
+							count = count
+						),
+						onClick = { showMusicFolderDialog = true },
+						leadingContent = { Icon(Icons.Outlined.Folder, null) },
+						content = { Text(stringResource(R.string.title_music_folder)) },
+						supportingContent = { Text(folderLabel) }
 					)
 				}
 			}
@@ -618,4 +656,10 @@ fun AccountSheet(
 			}
 		)
 	}
+
+	MusicFolderDialog(
+		presented = showMusicFolderDialog,
+		onDismissRequest = { showMusicFolderDialog = false },
+		initialFolders = folders.takeIf { it.isNotEmpty() }
+	)
 }

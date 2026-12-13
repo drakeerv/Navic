@@ -825,5 +825,8 @@
 	<string name="info_diagnostics_available_processors">Available processors</string>
 	<string name="option_disable_all_animations">Disable all animations</string>
 	<string name="option_description">Description</string>
+	<string name="title_music_folder">Music folder</string>
+	<string name="option_all_music_folders">All folders</string>
+	<string name="subtitle_remote_music_folder">Subsonic music folder to sync and browse</string>
 
 </resources>

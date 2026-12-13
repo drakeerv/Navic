@@ -76,7 +76,8 @@ class NavidromeMusicServerFactory(
 				}
 			),
 			baseUrl = baseUrl,
-			username = navidromeToken.username
+			username = navidromeToken.username,
+			musicFolderIdProvider = accountSettings::activeMusicFolderId
 		)
 	}
 

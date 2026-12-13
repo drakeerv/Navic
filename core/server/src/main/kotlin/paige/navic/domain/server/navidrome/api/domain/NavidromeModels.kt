@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonElement
 @Serializable
 data class NavidromeAlbum(
 	val id: String,
+	val libraryId: Int? = null,
 	val name: String? = null,
 	val albumArtistId: String? = null,
 	val albumArtist: String? = null,
@@ -42,6 +43,7 @@ data class NavidromeAlbum(
 @Serializable
 data class NavidromeSong(
 	val id: String,
+	val libraryId: Int? = null,
 	val title: String? = null,
 	val album: String? = null,
 	val albumId: String? = null,

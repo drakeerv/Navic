@@ -29,6 +29,7 @@ import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainArtistInfo
 import paige.navic.domain.model.DomainChatMessage
 import paige.navic.domain.model.DomainGenre
+import paige.navic.domain.model.DomainMusicFolder
 import paige.navic.domain.model.DomainPlaybackState
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainRadio
@@ -39,6 +40,7 @@ import paige.navic.domain.model.DomainUser
 import paige.navic.domain.model.ServerLyrics
 import paige.navic.domain.server.ChatServer
 import paige.navic.domain.server.InvalidCredentialsException
+import paige.navic.domain.server.MusicFolderServer
 import paige.navic.domain.server.MusicServer
 import paige.navic.domain.server.PlaybackStream
 import paige.navic.domain.server.RadioServer
@@ -57,11 +59,18 @@ import dev.zt64.subsonic.api.model.Playlist as ApiPlaylist
 class SubsonicMusicServer(
 	private val client: SubsonicClient,
 	private val username: String?,
-	private val tape: TapeJson? = null
-) : MusicServer, ScrobbleProvider, ChatServer, ShareServer, RadioServer {
+	private val tape: TapeJson? = null,
+	private val musicFolderIdProvider: () -> String? = { null }
+) : MusicServer, MusicFolderServer, ScrobbleProvider, ChatServer, ShareServer, RadioServer {
 	private companion object {
 		val SEMVER_REGEX = Regex("""^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)""")
 		const val ID3_SUPPORT = "v1.8.0"
+	}
+
+	private val subsonicJson = Json {
+		ignoreUnknownKeys = true
+		explicitNulls = false
+		encodeDefaults = true
 	}
 
 	private var features: Set<ServerFeature>? = null
@@ -161,6 +170,11 @@ class SubsonicMusicServer(
 		return user?.toDomainModel() ?: DomainUser(username = tokenUsername)
 	}
 
+	override suspend fun getMusicFolders(): List<DomainMusicFolder> =
+		call { client.getDirectories() }.map {
+			DomainMusicFolder(id = it.id.toString(), name = it.name)
+		}
+
 	override suspend fun getAlbums(
 		type: DomainAlbumListType,
 		size: Int,
@@ -170,18 +184,45 @@ class SubsonicMusicServer(
 		val typeParam = type.toApi().value
 		val endpoint = if (useID3) "getAlbumList2" else "getAlbumList"
 		val path = if (useID3) "albumList2" else "albumList"
+		val folderId = musicFolderIdProvider()
 
-		// only the plain alphabetical listing, the other types need extra params that the client
-		// already adds and duplicating them here would be a second place to get them wrong
-		if (type == DomainAlbumListType.AlphabeticalByName) {
-			tapeDecode(path, ListSerializer(Album.serializer())) {
-				client.rawBytes(
-					endpoint,
-					"type" to typeParam,
-					"size" to size.toString(),
-					"offset" to offset.toString()
-				)
-			}?.let { albums -> return albums.map { it.toDomainModel() } }
+		if (folderId != null || (tape != null && type == DomainAlbumListType.AlphabeticalByName)) {
+			val params = buildList {
+				add("type" to typeParam)
+				add("size" to size.toString())
+				add("offset" to offset.toString())
+				if (folderId != null) add("musicFolderId" to folderId)
+				when (type) {
+					is DomainAlbumListType.ByYear -> {
+						add("fromYear" to type.fromYear.toString())
+						add("toYear" to type.toYear.toString())
+					}
+
+					is DomainAlbumListType.ByGenre -> {
+						add("genre" to type.genre)
+					}
+
+					else -> Unit
+				}
+			}.toTypedArray()
+
+			val body = client.rawBytes(endpoint, *params)
+			tapeDecodeBytes(path, ListSerializer(Album.serializer()), body)?.let { albums ->
+				return albums.map { it.toDomainModel() }
+			}
+			if (folderId != null) {
+				return when (
+					val response = subsonicJson.decodeFromString(
+						SubsonicResponse.serializer(ListSerializer(Album.serializer())),
+						body.decodeToString()
+					)
+				) {
+					is SubsonicResponse.Success -> response.data.map { it.toDomainModel() }
+					is SubsonicResponse.Empty -> emptyList()
+					is SubsonicResponse.Error ->
+						throw response.error.code.toServerException(response.error.message)
+				}
+			}
 		}
 
 		return call {
@@ -205,13 +246,18 @@ class SubsonicMusicServer(
 		call { client.getSong(id) }.toDomainModel()
 
 	override suspend fun getArtists(): List<DomainArtist> {
+		val folderId = musicFolderIdProvider()
+		val params = buildList {
+			if (folderId != null) add("musicFolderId" to folderId)
+		}.toTypedArray()
+
 		tapeDecode("artists", Artists.serializer()) {
-			client.rawBytes("getArtists")
+			client.rawBytes("getArtists", *params)
 		}?.let { artists ->
 			return artists.index.flatMap { index -> index.artists }.map { it.toDomainModel() }
 		}
 
-		return call { client.getArtists() }
+		return call { client.getArtists(folder = folderId) }
 			.index
 			.flatMap { index -> index.artists }
 			.map { it.toDomainModel() }
@@ -260,14 +306,16 @@ class SubsonicMusicServer(
 			client.getSimilarSongs(id, count)
 		}.map { it.toDomainModel() }
 
-	override suspend fun search(query: String): DomainSearchResult =
-		call {
+	override suspend fun search(query: String): DomainSearchResult {
+		val folderId = musicFolderIdProvider()?.toIntOrNull()
+		return call {
 			if (supportsID3()) {
-				client.searchID3(query)
+				client.searchID3(query, musicFolderId = folderId)
 			} else {
-				client.search(query)
+				client.search(query, musicFolderId = folderId)
 			}
 		}.toDomainModel()
+	}
 
 	override suspend fun getLyrics(songId: String): ServerLyrics? =
 		call { client.getLyrics(songId) }.firstOrNull()?.toDomainModel()
@@ -490,19 +538,27 @@ class SubsonicMusicServer(
 		throw e.toServerException()
 	}
 
-	private inline fun <T> tapeDecode(
+	private fun <T> tapeDecodeBytes(
 		path: String,
 		deserializer: DeserializationStrategy<T>,
-		request: () -> ByteArray
+		body: ByteArray
 	): T? {
 		val tape = tape ?: return null
-		val body = request()
 
 		return try {
 			tape.decodeAtPath(deserializer, body, "subsonic-response.$path")
 		} catch (_: SerializationException) {
 			null
 		}
+	}
+
+	private inline fun <T> tapeDecode(
+		path: String,
+		deserializer: DeserializationStrategy<T>,
+		request: () -> ByteArray
+	): T? {
+		if (tape == null) return null
+		return tapeDecodeBytes(path, deserializer, request())
 	}
 
 	private fun SubsonicException.toServerException(): ServerException =

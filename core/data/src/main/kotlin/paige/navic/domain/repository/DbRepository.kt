@@ -49,6 +49,7 @@ import paige.navic.domain.server.MusicServer
 import paige.navic.domain.server.ServerException
 import paige.navic.domain.server.SyncProgressMessage
 import paige.navic.domain.server.SyncProgressStatus
+import paige.navic.preferences.AccountSettings
 import paige.navic.preferences.PreferenceManager
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
@@ -64,7 +65,8 @@ class DbRepository(
 	private val syncDao: SyncActionDao,
 	private val sessionManager: SessionManager,
 	private val artistMetadataProvider: ArtistMetadataProvider,
-	private val preferenceManager: PreferenceManager
+	private val preferenceManager: PreferenceManager,
+	private val accountSettings: AccountSettings
 ) {
 	private val syncWorkerCount = 8
 	private val bulkAlbumPageSize = 500
@@ -420,8 +422,15 @@ class DbRepository(
 			val existing = albumDao.getAlbumEntitiesByIds(page.map { it.id })
 				.associateBy { it.albumId }
 
+			val activeFolderId = accountSettings.activeMusicFolderId()
 			for (album in page) {
-				val entity = album.toEntity().keepAnnotations(existing[album.id])
+				val entity = album.toEntity().keepAnnotations(existing[album.id]).let {
+					if (it.musicFolderId == null && activeFolderId != null) {
+						it.copy(musicFolderId = activeFolderId)
+					} else {
+						it
+					}
+				}
 				albumBatch.add(entity)
 				validAlbumIds.add(entity.albumId)
 				persistedAlbumCount++
@@ -459,8 +468,15 @@ class DbRepository(
 			val existing = songDao.getSongAnnotations(page.map { it.id })
 				.associateBy { it.songId }
 
+			val activeFolderId = accountSettings.activeMusicFolderId()
 			for (song in page) {
-				val entity = song.toEntity().keepAnnotations(existing[song.id])
+				val entity = song.toEntity().keepAnnotations(existing[song.id]).let {
+					if (it.musicFolderId == null && activeFolderId != null) {
+						it.copy(musicFolderId = activeFolderId)
+					} else {
+						it
+					}
+				}
 				songBatch.add(entity)
 				validSongIds.add(entity.songId)
 
@@ -813,7 +829,15 @@ class DbRepository(
 				SyncProgressMessage.Indexing
 			)
 		)
-		val remoteArtists = server.getArtists().map { it.toEntity() }
+		val activeFolderId = accountSettings.activeMusicFolderId()
+		val remoteArtists = server.getArtists().map {
+			val entity = it.toEntity()
+			if (entity.musicFolderId == null && activeFolderId != null) {
+				entity.copy(musicFolderId = activeFolderId)
+			} else {
+				entity
+			}
+		}
 		val existingMap =
 			artistDao.getArtistsByIds(remoteArtists.map { it.artistId }).associateBy { it.artistId }
 		val artistsToInsert = remoteArtists.map { remote ->

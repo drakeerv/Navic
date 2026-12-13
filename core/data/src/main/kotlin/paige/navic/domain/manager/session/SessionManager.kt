@@ -24,6 +24,7 @@ import paige.navic.domain.server.ChatServer
 import paige.navic.domain.server.CommandFlowServer
 import paige.navic.domain.server.InvalidCredentialsException
 import paige.navic.domain.server.LibraryIndexer
+import paige.navic.domain.server.MusicFolderServer
 import paige.navic.domain.server.MusicProvider
 import paige.navic.domain.server.MusicProviderFactory
 import paige.navic.domain.server.MusicServer
@@ -115,6 +116,9 @@ class SessionManager(
 
 	val commandFlow: CommandFlowServer?
 		get() = provider as? CommandFlowServer
+
+	val musicFolders: MusicFolderServer?
+		get() = provider as? MusicFolderServer
 
 	init {
 		val account = accountStore.activeAccount

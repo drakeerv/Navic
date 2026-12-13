@@ -64,7 +64,8 @@ fun NavidromeAlbum.toDomain(songs: List<DomainSong> = emptyList()): DomainAlbum 
 			.map { [disc, title] ->
 				DomainDiscTitle(disc.toIntOrNull() ?: 1, title, coverArtId)
 			}
-			.sortedBy { it.disc }
+			.sortedBy { it.disc },
+		musicFolderId = libraryId?.takeIf { it > 0 }?.toString()
 	)
 }
 
@@ -144,7 +145,8 @@ fun NavidromeSong.toDomain(): DomainSong {
 		},
 		artists = artists,
 		albumArtists = albumArtists,
-		isExternal = false
+		isExternal = false,
+		musicFolderId = libraryId?.takeIf { it > 0 }?.toString()
 	)
 }
 

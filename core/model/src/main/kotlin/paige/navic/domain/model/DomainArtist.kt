@@ -31,5 +31,6 @@ data class DomainArtist(
 	val metadataFetchedAt: Long? = null,
 	val roles: List<String> = emptyList(),
 	val biography: String? = null,
-	val similarArtistIds: List<String> = emptyList()
+	val similarArtistIds: List<String> = emptyList(),
+	val musicFolderId: String? = null
 )

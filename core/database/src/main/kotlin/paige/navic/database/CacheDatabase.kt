@@ -56,7 +56,7 @@ import paige.navic.database.entity.SyncActionEntity
 const val CACHE_FORMAT_VERSION = 1
 
 @Database(
-	version = 42,
+	version = 43,
 	entities = [
 		AlbumEntity::class,
 		ArtistEntity::class,
@@ -100,7 +100,8 @@ const val CACHE_FORMAT_VERSION = 1
 		AutoMigration(from = 38, to = 39, spec = ArtistMetadataColumns::class),
 		AutoMigration(from = 39, to = 40),
 		AutoMigration(from = 40, to = 41, spec = ArtistBiographyColumns::class),
-		AutoMigration(from = 41, to = 42)
+		AutoMigration(from = 41, to = 42),
+		AutoMigration(from = 42, to = 43)
 	]
 )
 @ColumnTypeConverters(Converters::class)

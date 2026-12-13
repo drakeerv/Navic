@@ -48,9 +48,13 @@ class NavidromeClient(
 		start: Int,
 		end: Int,
 		sort: String = "name",
-		order: String = "ASC"
+		order: String = "ASC",
+		libraryId: String? = null
 	): List<NavidromeAlbum> = decode(
-		get("/api/album", page(start, end, sort, order)),
+		get(
+			"/api/album",
+			page(start, end, sort, order) + listOfNotNull(libraryId?.let { "library_id" to it })
+		),
 		ListSerializer(NavidromeAlbum.serializer())
 	)
 
@@ -66,9 +70,13 @@ class NavidromeClient(
 		start: Int,
 		end: Int,
 		sort: String = "album",
-		order: String = "ASC"
+		order: String = "ASC",
+		libraryId: String? = null
 	): List<NavidromeSong> = decode(
-		get("/api/song", page(start, end, sort, order)),
+		get(
+			"/api/song",
+			page(start, end, sort, order) + listOfNotNull(libraryId?.let { "library_id" to it })
+		),
 		ListSerializer(NavidromeSong.serializer())
 	)
 

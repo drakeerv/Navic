@@ -61,5 +61,6 @@ data class DomainSong(
 	val explicitStatus: DomainExplicitStatus,
 	override val artists: List<DomainSongArtist>,
 	override val albumArtists: List<DomainSongArtist>,
-	override val isExternal: Boolean = false
+	override val isExternal: Boolean = false,
+	val musicFolderId: String? = null
 ) : SongInfo

@@ -12,6 +12,7 @@ import paige.navic.domain.model.DomainShareItem
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.server.BulkLibraryServer
 import paige.navic.domain.server.ChatServer
+import paige.navic.domain.server.MusicFolderServer
 import paige.navic.domain.server.MusicServer
 import paige.navic.domain.server.PlaylistCoverServer
 import paige.navic.domain.server.RadioServer
@@ -30,8 +31,10 @@ class NavidromeMusicServer(
 	private val subsonicShares: ShareServer,
 	private val navidrome: NavidromeClient,
 	private val baseUrl: String,
-	private val username: String
+	private val username: String,
+	private val musicFolderIdProvider: () -> String? = { null }
 ) : MusicServer by delegate,
+	MusicFolderServer by (delegate as MusicFolderServer),
 	BulkLibraryServer,
 	ScrobbleProvider,
 	ShareServer,
@@ -79,10 +82,18 @@ class NavidromeMusicServer(
 	// the native api is the only bulk source, and the reason this wrapper exists:
 	// ~6 requests for the whole library instead of one getAlbum per album
 	override suspend fun getLibraryAlbumPage(offset: Int, size: Int): List<DomainAlbum> =
-		navidrome.albumPage(start = offset, end = offset + size).map { it.toDomain() }
+		navidrome.albumPage(
+			start = offset,
+			end = offset + size,
+			libraryId = musicFolderIdProvider()
+		).map { it.toDomain() }
 
 	override suspend fun getLibrarySongPage(offset: Int, size: Int): List<DomainSong> =
-		navidrome.songPage(start = offset, end = offset + size).map { it.toDomain() }
+		navidrome.songPage(
+			start = offset,
+			end = offset + size,
+			libraryId = musicFolderIdProvider()
+		).map { it.toDomain() }
 
 	override suspend fun getShares(): List<DomainShare> = subsonicShares.getShares()
 

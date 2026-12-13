@@ -7,7 +7,9 @@
 package paige.navic.domain.repository
 
 import androidx.paging.PagingData
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.QueueSong
 import paige.navic.database.entity.SyncActionType
@@ -21,6 +23,7 @@ import paige.navic.domain.model.DomainSongListType
 import paige.navic.domain.recommendation.LocalRecommender
 import paige.navic.domain.scrobble.ScrobbleService
 import paige.navic.domain.sync.SyncActionQueue
+import paige.navic.preferences.AccountSettings
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -30,7 +33,8 @@ class SongRepository(
 	private val syncManager: SyncActionQueue,
 	private val sessionManager: SessionManager,
 	private val scrobbleService: ScrobbleService,
-	private val localRecommender: LocalRecommender
+	private val localRecommender: LocalRecommender,
+	private val accountSettings: AccountSettings
 ) {
 	fun getAllStarredSongs(): Flow<List<QueueSong>> {
 		return songDao.getAllStarredSongsFlow()
@@ -71,12 +75,21 @@ class SongRepository(
 	): List<QueueSong> {
 		if (listType != DomainSongListType.Random) {
 			return songDao.getQueueSongsByQuery(
-				listType.toSqlQuery(reversed, filters, queueSongs = true)
+				listType.toSqlQuery(
+					reversed,
+					filters,
+					queueSongs = true,
+					musicFolderId = accountSettings.activeMusicFolderId()
+				)
 			)
 		}
 
 		val ids = songDao.getSongIdsByQuery(
-			listType.toSqlQuery(filters = filters, idsOnly = true)
+			listType.toSqlQuery(
+				filters = filters,
+				idsOnly = true,
+				musicFolderId = accountSettings.activeMusicFolderId()
+			)
 		).shuffled(Random(randomSeed))
 		val order = ids.withIndex().associate { [index, id] -> id to index }
 		return getQueueSongsByIds(ids).sortedBy { order[it.id] ?: Int.MAX_VALUE }
@@ -93,7 +106,8 @@ class SongRepository(
 			filters = filters,
 			queueSongs = true,
 			limit = 1,
-			randomOrder = shuffle
+			randomOrder = shuffle,
+			musicFolderId = accountSettings.activeMusicFolderId()
 		)
 	).firstOrNull()
 
@@ -106,27 +120,40 @@ class SongRepository(
 		excludeIds: List<String>
 	): QueueSong? = localRecommender.getRecommendationForSeeds(seedIds, excludeIds)
 
+	@OptIn(ExperimentalCoroutinesApi::class)
 	private fun getLocalData(
 		listType: DomainSongListType,
 		reversed: Boolean = false,
 		filters: Set<DomainFilter> = emptySet(),
 		randomSeed: Int? = null
-	): Flow<PagingData<DomainSong>> = createPagedFlow(
-		isRandom = (listType == DomainSongListType.Random),
-		getRandomIds = {
-			songDao.getSongIdsByQuery(
-				listType.toSqlQuery(
-					filters = filters,
-					idsOnly = true
-				)
+	): Flow<PagingData<DomainSong>> =
+		accountSettings.activeMusicFolderIdFlow.flatMapLatest { folderId ->
+			createPagedFlow(
+				isRandom = (listType == DomainSongListType.Random),
+				getRandomIds = {
+					songDao.getSongIdsByQuery(
+						listType.toSqlQuery(
+							filters = filters,
+							idsOnly = true,
+							musicFolderId = folderId
+						)
+					)
+				},
+				getEntityId = { it.songId },
+				fetchByIds = songDao::getSongsByIds,
+				getStandardQuery = {
+					songDao.getPagedSongsByQuery(
+						listType.toSqlQuery(
+							reversed,
+							filters,
+							musicFolderId = folderId
+						)
+					)
+				},
+				toDomain = { it.toDomainModel() },
+				randomSeed = randomSeed
 			)
-		},
-		getEntityId = { it.songId },
-		fetchByIds = songDao::getSongsByIds,
-		getStandardQuery = { songDao.getPagedSongsByQuery(listType.toSqlQuery(reversed, filters)) },
-		toDomain = { it.toDomainModel() },
-		randomSeed = randomSeed
-	)
+		}
 
 	private suspend fun refreshLocalData(
 		listType: DomainSongListType,

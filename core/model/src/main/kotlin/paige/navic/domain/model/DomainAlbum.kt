@@ -34,5 +34,6 @@ data class DomainAlbum(
 	val musicBrainzId: String?,
 	override val songs: List<DomainSong>,
 	val isExternal: Boolean = false,
-	val discTitles: List<DomainDiscTitle>
+	val discTitles: List<DomainDiscTitle>,
+	val musicFolderId: String? = null
 ) : DomainSongCollection

@@ -28,7 +28,8 @@ fun ArtistEntity.toDomainModel() = DomainArtist(
 	metadataFetchedAt = this.metadataFetchedAt,
 	roles = this.roles,
 	biography = this.biography,
-	similarArtistIds = this.similarArtistIds
+	similarArtistIds = this.similarArtistIds,
+	musicFolderId = this.musicFolderId
 )
 
 fun DomainArtist.toEntity() = ArtistEntity(
@@ -50,5 +51,6 @@ fun DomainArtist.toEntity() = ArtistEntity(
 	metadataFetchedAt = this.metadataFetchedAt,
 	roles = this.roles,
 	biography = this.biography,
-	similarArtistIds = this.similarArtistIds
+	similarArtistIds = this.similarArtistIds,
+	musicFolderId = this.musicFolderId
 )

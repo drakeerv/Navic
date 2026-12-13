@@ -7,7 +7,9 @@
 package paige.navic.domain.repository
 
 import androidx.paging.PagingData
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import paige.navic.database.dao.ArtistDao
 import paige.navic.database.dao.LetterCount
 import paige.navic.database.entity.SyncActionType
@@ -20,33 +22,48 @@ import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainArtistListType
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.sync.SyncActionQueue
+import paige.navic.preferences.AccountSettings
 import kotlin.time.Clock
 
 class ArtistRepository(
 	private val artistDao: ArtistDao,
 	private val syncManager: SyncActionQueue,
 	private val dbRepository: DbRepository,
-	private val sessionManager: SessionManager
+	private val sessionManager: SessionManager,
+	private val accountSettings: AccountSettings
 ) {
+	@OptIn(ExperimentalCoroutinesApi::class)
 	private fun getLocalData(
 		listType: DomainArtistListType,
 		filters: Set<DomainFilter> = emptySet(),
 		reversed: Boolean = false,
-	): Flow<PagingData<DomainArtist>> = createPagedFlow(
-		isRandom = (listType == DomainArtistListType.Random),
-		getRandomIds = {
-			artistDao.getArtistIdsByQuery(
-				listType.toSqlQuery(
-					filters = filters,
-					idsOnly = true
-				)
+	): Flow<PagingData<DomainArtist>> =
+		accountSettings.activeMusicFolderIdFlow.flatMapLatest { folderId ->
+			createPagedFlow(
+				isRandom = (listType == DomainArtistListType.Random),
+				getRandomIds = {
+					artistDao.getArtistIdsByQuery(
+						listType.toSqlQuery(
+							filters = filters,
+							idsOnly = true,
+							musicFolderId = folderId
+						)
+					)
+				},
+				getEntityId = { it.artistId },
+				fetchByIds = artistDao::getArtistsByIds,
+				getStandardQuery = {
+					artistDao.getArtistsByQuery(
+						listType.toSqlQuery(
+							reversed,
+							filters,
+							musicFolderId = folderId
+						)
+					)
+				},
+				toDomain = { it.toDomainModel() }
 			)
-		},
-		getEntityId = { it.artistId },
-		fetchByIds = artistDao::getArtistsByIds,
-		getStandardQuery = { artistDao.getArtistsByQuery(listType.toSqlQuery(reversed, filters)) },
-		toDomain = { it.toDomainModel() }
-	)
+		}
 
 	private suspend fun refreshLocalData(
 		listType: DomainArtistListType,
@@ -81,9 +98,17 @@ class ArtistRepository(
 		syncManager.enqueueAction(SyncActionType.UNSTAR, artistId)
 	}
 
+	@OptIn(ExperimentalCoroutinesApi::class)
 	fun getArtistLetterCounts(
 		filters: Set<DomainFilter> = emptySet()
 	): Flow<List<LetterCount>> {
-		return artistDao.getArtistLetterCounts(getArtistLetterCountsQuery(filters))
+		return accountSettings.activeMusicFolderIdFlow.flatMapLatest { folderId ->
+			artistDao.getArtistLetterCounts(
+				getArtistLetterCountsQuery(
+					filters,
+					musicFolderId = folderId
+				)
+			)
+		}
 	}
 }

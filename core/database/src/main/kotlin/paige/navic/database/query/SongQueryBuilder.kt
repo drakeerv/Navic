@@ -16,7 +16,8 @@ fun DomainSongListType.toSqlQuery(
 	idsOnly: Boolean = false,
 	queueSongs: Boolean = false,
 	limit: Int? = null,
-	randomOrder: Boolean = false
+	randomOrder: Boolean = false,
+	musicFolderId: String? = null
 ): RoomRawQuery {
 	val whereClauses = mutableListOf<String>()
 	val args = mutableListOf<Any>()
@@ -44,6 +45,11 @@ fun DomainSongListType.toSqlQuery(
 		whereClauses.add(
 			"songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED')",
 		)
+	}
+
+	if (musicFolderId != null) {
+		whereClauses.add("musicFolderId = ?")
+		args.add(musicFolderId)
 	}
 
 	val whereSql = if (whereClauses.isNotEmpty()) {

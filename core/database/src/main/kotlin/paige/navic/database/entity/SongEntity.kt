@@ -6,6 +6,7 @@
 
 package paige.navic.database.entity
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
@@ -64,5 +65,6 @@ data class SongEntity(
 	val explicitStatus: DomainExplicitStatus,
 	val artists: List<DomainSongArtist>,
 	val albumArtists: List<DomainSongArtist>,
-	val isExternal: Boolean
+	val isExternal: Boolean,
+	@ColumnInfo(defaultValue = "NULL") val musicFolderId: String? = null
 )

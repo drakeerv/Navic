@@ -6,7 +6,6 @@
 
 package paige.navic.database.entity
 
-import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
@@ -32,10 +31,10 @@ data class ArtistEntity(
 	val location: String? = null,
 	val bornYear: String? = null,
 	val yearsActive: String? = null,
-	@ColumnInfo(defaultValue = "''")
 	val genres: List<String> = emptyList(),
 	val metadataFetchedAt: Long? = null,
 	val roles: List<String> = emptyList(),
 	val biography: String? = null,
-	val similarArtistIds: List<String> = emptyList()
+	val similarArtistIds: List<String> = emptyList(),
+	val musicFolderId: String? = null
 )
