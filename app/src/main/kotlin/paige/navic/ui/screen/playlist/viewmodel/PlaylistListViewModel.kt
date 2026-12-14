@@ -16,12 +16,15 @@ import kotlinx.coroutines.launch
 import paige.navic.R
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.domain.model.DomainPlaylistListType
+import paige.navic.domain.model.settings.OfflineFilterMode
 import paige.navic.domain.model.toBitmask
 import paige.navic.domain.model.toDomainFilters
+import paige.navic.domain.model.withOfflineMode
 import paige.navic.domain.repository.PlaylistRepository
 import paige.navic.domain.server.ServerType
 import paige.navic.domain.server.local.NavicM3uPlaylistPersistence
@@ -32,23 +35,41 @@ import paige.navic.ui.viewmodel.SelectableViewModel
 class PlaylistListViewModel(
 	initialListType: DomainPlaylistListType? = null,
 	initialFilters: Set<DomainFilter>? = null,
+	private val viewKey: String,
 	private val repository: PlaylistRepository,
 	private val sessionManager: SessionManager,
 	private val preferenceManager: PreferenceManager,
 	private val m3uPlaylistPersistence: NavicM3uPlaylistPersistence,
+	private val reachability: ReachabilityFlow,
 	private val snackBarManager: SnackBarManager
 ) : SelectableViewModel<DomainPlaylist>(snackBarManager) {
 
+	private val defaultSort = initialListType ?: preferenceManager.playlistSortType
+
 	val selectedSorting: StateFlow<DomainPlaylistListType>
-		field = MutableStateFlow(initialListType ?: preferenceManager.playlistSortType)
+		field = MutableStateFlow(
+			runCatching {
+				DomainPlaylistListType.valueOf(
+					preferenceManager.viewString("$viewKey.sort", defaultSort.name)
+				)
+			}.getOrDefault(defaultSort)
+		)
 
 	val selectedReversed: StateFlow<Boolean>
-		field = MutableStateFlow(preferenceManager.playlistSortReversed)
+		field = MutableStateFlow(
+			preferenceManager.viewBoolean(
+				"$viewKey.reversed",
+				preferenceManager.playlistSortReversed
+			)
+		)
+
+	private var userFilters = preferenceManager.viewInt(
+		"$viewKey.filters",
+		(initialFilters ?: preferenceManager.playlistFilters.toDomainFilters()).toBitmask()
+	).toDomainFilters()
 
 	val selectedFilters: StateFlow<Set<DomainFilter>>
-		field = MutableStateFlow(
-			initialFilters ?: preferenceManager.playlistFilters.toDomainFilters()
-		)
+		field = MutableStateFlow(userFilters)
 
 	val gridState = LazyGridState()
 	val canImportM3u: Boolean
@@ -63,11 +84,17 @@ class PlaylistListViewModel(
 				)
 			}
 		}
+		viewModelScope.launch {
+			reachability.offlineFilterMode.collect { mode ->
+				selectedFilters.value = userFilters.withOfflineMode(mode)
+				refreshPlaylists(false)
+			}
+		}
 	}
 
 	fun refreshPlaylists(fullRefresh: Boolean) = launch {
 		items = repository.getPlaylists(
-			fullRefresh,
+			fullRefresh && reachability.isReachable.value,
 			selectedSorting.value,
 			selectedReversed.value,
 			selectedFilters.value
@@ -83,25 +110,34 @@ class PlaylistListViewModel(
 
 	fun setSorting(sorting: DomainPlaylistListType) {
 		selectedSorting.value = sorting
-		preferenceManager.playlistSortType = sorting
+		preferenceManager.setViewString("$viewKey.sort", sorting.name)
 		refreshPlaylists(false)
 	}
 
 	fun setReversed(reversed: Boolean) {
 		selectedReversed.value = reversed
-		preferenceManager.playlistSortReversed = reversed
+		preferenceManager.setViewBoolean("$viewKey.reversed", reversed)
 		refreshPlaylists(false)
 	}
 
 	fun toggleFilter(filter: DomainFilter) {
-		val current = selectedFilters.value
-		val newFilters = if (current.contains(filter)) {
-			current - filter
-		} else {
-			current + filter
+		if (filter == DomainFilter.Downloaded &&
+			reachability.offlineFilterMode.value != OfflineFilterMode.Online
+		) {
+			reachability.setOfflineFullLibrary(
+				reachability.offlineFilterMode.value == OfflineFilterMode.DownloadsOnly
+			)
+			return
 		}
-		selectedFilters.value = newFilters
-		preferenceManager.playlistFilters = newFilters.toBitmask()
+
+		val newFilters = if (userFilters.contains(filter)) {
+			userFilters - filter
+		} else {
+			userFilters + filter
+		}
+		userFilters = newFilters
+		selectedFilters.value = newFilters.withOfflineMode(reachability.offlineFilterMode.value)
+		preferenceManager.setViewInt("$viewKey.filters", newFilters.toBitmask())
 		refreshPlaylists(false)
 	}
 

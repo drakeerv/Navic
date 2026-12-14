@@ -24,6 +24,7 @@ import paige.navic.R
 import paige.navic.core.common.util.Logger
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainAlbumInfo
@@ -56,6 +57,7 @@ class CollectionDetailViewModel(
 	private val albumRepository: AlbumRepository,
 	private val playlistRepository: PlaylistRepository,
 	private val sessionManager: SessionManager,
+	private val reachability: ReachabilityFlow,
 	private val snackBarManager: SnackBarManager
 ) : AsyncViewModel<CollectionViewState>(snackBarManager = snackBarManager) {
 
@@ -105,9 +107,13 @@ class CollectionDetailViewModel(
 				fullRefresh = true
 			}
 			val collection = repository.getCollection(fullRefresh, collectionId)
-			val isCoverAbsent = runCatching {
-				sessionManager.playlistCovers?.isImageAbsent(playlistId = collectionId)
-			}.getOrNull() ?: false
+			val isCoverAbsent = if (reachability.isReachable.value) {
+				runCatching {
+					sessionManager.playlistCovers?.isImageAbsent(playlistId = collectionId)
+				}.getOrNull() ?: false
+			} else {
+				false
+			}
 
 			val isStarred = when (collection) {
 				is DomainAlbum -> albumRepository.isAlbumStarred(collection.id)

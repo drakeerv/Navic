@@ -33,6 +33,7 @@ import paige.navic.domain.model.state.UiState
 import paige.navic.domain.repository.SongRepository
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.layout.RootBottomBarSpace
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.album.viewmodel.AlbumListViewModel
 import paige.navic.ui.screen.artist.viewmodel.ArtistListViewModel
 import paige.navic.ui.screen.library.dialog.LibraryDialog
@@ -46,11 +47,12 @@ import paige.navic.ui.screen.starred.component.StarredScreenContent
 @Composable
 fun StarredScreen() {
 	val songsViewModel = koinViewModel<SongListViewModel>(
-		key = "starredSongs",
+		key = ViewKeys.STARRED_SONG_LIST,
 		parameters = {
 			parametersOf(
 				DomainSongListType.FrequentlyPlayed,
-				setOf(DomainFilter.Starred)
+				setOf(DomainFilter.Starred),
+				ViewKeys.STARRED_SONG_LIST
 			)
 		}
 	)
@@ -58,10 +60,12 @@ fun StarredScreen() {
 	val songsLazyItems = songsState.data?.items?.collectAsLazyPagingItems()
 
 	val albumsViewModel = koinViewModel<AlbumListViewModel>(
+		key = ViewKeys.STARRED_ALBUM_LIST,
 		parameters = {
 			parametersOf(
 				DomainAlbumListType.AlphabeticalByArtist,
-				setOf(DomainFilter.Starred)
+				setOf(DomainFilter.Starred),
+				ViewKeys.STARRED_ALBUM_LIST
 			)
 		}
 	)
@@ -69,10 +73,12 @@ fun StarredScreen() {
 	val albumsLazyItems = albumsState.data?.items?.collectAsLazyPagingItems()
 
 	val playlistsViewModel = koinViewModel<PlaylistListViewModel>(
+		key = ViewKeys.STARRED_PLAYLIST_LIST,
 		parameters = {
 			parametersOf(
 				DomainPlaylistListType.Name,
-				setOf(DomainFilter.Starred)
+				setOf(DomainFilter.Starred),
+				ViewKeys.STARRED_PLAYLIST_LIST
 			)
 		}
 	)
@@ -80,10 +86,12 @@ fun StarredScreen() {
 	val playlistsLazyItems = playlistsState.data?.items?.collectAsLazyPagingItems()
 
 	val artistsViewModel = koinViewModel<ArtistListViewModel>(
+		key = ViewKeys.STARRED_ARTIST_LIST,
 		parameters = {
 			parametersOf(
 				DomainArtistListType.AlphabeticalByName,
-				setOf(DomainFilter.Starred)
+				setOf(DomainFilter.Starred),
+				ViewKeys.STARRED_ARTIST_LIST
 			)
 		}
 	)

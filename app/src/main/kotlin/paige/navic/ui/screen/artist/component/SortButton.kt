@@ -20,6 +20,7 @@ import paige.navic.ui.component.sheet.SortSheet
 @Composable
 fun ArtistListScreenSortButton(
 	nested: Boolean,
+	active: Boolean,
 	selectedSorting: DomainArtistListType,
 	onSetSorting: (DomainArtistListType) -> Unit,
 	selectedViewMode: ListViewMode,
@@ -33,7 +34,7 @@ fun ArtistListScreenSortButton(
 			DomainArtistListType.Random
 		)
 	}
-	SortMenuButton(nested) { onDismissRequest ->
+	SortMenuButton(nested, active) { onDismissRequest ->
 		SortSheet(
 			entries = entries,
 			selectedSorting = selectedSorting,

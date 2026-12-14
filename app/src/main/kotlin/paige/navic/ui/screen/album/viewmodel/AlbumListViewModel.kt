@@ -16,12 +16,15 @@ import kotlinx.coroutines.launch
 import paige.navic.database.dao.LetterCount
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainFilter
+import paige.navic.domain.model.settings.OfflineFilterMode
 import paige.navic.domain.model.toBitmask
 import paige.navic.domain.model.toDomainFilters
+import paige.navic.domain.model.withOfflineMode
 import paige.navic.domain.repository.AlbumRepository
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.viewmodel.SelectableViewModel
@@ -29,21 +32,36 @@ import paige.navic.ui.viewmodel.SelectableViewModel
 class AlbumListViewModel(
 	initialListType: DomainAlbumListType? = null,
 	initialFilters: Set<DomainFilter>? = null,
+	private val viewKey: String,
 	private val repository: AlbumRepository,
 	private val sessionManager: SessionManager,
 	private val preferenceManager: PreferenceManager,
+	private val reachability: ReachabilityFlow,
 	snackBarManager: SnackBarManager
 ) : SelectableViewModel<DomainAlbum>(snackBarManager) {
+	private val defaultSort = initialListType ?: preferenceManager.albumSortType
+
 	val listType: StateFlow<DomainAlbumListType>
-		field = MutableStateFlow(initialListType ?: preferenceManager.albumSortType)
+		field = MutableStateFlow(
+			preferenceManager.viewValue(
+				"$viewKey.sort",
+				defaultSort,
+				DomainAlbumListType.serializer()
+			)
+		)
 
 	val selectedReversed: StateFlow<Boolean>
-		field = MutableStateFlow(preferenceManager.albumSortReversed)
+		field = MutableStateFlow(
+			preferenceManager.viewBoolean("$viewKey.reversed", preferenceManager.albumSortReversed)
+		)
+
+	private var userFilters = preferenceManager.viewInt(
+		"$viewKey.filters",
+		(initialFilters ?: preferenceManager.albumFilters.toDomainFilters()).toBitmask()
+	).toDomainFilters()
 
 	val selectedFilters: StateFlow<Set<DomainFilter>>
-		field = MutableStateFlow(
-			initialFilters ?: preferenceManager.albumFilters.toDomainFilters()
-		)
+		field = MutableStateFlow(userFilters)
 
 	val letterCounts: StateFlow<List<LetterCount>>
 		field = MutableStateFlow(emptyList())
@@ -60,11 +78,18 @@ class AlbumListViewModel(
 				)
 			}
 		}
+		launch {
+			reachability.offlineFilterMode.collect { mode ->
+				selectedFilters.value = userFilters.withOfflineMode(mode)
+				refreshAlbums(false)
+			}
+		}
 	}
 
 	fun refreshAlbums(fullRefresh: Boolean) = launch {
 		items = repository.getAlbums(
-			fullRefresh, listType.value,
+			fullRefresh && reachability.isReachable.value,
+			listType.value,
 			selectedReversed.value,
 			selectedFilters.value
 		).cachedIn(viewModelScope)
@@ -92,25 +117,38 @@ class AlbumListViewModel(
 
 	fun setListType(newListType: DomainAlbumListType) {
 		listType.value = newListType
-		preferenceManager.albumSortType = newListType
+		preferenceManager.setViewValue(
+			"$viewKey.sort",
+			newListType,
+			DomainAlbumListType.serializer()
+		)
 		refreshAlbums(false)
 	}
 
 	fun setReversed(reversed: Boolean) {
 		selectedReversed.value = reversed
-		preferenceManager.albumSortReversed = reversed
+		preferenceManager.setViewBoolean("$viewKey.reversed", reversed)
 		refreshAlbums(false)
 	}
 
 	fun toggleFilter(filter: DomainFilter) {
-		val current = selectedFilters.value
-		val newFilters = if (current.contains(filter)) {
-			current - filter
-		} else {
-			current + filter
+		if (filter == DomainFilter.Downloaded &&
+			reachability.offlineFilterMode.value != OfflineFilterMode.Online
+		) {
+			reachability.setOfflineFullLibrary(
+				reachability.offlineFilterMode.value == OfflineFilterMode.DownloadsOnly
+			)
+			return
 		}
-		selectedFilters.value = newFilters
-		preferenceManager.albumFilters = newFilters.toBitmask()
+
+		val newFilters = if (userFilters.contains(filter)) {
+			userFilters - filter
+		} else {
+			userFilters + filter
+		}
+		userFilters = newFilters
+		selectedFilters.value = newFilters.withOfflineMode(reachability.offlineFilterMode.value)
+		preferenceManager.setViewInt("$viewKey.filters", newFilters.toBitmask())
 		refreshAlbums(false)
 	}
 }

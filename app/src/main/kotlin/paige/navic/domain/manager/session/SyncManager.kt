@@ -35,6 +35,7 @@ import paige.navic.database.dao.PendingScrobbleDao
 import paige.navic.database.dao.SyncActionDao
 import paige.navic.database.entity.SyncActionEntity
 import paige.navic.database.entity.SyncActionType
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.server.EntitySyncStatus
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.domain.work.ArtistMetadataWorker
@@ -90,6 +91,7 @@ class SyncManager(
 	private val sessionManager: SessionManager,
 	private val preferenceManager: PreferenceManager,
 	private val accountSettings: AccountSettings,
+	private val reachability: ReachabilityFlow,
 ) : SyncActionQueue {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 	private val workManager = WorkManager.getInstance(context)
@@ -149,6 +151,17 @@ class SyncManager(
 					schedulePendingActions()
 				}
 		}
+
+		scope.launch {
+			reachability.isReachable.collect { reachable ->
+				if (reachable) {
+					startPeriodicSync()
+					schedulePendingActions()
+				} else {
+					stopPeriodicSync()
+				}
+			}
+		}
 	}
 
 	private fun selectSyncWork(
@@ -177,6 +190,7 @@ class SyncManager(
 
 	fun startPeriodicSync(syncImmediately: Boolean = true) {
 		if (sessionManager.sessionState.value !is SessionState.Authenticated) return
+		if (!reachability.isReachable.value) return
 
 		reschedulePeriodicWork()
 		schedulePeriodicMetadataFetch()
@@ -205,6 +219,7 @@ class SyncManager(
 	}
 
 	fun reschedulePeriodicWork() {
+		if (!reachability.isReachable.value) return
 		Logger.i("SyncManager", "Rescheduling periodic sync")
 
 		val request =
@@ -263,6 +278,7 @@ class SyncManager(
 
 	fun triggerManualSync() {
 		if (sessionManager.sessionState.value !is SessionState.Authenticated) return
+		if (!reachability.isReachable.value) return
 
 		reschedulePeriodicWork()
 		accountSettings.lastFullSyncTime = 0
@@ -337,6 +353,7 @@ class SyncManager(
 	override fun schedule() = scheduleActionWorker()
 
 	private fun scheduleActionWorker() {
+		if (!reachability.isReachable.value) return
 		val request = OneTimeWorkRequestBuilder<SyncActionWorker>()
 			.setConstraints(networkConstraints())
 			.setBackoffCriteria(

@@ -13,4 +13,5 @@ interface PlaybackNotifier {
 	fun instantMixFailed()
 	fun instantMixEmpty()
 	fun playbackFailed(reason: String?)
+	fun notAvailableOffline()
 }

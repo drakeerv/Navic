@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import paige.navic.core.common.util.Logger
 import paige.navic.domain.manager.runtime.StorageManager
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.settings.CoverArtQuality
 import paige.navic.preferences.PreferenceManager
 import java.io.File
@@ -19,7 +20,8 @@ import kotlin.math.abs
 class CoverArtCache(
 	private val storageManager: StorageManager,
 	private val sessionManager: SessionManager,
-	private val preferenceManager: PreferenceManager
+	private val preferenceManager: PreferenceManager,
+	private val reachability: ReachabilityFlow
 ) {
 	fun file(coverId: String, size: Int? = null): File? {
 		val requestedBucket = bucket(size)
@@ -31,6 +33,7 @@ class CoverArtCache(
 		val bucket = bucket(size)
 		val cached = storageManager.getCoverArtFile(coverId, bucket)
 		if (cached != null && !cached.isStale()) return@withContext cached
+		if (!reachability.isReachable.value) return@withContext cached
 
 		val bytes = runCatching {
 			sessionManager.provider.getCoverArt(

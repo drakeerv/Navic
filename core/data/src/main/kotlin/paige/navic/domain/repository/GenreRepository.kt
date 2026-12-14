@@ -16,6 +16,7 @@ import paige.navic.database.dao.GenreDao
 import paige.navic.database.mapper.toDomainModel
 import paige.navic.database.query.toGenreSqlQuery
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.DomainGenre
 
 class GenreRepository(
@@ -23,29 +24,34 @@ class GenreRepository(
 	private val dbRepository: DbRepository,
 	private val sessionManager: SessionManager
 ) {
-	private fun getLocalData(): Flow<PagingData<DomainGenre>> {
+	private fun getLocalData(
+		filters: Set<DomainFilter> = emptySet()
+	): Flow<PagingData<DomainGenre>> {
 		return Pager(
 			config = PagingConfig(
 				pageSize = 20,
 				maxSize = 100
 			),
 			pagingSourceFactory = {
-				genreDao.getGenresByQuery(toGenreSqlQuery())
+				genreDao.getGenresByQuery(toGenreSqlQuery(filters))
 			}
 		).flow.map { data -> data.map { it.toDomainModel() } }
 	}
 
-	private suspend fun refreshLocalData(): Flow<PagingData<DomainGenre>> {
+	private suspend fun refreshLocalData(
+		filters: Set<DomainFilter> = emptySet()
+	): Flow<PagingData<DomainGenre>> {
 		if (sessionManager.server != null) dbRepository.syncGenres().collectOrThrow()
-		return getLocalData()
+		return getLocalData(filters)
 	}
 
 	suspend fun getGenres(
-		fullRefresh: Boolean
+		fullRefresh: Boolean,
+		filters: Set<DomainFilter> = emptySet()
 	): Flow<PagingData<DomainGenre>> {
-		val localData = getLocalData()
+		val localData = getLocalData(filters)
 		return if (fullRefresh) {
-			refreshLocalData()
+			refreshLocalData(filters)
 		} else {
 			localData
 		}

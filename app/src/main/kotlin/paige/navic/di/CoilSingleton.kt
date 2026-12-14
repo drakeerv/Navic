@@ -21,13 +21,16 @@ import coil3.request.crossfade
 import coil3.serviceLoaderEnabled
 import coil3.size.Dimension
 import okhttp3.OkHttpClient
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.media.CoverArtCache
 import paige.navic.util.network.buildKtorClient
+import java.io.IOException
 import kotlin.math.abs
 
 class CoilSingleton(
 	private val context: Context,
 	private val coverArtCache: CoverArtCache,
+	private val reachability: ReachabilityFlow,
 	okHttpClient: OkHttpClient
 ) {
 	private var sharedDiskCache: DiskCache? = null
@@ -118,6 +121,18 @@ class CoilSingleton(
 	private val sizeInterceptor = SizeInterceptor()
 	private val localCoverInterceptor = LocalCoverInterceptor()
 
+	private inner class OfflineNetworkInterceptor : Interceptor {
+		override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
+			val data = chain.request.data
+			val remote = data is String &&
+				(data.startsWith("http://") || data.startsWith("https://"))
+			if (!remote || reachability.isReachable.value) return chain.proceed()
+			throw IOException("Offline")
+		}
+	}
+
+	private val offlineNetworkInterceptor = OfflineNetworkInterceptor()
+
 	val coilImageLoader: ImageLoader by lazy { getImageLoader() }
 	val staticCoilImageLoader: ImageLoader by lazy { getStaticImageLoader() }
 
@@ -144,6 +159,7 @@ class CoilSingleton(
 				add(networkFetcher)
 				add(localCoverInterceptor)
 				add(sizeInterceptor)
+				add(offlineNetworkInterceptor)
 			}
 			.diskCache { getDiskCache() }
 			.memoryCache { getMemoryCache() }
@@ -163,6 +179,7 @@ class CoilSingleton(
 				add(networkFetcher)
 				add(localCoverInterceptor)
 				add(sizeInterceptor)
+				add(offlineNetworkInterceptor)
 			}
 			.diskCache { getDiskCache() }
 			.memoryCache { getMemoryCache() }

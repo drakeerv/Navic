@@ -47,6 +47,7 @@ import paige.navic.domain.manager.playback.AudioGainManager
 import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainExplicitStatus
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.DomainSongArtist
@@ -88,6 +89,7 @@ class ExoControllerHandler(
 	private val queueRepository: QueueRepository,
 	private val castController: CastController,
 	private val notifier: PlaybackNotifier,
+	private val reachability: ReachabilityFlow,
 	private val requestAutoFill: () -> Unit,
 	private val isRestoring: () -> Boolean,
 	private val isQueueLoading: () -> Boolean
@@ -492,7 +494,11 @@ class ExoControllerHandler(
 
 	override fun onPlayerError(error: PlaybackException) {
 		Logger.e(TAG, "playback failed", error)
-		notifier.playbackFailed(error.cause?.localizedMessage ?: error.localizedMessage)
+		if (!reachability.isReachable.value) {
+			notifier.notAvailableOffline()
+		} else {
+			notifier.playbackFailed(error.cause?.localizedMessage ?: error.localizedMessage)
+		}
 	}
 
 	override fun onMediaItemTransition(

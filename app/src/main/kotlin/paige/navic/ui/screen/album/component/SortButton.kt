@@ -19,6 +19,7 @@ import paige.navic.ui.util.label
 @Composable
 fun AlbumListScreenSortButton(
 	nested: Boolean,
+	active: Boolean,
 	selectedSorting: DomainAlbumListType,
 	onSetSorting: (DomainAlbumListType) -> Unit,
 	selectedReversed: Boolean,
@@ -40,7 +41,7 @@ fun AlbumListScreenSortButton(
 			DomainAlbumListType.Year
 		)
 	}
-	SortMenuButton(nested) { onDismissRequest ->
+	SortMenuButton(nested, active) { onDismissRequest ->
 		SortSheet(
 			entries = entries,
 			selectedSorting = selectedSorting,

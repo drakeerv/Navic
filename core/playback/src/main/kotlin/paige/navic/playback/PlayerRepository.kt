@@ -39,6 +39,7 @@ import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainExplicitStatus
 import paige.navic.domain.model.DomainRadio
@@ -76,6 +77,7 @@ class PlayerRepository(
 	private val notifier: PlaybackNotifier,
 	private val streamCacheManager: StreamCacheManager,
 	private val connectivityManager: ConnectivityManager,
+	private val reachability: ReachabilityFlow,
 	private val playbackThread: PlaybackThread,
 	val castController: CastController,
 	private val sessionToken: SessionToken,
@@ -92,6 +94,15 @@ class PlayerRepository(
 
 	val isCasting: Boolean
 		get() = castController.isCasting
+
+	private val isOffline: Boolean
+		get() = sessionManager.indexer == null && !reachability.isReachable.value
+
+	private fun QueueSong.isPlayableOffline(): Boolean =
+		downloadManager.downloadedSongs.value.containsKey(id)
+
+	private fun List<QueueSong>.playableOffline(): List<QueueSong> =
+		if (isOffline) filter { it.isPlayableOffline() } else this
 
 	fun shouldConfirmQueueReplace(): Boolean =
 		queueRepository.state.value.size > 0 && uiState.value.isQueueModified
@@ -163,17 +174,25 @@ class PlayerRepository(
 			return
 		}
 
-		val index = startIndex.coerceIn(0, songs.size - 1)
-		val seed = songs[index]
+		val startIndexSafe = startIndex.coerceIn(0, songs.size - 1)
+		val playable = songs.playableOffline()
+		if (playable.isEmpty()) {
+			notifier.notAvailableOffline()
+			return
+		}
+
+		val index = playable.indexOfFirst { it.id == songs[startIndexSafe].id }
+			.takeIf { it >= 0 } ?: 0
+		val seed = playable[index]
 		// the lazy seed-then-prepend flow makes the media session see an
 		// inconsistent timeline while a cast player is attached, so batch it
 		if (castController.isCasting) {
-			playNowInternal(songs, index)
+			playNowInternal(playable, index)
 			return
 		}
 		val token = startImmediate(seed)
-		if (songs.size > 1) {
-			completeLazyQueue(token, songs, seed.id)
+		if (playable.size > 1) {
+			completeLazyQueue(token, playable, seed.id)
 		}
 	}
 
@@ -207,6 +226,7 @@ class PlayerRepository(
 
 	fun playNowImmediate(song: QueueSong, force: Boolean = false): Long {
 		if (!force && shouldConfirmQueueReplace()) return -1L
+		if (isOffline && !song.isPlayableOffline()) return -1L
 		return startImmediate(song)
 	}
 
@@ -287,6 +307,7 @@ class PlayerRepository(
 
 	fun checkAndAutoFillQueue() {
 		if (!preferenceManager.autoFillQueue) return
+		if (isOffline) return
 		if (isAutoFillingQueue) return
 
 		val queue = queueRepository.state.value
@@ -480,6 +501,7 @@ class PlayerRepository(
 					queueRepository = queueRepository,
 					castController = castController,
 					notifier = notifier,
+					reachability = reachability,
 					requestAutoFill = ::checkAndAutoFillQueue,
 					isRestoring = { isRestoring },
 					isQueueLoading = { isQueueLoading }
@@ -494,6 +516,10 @@ class PlayerRepository(
 	}
 
 	fun addToQueueSingle(song: QueueSong, notify: Boolean = true) = launch {
+		if (isOffline && !song.isPlayableOffline()) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
 		controller?.addMediaItem(song.toMediaItem(application))
 		markQueueModified(true)
 		if (notify) notifier.addedToQueue()
@@ -520,8 +546,18 @@ class PlayerRepository(
 		notify: Boolean,
 		isUserAction: Boolean = true
 	) {
-		val items = withContext(Dispatchers.Default) { songs.map { it.toMediaItem(application) } }
-		queueRepository.rememberSongs(songs)
+		if (songs.isEmpty()) return
+
+		val playable = songs.playableOffline()
+		if (playable.isEmpty()) {
+			if (isUserAction) notifier.notAvailableOffline()
+			return
+		}
+
+		val items = withContext(Dispatchers.Default) {
+			playable.map { it.toMediaItem(application) }
+		}
+		queueRepository.rememberSongs(playable)
 		controller?.addMediaItems(items)
 		if (isUserAction) markQueueModified(true)
 		if (notify) notifier.addedToQueue()
@@ -653,6 +689,10 @@ class PlayerRepository(
 
 	fun playNextSingle(song: QueueSong) = launch {
 		val player = controller ?: return@launch
+		if (isOffline && !song.isPlayableOffline()) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
 		val item = song.toMediaItem(application)
 
 		val insertAt = player.nextInsertIndex()
@@ -664,20 +704,27 @@ class PlayerRepository(
 	}
 
 	fun playNext(collection: DomainSongCollection) = launch {
-		val [items, songs] = withContext(Dispatchers.Default) {
+		val songs = withContext(Dispatchers.Default) {
 			val collectionSongs =
 				if (collection is DomainAlbum) collection.songs.sortedWith(
 					compareBy(
 						{ it.discNumber },
 						{ it.trackNumber }
 					)) else collection.songs
-			val newCollection = collectionSongs.map { it.toQueueSong() }
-			newCollection.map { it.toMediaItem(application) } to newCollection
+			collectionSongs.map { it.toQueueSong() }
+		}
+		val playable = songs.playableOffline()
+		if (playable.isEmpty()) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
+		val items = withContext(Dispatchers.Default) {
+			playable.map { it.toMediaItem(application) }
 		}
 		val player = controller ?: return@launch
 		val insertAt = player.nextInsertIndex()
 
-		queueRepository.rememberSongs(songs)
+		queueRepository.rememberSongs(playable)
 		player.addMediaItems(insertAt, items)
 		markQueueModified(true)
 		notifier.playNext()
@@ -685,11 +732,18 @@ class PlayerRepository(
 
 	fun playNext(songs: List<QueueSong>) = launch {
 		if (songs.isEmpty()) return@launch
+		val playable = songs.playableOffline()
+		if (playable.isEmpty()) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
 		val player = controller ?: return@launch
-		val items = withContext(Dispatchers.Default) { songs.map { it.toMediaItem(application) } }
+		val items = withContext(Dispatchers.Default) {
+			playable.map { it.toMediaItem(application) }
+		}
 		val insertAt = player.nextInsertIndex()
 
-		queueRepository.rememberSongs(songs)
+		queueRepository.rememberSongs(playable)
 		player.addMediaItems(insertAt, items)
 		markQueueModified(true)
 		notifier.playNext()
@@ -716,6 +770,10 @@ class PlayerRepository(
 	}
 
 	fun playInstantMix(seed: QueueSong, force: Boolean = false) = this@PlayerRepository.launch {
+		if (isOffline) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
 		if (!force && shouldConfirmQueueReplace()) {
 			_pendingReplaceAction.value = PendingQueueReplaceAction.InstantMix(seed)
 			return@launch
@@ -736,6 +794,10 @@ class PlayerRepository(
 	}
 
 	fun playRadio(radio: DomainRadio, force: Boolean = false) = launch {
+		if (isOffline) {
+			notifier.notAvailableOffline()
+			return@launch
+		}
 		if (!force && shouldConfirmQueueReplace()) {
 			_pendingReplaceAction.value = PendingQueueReplaceAction.Radio(radio)
 			return@launch

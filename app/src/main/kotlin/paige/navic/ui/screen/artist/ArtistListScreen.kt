@@ -42,6 +42,7 @@ import paige.navic.ui.component.common.CoverArtPlaceholderIcon
 import paige.navic.ui.component.layout.ArtGridItem
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.artist.component.ArtistListScreenContent
 import paige.navic.ui.screen.artist.component.ArtistListScreenSortButton
 import paige.navic.ui.screen.artist.viewmodel.ArtistListViewModel
@@ -59,9 +60,11 @@ fun ArtistListScreen(
 	val preferenceManager = koinInject<PreferenceManager>()
 	val selectedViewMode = preferenceManager.artistListViewMode
 
+	val viewKey = ViewKeys.artistList(nested, listType)
+
 	val viewModel = koinViewModel<ArtistListViewModel>(
-		key = listType.toString(),
-		parameters = { parametersOf(listType) },
+		key = viewKey,
+		parameters = { parametersOf(listType, viewKey) },
 		viewModelStoreOwner = if (nested) {
 			LocalViewModelStoreOwner.current!!
 		} else {
@@ -84,6 +87,7 @@ fun ArtistListScreen(
 	val actions: @Composable RowScope.() -> Unit = {
 		ArtistListScreenSortButton(
 			nested = nested,
+			active = selectedFilters.isNotEmpty(),
 			selectedSorting = selectedSorting,
 			onSetSorting = { viewModel.setListType(it) },
 			selectedViewMode = selectedViewMode,

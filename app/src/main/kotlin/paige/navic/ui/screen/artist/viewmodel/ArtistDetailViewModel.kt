@@ -19,6 +19,7 @@ import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.ArtistDao
 import paige.navic.database.entity.toQueueSong
 import paige.navic.database.mapper.toDomainModel
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainArtist
 import paige.navic.domain.model.DomainSong
@@ -45,7 +46,8 @@ class ArtistDetailViewModel(
 	private val songRepository: SongRepository,
 	private val albumRepository: AlbumRepository,
 	private val artistDao: ArtistDao,
-	private val albumDao: AlbumDao
+	private val albumDao: AlbumDao,
+	private val reachability: ReachabilityFlow
 ) : ViewModel() {
 	val artistState: StateFlow<UiState<ArtistState>>
 		field = MutableStateFlow<UiState<ArtistState>>(UiState.Loading())
@@ -114,27 +116,29 @@ class ArtistDetailViewModel(
 
 				isFetchingMetadata.value = true
 				try {
-					repository.fetchArtistMetadata(artistId)
-						.onSuccess { updatedArtist ->
-							val currentState = (artistState.value as? UiState.Success)?.data
-							if (currentState != null) {
+					if (reachability.isReachable.value) {
+						repository.fetchArtistMetadata(artistId)
+							.onSuccess { updatedArtist ->
+								val currentState = (artistState.value as? UiState.Success)?.data
+								if (currentState != null) {
 
-								val updatedSimilarArtists =
-									updatedArtist.similarArtistIds.mapNotNull { id ->
-										artistDao.getArtistById(id)?.toDomainModel()
-									}
+									val updatedSimilarArtists =
+										updatedArtist.similarArtistIds.mapNotNull { id ->
+											artistDao.getArtistById(id)?.toDomainModel()
+										}
 
-								artistState.value = UiState.Success(
-									currentState.copy(
-										artist = updatedArtist,
-										similarArtists = updatedSimilarArtists
+									artistState.value = UiState.Success(
+										currentState.copy(
+											artist = updatedArtist,
+											similarArtists = updatedSimilarArtists
+										)
 									)
-								)
+								}
 							}
-						}
-						.onFailure { ex ->
-							Logger.e(TAG, "Failed to fetch artist metadata", ex)
-						}
+							.onFailure { ex ->
+								Logger.e(TAG, "Failed to fetch artist metadata", ex)
+							}
+					}
 				} finally {
 					isFetchingMetadata.value = false
 				}

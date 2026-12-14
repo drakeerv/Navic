@@ -237,7 +237,8 @@ val managerModule = module {
 			pendingScrobbleDao = get(),
 			sessionManager = get(),
 			preferenceManager = get(),
-			accountSettings = get()
+			accountSettings = get(),
+			reachability = get()
 		)
 	}
 	single<SyncActionQueue> { get<SyncManager>() }
@@ -295,6 +296,9 @@ val managerModule = module {
 				val text = reason ?: context.getString(R.string.notice_playback_failed)
 				mainHandler.post { Toast.makeText(context, text, Toast.LENGTH_SHORT).show() }
 			}
+
+			override fun notAvailableOffline() =
+				snackBarManager.notify(R.string.info_not_available_offline)
 		}
 	}
 	single {

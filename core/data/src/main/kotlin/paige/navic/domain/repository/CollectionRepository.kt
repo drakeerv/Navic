@@ -20,6 +20,7 @@ import paige.navic.database.entity.QueueSong
 import paige.navic.database.mapper.toDomainModel
 import paige.navic.database.mapper.toEntity
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainAlbum
 import paige.navic.domain.model.DomainAlbumInfo
 import paige.navic.domain.model.DomainPlaylist
@@ -33,7 +34,8 @@ class CollectionRepository(
 	private val playlistDao: PlaylistDao,
 	private val songDao: SongDao,
 	private val dbRepository: DbRepository,
-	private val sessionManager: SessionManager
+	private val sessionManager: SessionManager,
+	private val reachability: ReachabilityFlow
 ) {
 	suspend fun getLocalData(collectionId: String): DomainSongCollection {
 		return albumDao.getAlbumById(collectionId)?.toDomainModel()
@@ -66,7 +68,7 @@ class CollectionRepository(
 		collectionId: String
 	): DomainSongCollection {
 		val localData = getLocalData(collectionId)
-		return if (fullRefresh) {
+		return if (fullRefresh && reachability.isReachable.value) {
 			refreshLocalData(collectionId)
 		} else {
 			localData
@@ -82,6 +84,9 @@ class CollectionRepository(
 		?.toDomainModel()
 
 	suspend fun getAlbumInfo(albumId: String): DomainAlbumInfo {
+		if (!reachability.isReachable.value) {
+			return DomainAlbumInfo(null, null, null, null, null, null)
+		}
 		return sessionManager.server?.getAlbumInfo(albumId)
 			?: DomainAlbumInfo(null, null, null, null, null, null)
 	}

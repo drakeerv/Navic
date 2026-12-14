@@ -41,6 +41,7 @@ import paige.navic.domain.manager.runtime.NotificationIds
 import paige.navic.domain.manager.runtime.NotificationManager
 import paige.navic.domain.manager.runtime.StorageManager
 import paige.navic.domain.manager.runtime.StorageOperationState
+import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.domain.work.DownloadMigrationWorker
 import paige.navic.domain.work.DownloadWorker
@@ -58,7 +59,8 @@ class DownloadManager(
 	private val sessionManager: SessionManager,
 	private val preferenceManager: PreferenceManager,
 	downloadProgress: DownloadProgress,
-	context: Context
+	context: Context,
+	private val reachability: ReachabilityFlow
 ) : DownloadState {
 	private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 	private val workManager = WorkManager.getInstance(context)
@@ -129,6 +131,20 @@ class DownloadManager(
 					}
 				}
 		}
+
+		scope.launch {
+			reachability.isReachable.collect { reachable ->
+				if (reachable) {
+					if (downloadDao.getDownloadsByStatus(DownloadStatus.DOWNLOADING).isNotEmpty()) {
+						enqueueWorker()
+					}
+				} else {
+					isDownloadingLibrary.value = false
+					libraryDownloadProgress.value = 0f
+					workManager.cancelUniqueWork(WorkNames.DOWNLOAD_QUEUE).await()
+				}
+			}
+		}
 	}
 
 	override suspend fun getDownloadedFilePath(songId: String): String? {
@@ -155,6 +171,7 @@ class DownloadManager(
 
 	fun downloadEntireLibrary() {
 		if (isDownloadingLibrary.value) return
+		if (!reachability.isReachable.value) return
 
 		isDownloadingLibrary.value = true
 		libraryDownloadProgress.value = 0f
@@ -201,6 +218,7 @@ class DownloadManager(
 	}
 
 	private fun enqueueWorker() {
+		if (!reachability.isReachable.value) return
 		val networkType = if (preferenceManager.pauseDownloadsOnMetered) {
 			NetworkType.UNMETERED
 		} else {

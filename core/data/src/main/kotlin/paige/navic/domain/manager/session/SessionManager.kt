@@ -17,7 +17,9 @@ import paige.navic.core.common.util.Logger
 import paige.navic.core.common.util.TTLLruCache
 import paige.navic.domain.manager.session.account.Account
 import paige.navic.domain.manager.session.account.AccountStore
+import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.model.DomainUser
+import paige.navic.domain.model.settings.OfflineMode
 import paige.navic.domain.server.AuthMethod
 import paige.navic.domain.server.AuthorizationData
 import paige.navic.domain.server.ChatServer
@@ -55,6 +57,7 @@ sealed interface SessionState {
 class SessionManager(
 	private val accountStore: AccountStore,
 	private val preferenceManager: PreferenceManager,
+	private val connectivityManager: ConnectivityManager,
 	private val providerFactory: MusicProviderFactory,
 	private val remoteFactory: RemoteMusicServerFactory
 ) {
@@ -123,23 +126,35 @@ class SessionManager(
 	init {
 		val account = accountStore.activeAccount
 		if (account != null && account.hasCredentials) {
-			scope.launch {
-				try {
-					restore(account)
-				} catch (e: InvalidCredentialsException) {
-					// keep the account so its cache and downloads survive a rejected login
-					Logger.e(TAG, "Credentials invalid, signing out", e)
-					signOut()
-				} catch (e: Exception) {
-					Logger.w(
-						TAG,
-						"Failed to reach server during restoration, treating as offline authenticated",
-						e
+			val offline = account.serverType != ServerType.LOCAL && (
+					preferenceManager.offlineMode == OfflineMode.Forced ||
+							(preferenceManager.offlineMode == OfflineMode.NoWiFi &&
+									connectivityManager.isMetered.value)
 					)
-					_state.value = SessionState.Authenticated(
-						currentUser = null,
-						serverInfo = null
-					)
+			if (offline) {
+				_state.value = SessionState.Authenticated(
+					currentUser = null,
+					serverInfo = null
+				)
+			} else {
+				scope.launch {
+					try {
+						restore(account)
+					} catch (e: InvalidCredentialsException) {
+						// keep the account so its cache and downloads survive a rejected login
+						Logger.e(TAG, "Credentials invalid, signing out", e)
+						signOut()
+					} catch (e: Exception) {
+						Logger.w(
+							TAG,
+							"Failed to reach server during restoration, treating as offline authenticated",
+							e
+						)
+						_state.value = SessionState.Authenticated(
+							currentUser = null,
+							serverInfo = null
+						)
+					}
 				}
 			}
 		}

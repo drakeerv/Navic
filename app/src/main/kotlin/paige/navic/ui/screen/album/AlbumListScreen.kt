@@ -50,6 +50,7 @@ import paige.navic.ui.component.layout.ArtGrid
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
 import paige.navic.ui.component.layout.artGridPlaceholder
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.album.component.AlbumListScreenGridItem
 import paige.navic.ui.screen.album.component.AlbumListScreenListItem
 import paige.navic.ui.screen.album.component.AlbumListScreenSortButton
@@ -68,9 +69,11 @@ fun AlbumListScreen(
 	val preferenceManager = koinInject<PreferenceManager>()
 	val selectedViewMode = preferenceManager.albumListViewMode
 
+	val viewKey = ViewKeys.albumList(nested, listType)
+
 	val viewModel = koinViewModel<AlbumListViewModel>(
-		key = listType.toString(),
-		parameters = { parametersOf(listType) },
+		key = viewKey,
+		parameters = { parametersOf(listType, viewKey) },
 		viewModelStoreOwner = if (nested) {
 			LocalViewModelStoreOwner.current!!
 		} else {
@@ -92,6 +95,7 @@ fun AlbumListScreen(
 	val actions: @Composable RowScope.() -> Unit = {
 		AlbumListScreenSortButton(
 			nested = nested,
+			active = selectedFilters.isNotEmpty(),
 			selectedSorting = selectedSorting,
 			onSetSorting = { viewModel.setListType(it) },
 			selectedReversed = selectedReversed,

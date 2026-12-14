@@ -68,6 +68,7 @@ import paige.navic.ui.component.common.ContentUnavailable
 import paige.navic.ui.component.layout.ArtGridPlaceholder
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.library.dialog.LibraryDialog
 import paige.navic.ui.screen.library.dialog.LibraryDialogActions
 import paige.navic.ui.screen.library.dialog.LibraryDialogHost
@@ -83,9 +84,11 @@ fun SongListScreen(
 	listType: DomainSongListType? = null,
 	filters: Int? = null
 ) {
+	val viewKey = ViewKeys.songList(nested, listType, filters)
+
 	val viewModel = koinViewModel<SongListViewModel>(
-		key = listType.toString(),
-		parameters = { parametersOf(listType, filters?.toDomainFilters()) },
+		key = viewKey,
+		parameters = { parametersOf(listType, filters?.toDomainFilters(), viewKey) },
 		viewModelStoreOwner = if (nested) {
 			LocalViewModelStoreOwner.current!!
 		} else {
@@ -186,6 +189,7 @@ fun SongListScreen(
 	val actions: @Composable RowScope.() -> Unit = {
 		SongListScreenSortButton(
 			nested = nested,
+			active = selectedFilters.isNotEmpty(),
 			selectedSorting = selectedSorting,
 			onSetSorting = { viewModel.setSorting(it) },
 			selectedReversed = selectedReversed,

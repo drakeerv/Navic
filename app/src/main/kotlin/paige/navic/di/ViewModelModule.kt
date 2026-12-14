@@ -19,6 +19,7 @@ import paige.navic.domain.model.DomainSongListType
 import paige.navic.playback.PlayerRepository
 import paige.navic.playback.exoplayer.ExoPlaybackService
 import paige.navic.ui.component.dialog.DeletionViewModel
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.album.viewmodel.AlbumListViewModel
 import paige.navic.ui.screen.artist.viewmodel.ArtistDetailViewModel
 import paige.navic.ui.screen.artist.viewmodel.ArtistListViewModel
@@ -72,6 +73,7 @@ val viewModelModule = module {
 			playbackThread = get(),
 			castController = get(),
 			sessionToken = ExoPlaybackService.newSessionToken(androidApplication()),
+			reachability = get(),
 			playbackSignals = get()
 		)
 	}
@@ -91,7 +93,8 @@ val viewModelModule = module {
 			songRepository = get(),
 			albumRepository = get(),
 			artistDao = get(),
-			albumDao = get()
+			albumDao = get(),
+			reachability = get()
 		)
 	}
 
@@ -130,9 +133,11 @@ val viewModelModule = module {
 		AlbumListViewModel(
 			initialListType = params.getOrNull<DomainAlbumListType>(),
 			initialFilters = params.getOrNull<Set<DomainFilter>>(),
+			viewKey = params.getOrNull<String>() ?: ViewKeys.ALBUM_LIST,
 			repository = get(),
 			sessionManager = get(),
 			preferenceManager = get(),
+			reachability = get(),
 			snackBarManager = get()
 		)
 	}
@@ -140,9 +145,11 @@ val viewModelModule = module {
 		SongListViewModel(
 			initialListType = params.getOrNull<DomainSongListType>(),
 			initialFilters = params.getOrNull<Set<DomainFilter>>(),
+			viewKey = params.getOrNull<String>() ?: ViewKeys.SONG_LIST,
 			repository = get(),
 			sessionManager = get(),
 			preferenceManager = get(),
+			reachability = get(),
 			snackBarManager = get()
 		)
 	}
@@ -150,10 +157,12 @@ val viewModelModule = module {
 		ArtistListViewModel(
 			initialListType = params.getOrNull<DomainArtistListType>(),
 			initialFilters = params.getOrNull<Set<DomainFilter>>(),
+			viewKey = params.getOrNull<String>() ?: ViewKeys.ARTIST_LIST,
 			repository = get(),
 			albumDao = get(),
 			sessionManager = get(),
 			preferenceManager = get(),
+			reachability = get(),
 			snackBarManager = get()
 		)
 	}
@@ -172,10 +181,12 @@ val viewModelModule = module {
 		PlaylistListViewModel(
 			initialListType = params.getOrNull<DomainPlaylistListType>(),
 			initialFilters = params.getOrNull<Set<DomainFilter>>(),
+			viewKey = params.getOrNull<String>() ?: ViewKeys.PLAYLIST_LIST,
 			repository = get(),
 			sessionManager = get(),
 			preferenceManager = get(),
 			m3uPlaylistPersistence = get(),
+			reachability = get(),
 			snackBarManager = get()
 		)
 	}
@@ -192,6 +203,7 @@ val viewModelModule = module {
 			albumRepository = get(),
 			playlistRepository = get(),
 			sessionManager = get(),
+			reachability = get(),
 			snackBarManager = get()
 		)
 	}

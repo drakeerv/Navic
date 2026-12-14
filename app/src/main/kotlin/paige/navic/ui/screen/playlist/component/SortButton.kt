@@ -20,6 +20,7 @@ import paige.navic.ui.component.sheet.SortSheet
 @Composable
 fun PlaylistListScreenSortButton(
 	nested: Boolean,
+	active: Boolean,
 	selectedSorting: DomainPlaylistListType,
 	onSetSorting: (DomainPlaylistListType) -> Unit,
 	selectedReversed: Boolean,
@@ -30,7 +31,7 @@ fun PlaylistListScreenSortButton(
 	onToggleFilter: (DomainFilter) -> Unit
 ) {
 	val entries = remember { DomainPlaylistListType.entries.toImmutableList() }
-	SortMenuButton(nested) { onDismissRequest ->
+	SortMenuButton(nested, active) { onDismissRequest ->
 		SortSheet(
 			entries = entries,
 			selectedSorting = selectedSorting,

@@ -46,6 +46,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import paige.navic.R
 import paige.navic.R.string.info_no_playlists_short
 import paige.navic.core.navigation.PersistentViewModelStoreOwner
@@ -64,6 +65,7 @@ import paige.navic.ui.component.layout.ArtGrid
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
 import paige.navic.ui.component.layout.artGridPlaceholder
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.library.dialog.LibraryDialog
 import paige.navic.ui.screen.library.dialog.LibraryDialogActions
 import paige.navic.ui.screen.library.dialog.LibraryDialogHost
@@ -81,7 +83,11 @@ fun PlaylistListScreen(
 	val preferenceManager = koinInject<PreferenceManager>()
 	val selectedViewMode = preferenceManager.playlistListViewMode
 
+	val viewKey = ViewKeys.playlistList(nested, null)
+
 	val viewModel = koinViewModel<PlaylistListViewModel>(
+		key = viewKey,
+		parameters = { parametersOf(viewKey) },
 		viewModelStoreOwner = if (nested) {
 			LocalViewModelStoreOwner.current!!
 		} else {
@@ -119,6 +125,7 @@ fun PlaylistListScreen(
 	val actions: @Composable RowScope.() -> Unit = {
 		PlaylistListScreenSortButton(
 			nested = nested,
+			active = selectedFilters.isNotEmpty(),
 			selectedSorting = selectedSorting,
 			onSetSorting = { viewModel.setSorting(it) },
 			selectedReversed = selectedReversed,

@@ -35,6 +35,7 @@ import paige.navic.domain.model.state.UiState
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.layout.RootBottomBarSpace
 import paige.navic.ui.component.layout.RootTopBar
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.album.viewmodel.AlbumListViewModel
 import paige.navic.ui.screen.artist.viewmodel.ArtistListViewModel
 import paige.navic.ui.screen.genre.viewmodel.GenreListViewModel
@@ -52,22 +53,28 @@ fun LibraryScreen() {
 	val persistentViewModelStoreOwner = koinInject<PersistentViewModelStoreOwner>()
 
 	val albumsViewModel = koinViewModel<AlbumListViewModel>(
-		key = "libraryAlbums",
-		parameters = { parametersOf(DomainAlbumListType.Recent) },
+		key = ViewKeys.LIBRARY_ALBUM_LIST,
+		parameters = {
+			parametersOf(DomainAlbumListType.Recent, ViewKeys.LIBRARY_ALBUM_LIST)
+		},
 		viewModelStoreOwner = persistentViewModelStoreOwner
 	)
 	val albumsState by albumsViewModel.uiState.collectAsStateWithLifecycle()
 	val albumsLazyItems = albumsState.data?.items?.collectAsLazyPagingItems()
 
 	val playlistsViewModel = koinViewModel<PlaylistListViewModel>(
+		key = ViewKeys.LIBRARY_PLAYLIST_LIST,
+		parameters = { parametersOf(ViewKeys.LIBRARY_PLAYLIST_LIST) },
 		viewModelStoreOwner = persistentViewModelStoreOwner
 	)
 	val playlistsState by playlistsViewModel.uiState.collectAsStateWithLifecycle()
 	val playlistsLazyItems = playlistsState.data?.items?.collectAsLazyPagingItems()
 
 	val artistsViewModel = koinViewModel<ArtistListViewModel>(
-		key = "libraryArtists",
-		parameters = { parametersOf(DomainArtistListType.AlphabeticalByName) },
+		key = ViewKeys.LIBRARY_ARTIST_LIST,
+		parameters = {
+			parametersOf(DomainArtistListType.AlphabeticalByName, ViewKeys.LIBRARY_ARTIST_LIST)
+		},
 		viewModelStoreOwner = persistentViewModelStoreOwner
 	)
 	val artistsState by artistsViewModel.uiState.collectAsStateWithLifecycle()

@@ -8,6 +8,7 @@ package paige.navic.domain.model
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
+import paige.navic.domain.model.settings.OfflineFilterMode
 
 @Serializable
 @Immutable
@@ -20,6 +21,12 @@ fun Set<DomainFilter>.toBitmask(): Int {
 	var mask = 0
 	forEach { mask = mask or it.bit }
 	return mask
+}
+
+fun Set<DomainFilter>.withOfflineMode(mode: OfflineFilterMode): Set<DomainFilter> = when (mode) {
+	OfflineFilterMode.Online -> this
+	OfflineFilterMode.DownloadsOnly -> this + DomainFilter.Downloaded
+	OfflineFilterMode.FullLibrary -> this - DomainFilter.Downloaded
 }
 
 fun Int.toDomainFilters(): Set<DomainFilter> {

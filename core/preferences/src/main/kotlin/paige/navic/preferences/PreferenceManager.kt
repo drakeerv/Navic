@@ -8,6 +8,8 @@ package paige.navic.preferences
 
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.Json
 import paige.navic.core.common.compat.PlatformSupport
 import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainArtistListType
@@ -200,6 +202,39 @@ class PreferenceManager(
 	var playlistFilters by preference(0)
 
 	var offlineMode by preference(OfflineMode.Auto)
+	var offlineShowFullLibrary by preference(false)
+
+	private val viewJson = Json { ignoreUnknownKeys = true }
+
+	fun <T> viewValue(key: String, default: T, serializer: KSerializer<T>): T {
+		val raw = settings.getString("view.$key", "")
+		if (raw.isBlank()) return default
+		return runCatching { viewJson.decodeFromString(serializer, raw) }.getOrDefault(default)
+	}
+
+	fun <T> setViewValue(key: String, value: T, serializer: KSerializer<T>) {
+		settings.putString("view.$key", viewJson.encodeToString(serializer, value))
+	}
+
+	fun viewString(key: String, default: String): String =
+		settings.getString("view.$key", default)
+
+	fun setViewString(key: String, value: String) {
+		settings.putString("view.$key", value)
+	}
+
+	fun viewBoolean(key: String, default: Boolean): Boolean =
+		settings.getBoolean("view.$key", default)
+
+	fun setViewBoolean(key: String, value: Boolean) {
+		settings.putBoolean("view.$key", value)
+	}
+
+	fun viewInt(key: String, default: Int): Int = settings.getInt("view.$key", default)
+
+	fun setViewInt(key: String, value: Int) {
+		settings.putInt("view.$key", value)
+	}
 
 	var enableDiscordIntegration by preference(false)
 	var disableRpcWhenPowerSaving by preference(true)
