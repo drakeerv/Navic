@@ -12,16 +12,9 @@
 		android:name="android.permission.REQUEST_INSTALL_PACKAGES"
 		tools:ignore="RequestInstallPackagesPolicy" />
 
-	<!-- allow updates to be silent on api 31+ -->
-	<uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
-
 	<application tools:ignore="MissingApplicationIcon">
 		<receiver
 			android:name="paige.navic.update.UpdateInstallReceiver"
-			android:exported="false">
-			<intent-filter>
-				<action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-			</intent-filter>
-		</receiver>
+			android:exported="false" />
 	</application>
 </manifest>

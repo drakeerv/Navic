@@ -27,7 +27,6 @@ import java.net.URL
 import java.util.zip.ZipFile
 
 private const val UPDATE_CHANNEL_ID = "updates"
-private const val UPDATE_NOTIFICATION_ID = 1004
 private const val UPDATE_PROGRESS_NOTIFICATION_ID = 1005
 
 private fun updatesManager(context: Context): NotificationManagerCompat {
@@ -142,11 +141,6 @@ internal object UpdateInstaller {
 			PackageInstaller.SessionParams.MODE_FULL_INSTALL
 		).apply {
 			setAppPackageName(context.packageName)
-
-			// make updates silent on api 31+
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-				setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-			}
 		}
 		val sessionId = installer.createSession(params)
 		installer.openSession(sessionId).use { session ->
@@ -175,64 +169,19 @@ internal object UpdateInstaller {
 
 class UpdateInstallReceiver : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
-		val status = when {
-			intent.hasExtra(PackageInstaller.EXTRA_STATUS) ->
-				intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+		if (!intent.hasExtra(PackageInstaller.EXTRA_STATUS)) return
+		if (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+			!= PackageInstaller.STATUS_PENDING_USER_ACTION
+		) return
 
-			intent.action == Intent.ACTION_MY_PACKAGE_REPLACED -> PackageInstaller.STATUS_SUCCESS
-			else -> return
-		}
-
-		when (status) {
-			PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-				val confirmationIntent =
-					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-						intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-					} else {
-						@Suppress("DEPRECATION")
-						intent.getParcelableExtra(Intent.EXTRA_INTENT)
-					}
-				confirmationIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-				confirmationIntent?.let(context::startActivity)
-			}
-
-			PackageInstaller.STATUS_SUCCESS -> notifyInstalled(context)
-		}
-	}
-
-	// android 10+ refuses to open an activity from a broadcast receiver,
-	// so the user has to tap a notification instead
-	private fun notifyInstalled(context: Context) {
-		val launchIntent = context.packageManager
-			.getLaunchIntentForPackage(context.packageName) ?: return
-		val manager = context.getSystemService(NotificationManager::class.java) ?: return
-
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-			manager.createNotificationChannel(
-				NotificationChannel(
-					UPDATE_CHANNEL_ID,
-					context.getString(R.string.title_updates),
-					NotificationManager.IMPORTANCE_DEFAULT
-				)
-			)
-		}
-
-		val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-				PendingIntent.FLAG_IMMUTABLE
+		val confirmationIntent =
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
 			} else {
-				0
+				@Suppress("DEPRECATION")
+				intent.getParcelableExtra(Intent.EXTRA_INTENT)
 			}
-		manager.notify(
-			UPDATE_NOTIFICATION_ID,
-			NotificationCompat.Builder(context, UPDATE_CHANNEL_ID)
-				.setSmallIcon(R.drawable.ic_navic)
-				.setContentTitle(context.getString(R.string.title_update_installed))
-				.setContentText(context.getString(R.string.info_update_installed))
-				.setAutoCancel(true)
-				.setOnlyAlertOnce(true)
-				.setContentIntent(PendingIntent.getActivity(context, 0, launchIntent, flags))
-				.build()
-		)
+		confirmationIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+		confirmationIntent?.let(context::startActivity)
 	}
 }

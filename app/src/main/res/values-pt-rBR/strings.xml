@@ -249,7 +249,6 @@
     <string name="title_disc_number">Disco %1$s</string>
     <string name="title_library_download">Baixar biblioteca inteira</string>
 	<string name="title_updates">Atualizações</string>
-	<string name="title_update_installed">Atualização instalada</string>
 	<string name="title_network">Rede</string>
     <string name="title_streaming_quality">Qualidade de streaming</string>
     <string name="title_wifi">Wi-fi</string>
