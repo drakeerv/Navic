@@ -154,7 +154,13 @@ fun SearchScreen(
 		topBar = {
 			Column(
 				modifier = Modifier
-					.background(if (embedded) Color.Transparent else MaterialTheme.colorScheme.surface)
+					.background(
+						if (embedded) {
+							MaterialTheme.colorScheme.background
+						} else {
+							MaterialTheme.colorScheme.surface
+						}
+					)
 					.then(
 						if (embedded) {
 							Modifier

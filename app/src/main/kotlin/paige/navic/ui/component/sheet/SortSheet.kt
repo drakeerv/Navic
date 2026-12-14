@@ -27,14 +27,12 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
 import org.koin.compose.koinInject
 import paige.navic.R
@@ -42,7 +40,6 @@ import paige.navic.core.ui.component.SegmentedListItem
 import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.designsystem.theme.preferredFont
 import paige.navic.domain.manager.session.account.AccountStore
-import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.settings.ListViewMode
 import paige.navic.domain.server.ServerType
@@ -71,8 +68,6 @@ fun <T> SortSheet(
 ) {
 	val accountStore = koinInject<AccountStore>()
 	val serverType = accountStore.activeAccount?.serverType
-	val reachability = koinInject<ReachabilityFlow>()
-	val offlineMode by reachability.offlineFilterMode.collectAsStateWithLifecycle()
 
 	ModalBottomSheet(
 		onDismissRequest = onDismissRequest,
