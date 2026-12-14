@@ -22,6 +22,23 @@ private const val ANONYMOUS_ACCOUNT = "anonymous"
 
 private fun databaseName(accountId: String) = "cache_$accountId.db"
 
+internal fun cacheDatabaseFile(context: Context, accountId: String?) =
+	context.getDatabasePath(databaseName(accountId ?: ANONYMOUS_ACCOUNT))
+
+internal fun openCacheDatabase(
+	context: Context,
+	accountId: String?,
+	destructiveFallback: Boolean
+): CacheDatabase {
+	val builder = Room
+		.databaseBuilder<CacheDatabase>(context, cacheDatabaseFile(context, accountId).absolutePath)
+		.setDriver(BundledSQLiteDriver())
+
+	if (destructiveFallback) builder.fallbackToDestructiveMigration(true)
+
+	return builder.build()
+}
+
 private fun migrateLegacyDatabase(context: Context, legacyAccountId: String) {
 	val legacy = context.getDatabasePath("cache.db")
 	if (!legacy.exists()) return
@@ -48,9 +65,6 @@ val databaseModule = module {
 		}
 
 		val accountId = accountStore.activeAccountId ?: ANONYMOUS_ACCOUNT
-		val dbPath = context
-			.getDatabasePath(databaseName(accountId))
-			.absolutePath
 
 		val accountSettings: AccountSettings = get()
 		if (accountSettings.cacheFormatVersion != CACHE_FORMAT_VERSION) {
@@ -61,11 +75,7 @@ val databaseModule = module {
 			accountSettings.lastFullSyncTime = 0
 		}
 
-		Room
-			.databaseBuilder<CacheDatabase>(get(), dbPath)
-			.setDriver(BundledSQLiteDriver())
-			.fallbackToDestructiveMigration(true)
-			.build()
+		openCacheDatabase(context, accountId, destructiveFallback = true)
 	}
 
 	single { get<CacheDatabase>().albumDao() }

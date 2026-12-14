@@ -192,6 +192,17 @@
 			android:exported="true"
 			android:grantUriPermissions="true" />
 
+		<provider
+			android:name=".domain.media.LibraryDocumentsProvider"
+			android:authorities="${applicationId}.documents"
+			android:exported="true"
+			android:grantUriPermissions="true"
+			android:permission="android.permission.MANAGE_DOCUMENTS">
+			<intent-filter>
+				<action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+			</intent-filter>
+		</provider>
+
 		<!-- Android Auto -->
 		<meta-data
 			android:name="com.google.android.gms.car.application"
