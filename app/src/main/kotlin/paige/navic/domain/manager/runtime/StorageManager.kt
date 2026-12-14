@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import paige.navic.core.common.util.Logger
 import paige.navic.core.common.util.text.xxHash32
 import paige.navic.domain.manager.session.account.AccountStore
 import paige.navic.domain.model.settings.DownloadStorage
@@ -23,6 +24,7 @@ import paige.navic.preferences.PreferenceManager
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.RandomAccessFile
 import java.util.UUID
 import android.os.storage.StorageManager as AndroidStorageManager
 
@@ -299,18 +301,23 @@ class StorageManager(
 		input: InputStream,
 		expectedSize: Long? = null,
 		onProgress: suspend (bytesWritten: Long) -> Unit = {}
-	) = withContext(dispatcher) {
+	): Long = withContext(dispatcher) {
+		var written = 0L
+
 		FileOutputStream(path).use { fos ->
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 &&
 				expectedSize != null && expectedSize > 0 &&
 				androidStorageManager?.isAllocationSupported(fos.fd) == true
 			) {
-				androidStorageManager?.allocateBytes(fos.fd, expectedSize)
+				try {
+					androidStorageManager?.allocateBytes(fos.fd, expectedSize)
+				} catch (e: Exception) {
+					Logger.w("StorageManager", "could not allocate space for $path", e)
+				}
 			}
 
 			fos.buffered().use { output ->
 				val buffer = ByteArray(64 * 1024)
-				var written = 0L
 
 				while (true) {
 					val read = input.read(buffer)
@@ -322,6 +329,16 @@ class StorageManager(
 				}
 			}
 		}
+
+		try {
+			RandomAccessFile(path, "rw").use { file ->
+				file.setLength(written)
+			}
+		} catch (e: Exception) {
+			Logger.w("StorageManager", "could not truncate $path to written length $written", e)
+		}
+
+		written
 	}
 
 	fun clearDownloads() = flow {

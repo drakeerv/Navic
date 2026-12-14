@@ -269,11 +269,11 @@ class DownloadProcessor(
 		total: Long?,
 		estimated: Boolean,
 		onProgress: (suspend (Float) -> Unit)?
-	) {
+	): Long {
 		var lastPercent = -1
 		var lastCheck = 0L
 
-		storageManager.saveFile(tempPath, input, total) { bytes ->
+		val written = storageManager.saveFile(tempPath, input, total) { bytes ->
 			val percent = total?.let {
 				((bytes * 100) / it).toInt().coerceIn(0, 100)
 			}
@@ -291,6 +291,9 @@ class DownloadProcessor(
 				}
 			}
 		}
+
+		downloadProgress.update(song.id, written, written, estimated = false)
+		return written
 	}
 
 	private suspend fun estimateTranscodeLength(url: String): Long? {
