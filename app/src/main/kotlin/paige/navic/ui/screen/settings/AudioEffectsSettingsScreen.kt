@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -27,11 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessResumed
 import org.koin.compose.koinInject
 import paige.navic.R
@@ -43,6 +40,7 @@ import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.domain.manager.playback.AudioGainManager
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.ReplayGainMode
+import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Info
 import paige.navic.playback.exoplayer.ExoStateHolder
@@ -50,6 +48,7 @@ import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.screen.settings.component.SettingsGroup
 import paige.navic.ui.screen.settings.component.SettingsGroupDefaults
 import paige.navic.ui.screen.settings.component.SettingsNavItem
+import paige.navic.ui.screen.settings.component.SettingsRadioItem
 import paige.navic.ui.screen.settings.component.SettingsSliderItem
 import paige.navic.ui.screen.settings.component.SettingsToggleItem
 import paige.navic.ui.util.label
@@ -115,17 +114,7 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_gapless_playback)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_gapless_playback)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 6)
-					)
-					SettingsToggleItem(
-						checked = preferenceManager.skipSilence,
-						onCheckedChange = {
-							preferenceManager.skipSilence = it
-							exoStateHolder.applySkipSilence()
-						},
-						content = { Text(stringResource(R.string.option_skip_silence)) },
-						supportingContent = { Text(stringResource(R.string.subtitle_skip_silence)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 5)
 					)
 					SettingsSliderItem(
 						content = {
@@ -141,20 +130,17 @@ fun AudioEffectsSettingsScreen() {
 									text = if (preferenceManager.crossfadeDuration > 0f)
 										"${preferenceManager.crossfadeDuration.toInt()}s"
 									else stringResource(R.string.option_off),
-									style = TextStyle(
-										fontFamily = FontFamily.Monospace,
-										fontWeight = FontWeight(400),
-										fontSize = 13.sp
-									)
+									style = MaterialTheme.typography.labelMedium
 								)
 							}
+							Spacer(Modifier.padding(4.dp))
 						},
 						value = preferenceManager.crossfadeDuration,
 						valueRange = 0f..10f,
 						steps = 9,
 						onValueChange = { preferenceManager.crossfadeDuration = it.round(0) },
 						onValueChangeFinished = { exoStateHolder.applyCrossfadeConfiguration() },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 5)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.audioOffload,
@@ -164,8 +150,28 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_audio_offload)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_audio_offload)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 5, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 5)
 					)
+				}
+
+				SettingsGroup(
+					modifier = Modifier.selectableGroup(),
+					title = { Text(stringResource(R.string.option_skip_silence)) }
+				) {
+					SkipSilenceMode.entries.forEachIndexed { index, mode ->
+						SettingsRadioItem(
+							selected = preferenceManager.skipSilenceMode == mode,
+							onClick = {
+								preferenceManager.skipSilenceMode = mode
+								exoStateHolder.applySkipSilence()
+							},
+							shapes = SegmentedListItemDefaults.segmentedShapes(
+								index = index,
+								count = SkipSilenceMode.entries.count()
+							),
+							content = { Text(mode.label()) }
+						)
+					}
 				}
 
 				SettingsGroup(

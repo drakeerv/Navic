@@ -71,6 +71,7 @@ import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
+import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.domain.recommendation.RecommenderFeedbackStore
 import paige.navic.domain.repository.PlayerStateRepository
 import paige.navic.domain.repository.QueueRepository
@@ -153,6 +154,13 @@ class ExoStateHolder(
 			ExoPlayer.CrossfadeConfiguration(crossfadeDurationUs, crossfadePlanProvider)
 		} else {
 			ExoPlayer.CrossfadeConfiguration.OFF
+		}
+
+	private val skipSilenceEnabled: Boolean
+		get() = when (preferenceManager.skipSilenceMode) {
+			SkipSilenceMode.Off -> false
+			SkipSilenceMode.WithCrossfade -> preferenceManager.crossfadeDuration > 0f
+			SkipSilenceMode.Always -> true
 		}
 
 	// touching the player directly throws an IllegalStateException (one can't access another thread's)
@@ -348,7 +356,7 @@ class ExoStateHolder(
 			setHandleAudioBecomingNoisy(true)
 			setWakeMode(C.WAKE_MODE_NETWORK)
 			setCrossfadeConfiguration(crossfadeConfiguration)
-			setSkipSilenceEnabled(preferenceManager.skipSilence)
+			setSkipSilenceEnabled(skipSilenceEnabled)
 		}.build()
 			.apply {
 				setAudioAttributes(
@@ -538,6 +546,7 @@ class ExoStateHolder(
 			if (!isInitialized) return@post
 			val configuration = crossfadeConfiguration
 			player.setCrossfadeConfiguration(configuration)
+			player.skipSilenceEnabled = skipSilenceEnabled
 			Logger.i(TAG, "crossfade ${configuration.durationUs / 1_000_000}s")
 		}
 	}
@@ -547,7 +556,7 @@ class ExoStateHolder(
 
 		Handler(playbackThread.looper).post {
 			if (!isInitialized) return@post
-			player.skipSilenceEnabled = preferenceManager.skipSilence
+			player.skipSilenceEnabled = skipSilenceEnabled
 			Logger.i(TAG, "skip silence ${player.skipSilenceEnabled}")
 		}
 	}
