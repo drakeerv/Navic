@@ -6,6 +6,7 @@
 
 package paige.navic.ui.screen.settings
 
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -720,6 +721,11 @@ fun DataStorageSettingsScreen() {
 									?: 0L) + storageManager.getCoverArtsSize()
 								imageCacheSizeMb = sizeBytes.toFileSize()
 							}
+							Toast.makeText(
+								context,
+								R.string.notice_cleared_image_cache,
+								Toast.LENGTH_SHORT
+							).show()
 						},
 						content = { Text(stringResource(R.string.action_clear_image_cache)) },
 						shapes = SegmentedListItemDefaults.segmentedShapes(

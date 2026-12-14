@@ -546,6 +546,7 @@
 	<string name="notice_app_icon_changed">App icon changed, closing app!</string>
 	<string name="notice_syncing_library">Syncing library…</string>
 	<string name="notice_cleared_queue">Cleared queue.</string>
+	<string name="notice_cleared_image_cache">Image cache cleared.</string>
 
 	<!-- Info -->
 
