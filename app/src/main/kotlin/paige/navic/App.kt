@@ -474,97 +474,100 @@ fun App(
 									)
 							) {
 								NavDisplay(
-								modifier = Modifier
-									.fillMaxSize()
-									.consumeWindowInsets(
-										WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
+									modifier = Modifier
+										.fillMaxSize()
+										.consumeWindowInsets(
+											WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
+										),
+									backStack = backStack,
+									sceneStrategies = listOf(
+										remember {
+											NowPlayingSceneStrategy {
+												nowPlayingExpanded = it
+											}
+										},
+										rememberListDetailSceneStrategy()
 									),
-								backStack = backStack,
-								sceneStrategies = listOf(
-									remember {
-										NowPlayingSceneStrategy {
-											nowPlayingExpanded = it
+									entryDecorators = listOf(
+										rememberSaveableStateHolderNavEntryDecorator(),
+
+										// makes it so that ViewModels get destroyed if their
+										// associated screen is removed from the back stack
+										//
+										// this might not always be desirable, so the
+										// `PersistentViewModelStoreOwner` class is used for
+										// certain ViewModels to work around this
+										rememberViewModelStoreNavEntryDecorator()
+									),
+									onBack = {
+										if (backStack.size >= 2) {
+											backStack.removeLastOrNull()
 										}
 									},
-									rememberListDetailSceneStrategy()
-								),
-								entryDecorators = listOf(
-									rememberSaveableStateHolderNavEntryDecorator(),
-
-									// makes it so that ViewModels get destroyed if their
-									// associated screen is removed from the back stack
-									//
-									// this might not always be desirable, so the
-									// `PersistentViewModelStoreOwner` class is used for
-									// certain ViewModels to work around this
-									rememberViewModelStoreNavEntryDecorator()
-								),
-								onBack = {
-									if (backStack.size >= 2) {
-										backStack.removeLastOrNull()
-									}
-								},
-								entryProvider = entryProvider(backStack),
-								sharedTransitionScope = this@SharedTransitionLayout,
-								transitionSpec = {
-									Material3Transitions.SharedXAxisEnterTransition(
-										density
-									) togetherWith Material3Transitions.SharedXAxisExitTransition(
-										density
-									)
-								},
-								popTransitionSpec = {
-									Material3Transitions.SharedXAxisPopEnterTransition(
-										density
-									) togetherWith Material3Transitions.SharedXAxisPopExitTransition(
-										density
-									)
-								},
-								predictivePopTransitionSpec = {// edge ->
-									if (preferenceManager.enablePredictiveBackAnimations) {
-										val multi =
-											1 // if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
-										val enter = unveilIn()
-											.plus(scaleIn(initialScale = 0.25f))
-											.plus(
-												slideInHorizontally(
-													animationSpec = tween(
-														500,
-														easing = EaseOutQuart
-													),
-													initialOffsetX = { (-it * 25) * multi }
-												))
-										val exit = scaleOut(targetScale = 0.9f)
-											.plus(
-												slideOutHorizontally(
-													animationSpec = tween(
-														300,
-														easing = EaseOutQuart
-													),
-													targetOffsetX = { (it / 10) * multi }
-												))
-										enter togetherWith exit
-									} else {
-										ContentTransform(EnterTransition.None, ExitTransition.None)
-									}
-								}
-							)
-							this@rowScope.AnimatedVisibility(
-								visible = showBottomBar,
-								modifier = Modifier.align(Alignment.BottomCenter),
-								enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it },
-								exit = ExitTransition.None
-							) {
-								RootBottomBar(
-									scrolled = scrollManager.isTriggered,
-									modifier = Modifier
-										.onSizeChanged {
-											bottomBarHeight = with(density) { it.height.toDp() }
+									entryProvider = entryProvider(backStack),
+									sharedTransitionScope = this@SharedTransitionLayout,
+									transitionSpec = {
+										Material3Transitions.SharedXAxisEnterTransition(
+											density
+										) togetherWith Material3Transitions.SharedXAxisExitTransition(
+											density
+										)
+									},
+									popTransitionSpec = {
+										Material3Transitions.SharedXAxisPopEnterTransition(
+											density
+										) togetherWith Material3Transitions.SharedXAxisPopExitTransition(
+											density
+										)
+									},
+									predictivePopTransitionSpec = {// edge ->
+										if (preferenceManager.enablePredictiveBackAnimations) {
+											val multi =
+												1 // if (edge == NavigationEvent.EDGE_RIGHT) -1 else 1
+											val enter = unveilIn()
+												.plus(scaleIn(initialScale = 0.25f))
+												.plus(
+													slideInHorizontally(
+														animationSpec = tween(
+															500,
+															easing = EaseOutQuart
+														),
+														initialOffsetX = { (-it * 25) * multi }
+													))
+											val exit = scaleOut(targetScale = 0.9f)
+												.plus(
+													slideOutHorizontally(
+														animationSpec = tween(
+															300,
+															easing = EaseOutQuart
+														),
+														targetOffsetX = { (it / 10) * multi }
+													))
+											enter togetherWith exit
+										} else {
+											ContentTransform(
+												EnterTransition.None,
+												ExitTransition.None
+											)
 										}
+									}
 								)
+								this@rowScope.AnimatedVisibility(
+									visible = showBottomBar,
+									modifier = Modifier.align(Alignment.BottomCenter),
+									enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it },
+									exit = ExitTransition.None
+								) {
+									RootBottomBar(
+										scrolled = scrollManager.isTriggered,
+										modifier = Modifier
+											.onSizeChanged {
+												bottomBarHeight = with(density) { it.height.toDp() }
+											}
+									)
+								}
 							}
 						}
-					}
 					}
 				}
 				if (preferenceManager.checkForUpdates) {

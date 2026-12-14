@@ -355,6 +355,7 @@ fun ArtistDetailScreen(
 												dialogViewModel.show(LibraryDialog.SongSheet(it))
 											},
 											artistId = state.artist.id,
+											embedded = embedded,
 											selectedSongIds = selectedSongIds,
 											onToggleSongSelection = onToggleSongSelection
 										)
@@ -545,6 +546,7 @@ private fun TopSongsList(
 	songs: ImmutableList<DomainSong>,
 	onSongSelected: (DomainSong) -> Unit,
 	artistId: String,
+	embedded: Boolean = false,
 	selectedSongIds: Set<String> = emptySet(),
 	onToggleSongSelection: ((DomainSong) -> Unit)? = null
 ) {
@@ -573,19 +575,21 @@ private fun TopSongsList(
 			style = MaterialTheme.typography.titleMediumEmphasized,
 			fontWeight = FontWeight(600)
 		)
-		Text(
-			stringResource(R.string.action_see_all),
-			style = MaterialTheme.typography.labelLarge,
-			color = MaterialTheme.colorScheme.primary,
-			modifier = Modifier.clickable(onClick = dropUnlessResumed {
-				backStack.add(
-					Screen.SongList(
-						nested = true,
-						listType = DomainSongListType.ByArtist(artistId)
+		if (!embedded) {
+			Text(
+				stringResource(R.string.action_see_all),
+				style = MaterialTheme.typography.labelLarge,
+				color = MaterialTheme.colorScheme.primary,
+				modifier = Modifier.clickable(onClick = dropUnlessResumed {
+					backStack.add(
+						Screen.SongList(
+							nested = true,
+							listType = DomainSongListType.ByArtist(artistId)
+						)
 					)
-				)
-			})
-		)
+				})
+			)
+		}
 	}
 	BoxWithConstraints(
 		modifier = Modifier.fillMaxWidth()

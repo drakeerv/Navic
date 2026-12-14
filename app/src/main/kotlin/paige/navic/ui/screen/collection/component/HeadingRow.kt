@@ -124,7 +124,7 @@ fun CollectionDetailScreenHeadingRow(
 				)
 				.alpha(titleAlpha),
 			crossfadeMs = 0,
-			onClick = if (showMontage) null else collection.coverArtId?.let { coverArtId ->
+			onClick = if (embedded || showMontage) null else collection.coverArtId?.let { coverArtId ->
 				dropUnlessResumed {
 					backStack.add(
 						Screen.ImageView(
