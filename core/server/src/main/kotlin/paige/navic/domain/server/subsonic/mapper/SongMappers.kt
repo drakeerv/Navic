@@ -36,7 +36,7 @@ fun ApiSong.toEntity(
 	mimeType = this.mimeType,
 	fileExtension = this.fileExtension,
 	filePath = this.filePath,
-	addedAt = null,
+	addedAt = this.createdAt,
 	starredAt = this.starredAt,
 	parentId = this.parentId,
 	genres = this.genres,

@@ -68,7 +68,7 @@ fun DomainSongListType.toSqlQuery(
 
 	var orderBy = when (this) {
 		DomainSongListType.FrequentlyPlayed -> "playCount DESC, LOWER(title) ASC"
-		DomainSongListType.Newest -> "(SELECT AlbumEntity.createdAt FROM AlbumEntity WHERE AlbumEntity.albumId = SongEntity.belongsToAlbumId) DESC, LOWER(title) ASC"
+		DomainSongListType.Newest -> "COALESCE(addedAt, (SELECT AlbumEntity.createdAt FROM AlbumEntity WHERE AlbumEntity.albumId = SongEntity.belongsToAlbumId)) DESC, LOWER(title) ASC"
 		DomainSongListType.RecentlyPlayed -> "(SELECT playedAt FROM SongPlayHistoryEntity WHERE SongPlayHistoryEntity.songId = SongEntity.songId) DESC, LOWER(title) ASC"
 		DomainSongListType.Random -> "RANDOM()"
 		DomainSongListType.Rating -> "COALESCE(userRating, 0) DESC, LOWER(title) ASC"
