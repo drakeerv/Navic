@@ -1,7 +1,10 @@
 /*
  * Navic - https://codeberg.org/paige/Navic
- * Copyright (c) 2011-2026 paige & contributors
+ * Copyright (c) 2026 paige & contributors
  * SPDX-License-Identifier: GPL-3.0-only
+ *
+ * ALAC (Apple Lossless Audio Codec) - https://github.com/macosforge/alac
+ * Copyright (c) 2011 Apple Inc., licensed under the Apache-2.0 license
  */
 
 package paige.navic.domain.airplay
