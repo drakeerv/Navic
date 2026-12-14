@@ -8,12 +8,9 @@ package paige.navic.domain.download
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -39,9 +36,6 @@ import paige.navic.domain.server.subsonic.SubsonicMusicServer
 import paige.navic.preferences.PreferenceManager
 import java.io.IOException
 import java.io.InputStream
-import java.net.HttpURLConnection
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
 
 class DownloadCancelledException : Exception("Download was cancelled")
 
@@ -61,11 +55,6 @@ class DownloadProcessor(
 	private companion object {
 		const val MAX_ERROR_BODY = 1L shl 20
 		const val UNKNOWN_LENGTH_STEP = 1L * 1024 * 1024
-
-		const val RANGE_PART_SIZE = 2L * 1024 * 1024
-		const val MAX_RANGE_PARTS = 4
-
-		val CONTENT_RANGE_TOTAL = Regex("/\\s*(\\d+)\\s*$")
 	}
 
 	suspend fun download(songId: String, onProgress: (suspend (Float) -> Unit)? = null) {
@@ -201,19 +190,18 @@ class DownloadProcessor(
 			var mimeType = song.mimeType
 
 			withContext(Dispatchers.IO) {
-				val probe = okHttpClient.newCall(
+				val call = okHttpClient.newCall(
 					Request.Builder()
 						.url(stream.url)
-						.apply { if (!stream.isTranscode) header("Range", "bytes=0-") }
 						.get()
 						.build()
 				)
-				val probeCancel = currentCoroutineContext().job.invokeOnCompletion { cause ->
-					if (cause != null) probe.cancel()
+				val cancelHandle = currentCoroutineContext().job.invokeOnCompletion { cause ->
+					if (cause != null) call.cancel()
 				}
 
 				try {
-					probe.execute().use { response ->
+					call.execute().use { response ->
 						if (!response.isSuccessful) {
 							throw IOException("server returned HTTP ${response.code} for ${song.id}")
 						}
@@ -230,41 +218,21 @@ class DownloadProcessor(
 						}
 
 						mimeType = response.header("Content-Type") ?: mimeType
+						val total = estimatedTotal ?: body.contentLength().takeIf { it > 0 }
+						val estimated = stream.isTranscode && estimatedTotal != null
 
-						val total = if (response.code == HttpURLConnection.HTTP_PARTIAL) {
-							response.header("Content-Range")?.let(::parseRangeTotal)
-						} else {
-							estimatedTotal ?: body.contentLength().takeIf { it > 0 }
-						}
-						val estimated = stream.isTranscode && estimatedTotal != null &&
-							response.code != HttpURLConnection.HTTP_PARTIAL
-						val parts = if (stream.isTranscode) 1 else total?.let(::partsFor) ?: 1
-
-						if (total != null && parts > 1) {
-							Logger.i("DownloadProcessor", "downloading ${song.id} in $parts parts")
-							response.close()
-							downloadRanged(
-								song = song,
-								url = stream.url,
-								tempPath = tempPath,
-								total = total,
-								parts = parts,
-								onProgress = onProgress
-							)
-						} else {
-							Logger.i("DownloadProcessor", "writing download for ${song.id}")
-							saveStreamed(
-								song = song,
-								tempPath = tempPath,
-								input = body.byteStream(),
-								total = total,
-								estimated = estimated,
-								onProgress = onProgress
-							)
-						}
+						Logger.i("DownloadProcessor", "writing download for ${song.id}")
+						saveStreamed(
+							song = song,
+							tempPath = tempPath,
+							input = body.byteStream(),
+							total = total,
+							estimated = estimated,
+							onProgress = onProgress
+						)
 					}
 				} finally {
-					probeCancel.dispose()
+					cancelHandle.dispose()
 				}
 			}
 
@@ -325,90 +293,6 @@ class DownloadProcessor(
 		}
 	}
 
-	private suspend fun downloadRanged(
-		song: DomainSong,
-		url: String,
-		tempPath: String,
-		total: Long,
-		parts: Int,
-		onProgress: (suspend (Float) -> Unit)?
-	) = coroutineScope {
-		storageManager.preallocateFile(tempPath, total)
-
-		val partSize = (total + parts - 1) / parts
-		val written = AtomicLong(0)
-		val lastPercent = AtomicInteger(-1)
-
-		(0 until parts).map { index ->
-			launch(Dispatchers.IO) {
-				val start = index * partSize
-				val end = (start + partSize - 1).coerceAtMost(total - 1)
-				val expected = end - start + 1
-
-				val call = okHttpClient.newCall(
-					Request.Builder()
-						.url(url)
-						.header("Range", "bytes=$start-$end")
-						.get()
-						.build()
-				)
-				val cancelHandle = currentCoroutineContext().job.invokeOnCompletion { cause ->
-					if (cause != null) call.cancel()
-				}
-
-				try {
-					call.execute().use { response ->
-						if (response.code != HttpURLConnection.HTTP_PARTIAL) {
-							throw IOException(
-								"range $start-$end answered ${response.code} for ${song.id}"
-							)
-						}
-
-						val rangeStart = response.header("Content-Range")
-							?.substringAfter("bytes ")
-							?.substringBefore('-')
-							?.trim()
-							?.toLongOrNull()
-
-						if (rangeStart != start) {
-							throw IOException(
-								"unexpected Content-Range for ${song.id}: " +
-									response.header("Content-Range")
-							)
-						}
-
-						val partWritten = storageManager.writeRange(
-							tempPath,
-							start,
-							response.body.byteStream()
-						) { count ->
-							val done = written.addAndGet(count)
-							val percent = ((done * 100) / total).toInt().coerceIn(0, 100)
-
-							if (lastPercent.getAndSet(percent) != percent) {
-								requireQueued(song.id)
-								downloadProgress.update(song.id, done, total)
-								onProgress?.invoke(percent / 100f)
-							}
-						}
-
-						if (partWritten != expected) {
-							throw IOException(
-								"short range $start-$end for ${song.id}: " +
-									"$partWritten of $expected bytes"
-							)
-						}
-					}
-				} finally {
-					cancelHandle.dispose()
-				}
-			}
-		}.joinAll()
-	}
-
-	private fun partsFor(total: Long): Int =
-		((total + RANGE_PART_SIZE - 1) / RANGE_PART_SIZE).toInt().coerceIn(1, MAX_RANGE_PARTS)
-
 	private suspend fun estimateTranscodeLength(url: String): Long? {
 		val provider = sessionManager.server
 		val supportsEstimate = provider is SubsonicMusicServer || provider is NavidromeMusicServer
@@ -445,7 +329,4 @@ class DownloadProcessor(
 		currentCoroutineContext().ensureActive()
 		return estimate
 	}
-
-	private fun parseRangeTotal(header: String): Long? =
-		CONTENT_RANGE_TOTAL.find(header)?.groupValues?.get(1)?.toLongOrNull()
 }

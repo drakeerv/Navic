@@ -21,8 +21,8 @@ import paige.navic.domain.manager.session.account.AccountStore
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.preferences.PreferenceManager
 import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStream
-import java.io.RandomAccessFile
 import java.util.UUID
 import android.os.storage.StorageManager as AndroidStorageManager
 
@@ -299,48 +299,28 @@ class StorageManager(
 		input: InputStream,
 		expectedSize: Long? = null,
 		onProgress: suspend (bytesWritten: Long) -> Unit = {}
-	) {
-		preallocateFile(path, expectedSize)
-		writeRange(path, 0, input, onProgress)
-	}
+	) = withContext(dispatcher) {
+		FileOutputStream(path).use { fos ->
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 &&
+				expectedSize != null && expectedSize > 0 &&
+				androidStorageManager?.isAllocationSupported(fos.fd) == true
+			) {
+				androidStorageManager?.allocateBytes(fos.fd, expectedSize)
+			}
 
-	suspend fun preallocateFile(path: String, size: Long?) {
-		withContext(dispatcher) {
-			RandomAccessFile(path, "rw").use { file ->
-				file.setLength(size ?: 0L)
+			fos.buffered().use { output ->
+				val buffer = ByteArray(64 * 1024)
+				var written = 0L
 
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1 &&
-					size != null && size > 0 &&
-					androidStorageManager?.isAllocationSupported(file.fd) == true
-				) {
-					androidStorageManager?.allocateBytes(file.fd, size)
+				while (true) {
+					val read = input.read(buffer)
+					if (read == -1) break
+
+					output.write(buffer, 0, read)
+					written += read
+					onProgress(written)
 				}
 			}
-		}
-	}
-
-	suspend fun writeRange(
-		path: String,
-		offset: Long,
-		input: InputStream,
-		onProgress: suspend (bytesWritten: Long) -> Unit = {}
-	): Long = withContext(dispatcher) {
-		RandomAccessFile(path, "rw").use { file ->
-			file.seek(offset)
-
-			val buffer = ByteArray(64 * 1024)
-			var written = 0L
-
-			while (true) {
-				val read = input.read(buffer)
-				if (read == -1) break
-
-				file.write(buffer, 0, read)
-				written += read
-				onProgress(written)
-			}
-
-			written
 		}
 	}
 

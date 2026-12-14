@@ -24,6 +24,7 @@ import paige.navic.ui.component.dialog.LinkConfirmationDialog
 fun SettingsLinkItem(
 	link: String,
 	shapes: ListItemShapes = SegmentedListItemDefaults.segmentedShapes(),
+	onLongClick: (() -> Unit)? = null,
 	supportingContent: @Composable (() -> Unit)? = null,
 	leadingContent: @Composable (() -> Unit)? = null,
 	content: @Composable () -> Unit
@@ -32,6 +33,7 @@ fun SettingsLinkItem(
 
 	SegmentedListItem(
 		onClick = { linkToOpen = link },
+		onLongClick = onLongClick,
 		shapes = shapes,
 		content = content,
 		supportingContent = supportingContent,

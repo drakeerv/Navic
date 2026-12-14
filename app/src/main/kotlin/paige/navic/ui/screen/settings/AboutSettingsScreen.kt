@@ -7,6 +7,7 @@
 package paige.navic.ui.screen.settings
 
 import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.koin.compose.koinInject
 import paige.navic.BuildConfig
@@ -281,35 +281,35 @@ private fun DeveloperList() {
 		DeveloperListItem(
 			name = "paige",
 			link = "https://paige.moe/",
-			roles = persistentListOf("Creator", "Designer", "Infra"),
+			easterEgg = "The UI Mastermind",
 			avatarUrl = "https://codeberg.org/paige.png",
 			shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 6)
 		)
 		DeveloperListItem(
 			name = "Nightdavisao",
 			link = "https://codeberg.org/Nightdavisao",
-			roles = persistentListOf("Developer", "Backend", "Playback"),
+			easterEgg = "789 days Android Studio streak",
 			avatarUrl = "https://codeberg.org/Nightdavisao.png",
 			shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 6)
 		)
 		DeveloperListItem(
 			name = "Heropowwa",
 			link = "https://codeberg.org/Heropowwa",
-			roles = persistentListOf("Developer", "Backend", "Jellyfin"),
+			easterEgg = "The Majestic Lion 🦁",
 			avatarUrl = "https://codeberg.org/Heropowwa.png",
 			shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 6)
 		)
 		DeveloperListItem(
 			name = "Nick",
 			link = "https://zt64.dev/",
-			roles = persistentListOf("Subsonic library"),
+			easterEgg = "how",
 			avatarUrl = "https://github.com/zt64.png",
 			shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 6)
 		)
 		DeveloperListItem(
 			name = "lívia",
 			link = "https://codeberg.org/livia",
-			roles = persistentListOf("Build server"),
+			easterEgg = "Build Server Overlord",
 			avatarUrl = "https://codeberg.org/livia.png",
 			shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 6)
 		)
@@ -325,20 +325,24 @@ private fun DeveloperList() {
 private fun DeveloperListItem(
 	name: String,
 	link: String,
-	roles: ImmutableList<String>,
+	easterEgg: String,
 	avatarUrl: String,
 	shapes: ListItemShapes
 ) {
+	val context = LocalContext.current
+
 	SettingsLinkItem(
 		link = link,
+		onLongClick = {
+			Toast.makeText(context, easterEgg, Toast.LENGTH_SHORT).show()
+		},
 		content = { Text(name) },
-		supportingContent = { MarqueeText(roles.joinToString(" • ")) },
 		leadingContent = {
 			AsyncImage(
 				model = avatarUrl,
 				imageLoader = koinInject<ImageLoader>(),
 				modifier = Modifier
-					.size(48.dp)
+					.size(44.dp)
 					.clip(CircleShape),
 				contentDescription = null
 			)
