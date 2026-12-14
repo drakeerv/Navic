@@ -27,10 +27,18 @@ internal object AirPlayAlac {
 	private const val HEADER_BITS = 23
 	private const val END_BITS = 3
 
+	private val encoder = AirPlayAlacEncoder()
+
 	fun size(frames: Int): Int = (HEADER_BITS + frames * 32 + END_BITS + 7) / 8
 
-	fun frame(pcm: ByteArray, offset: Int, frames: Int): ByteArray {
-		val out = BitWriter(size(frames))
+	fun frame(pcm: ByteArray, offset: Int, frames: Int): ByteArray = synchronized(this) {
+		encoder.frame(pcm, offset, frames) ?: verbatim(pcm, offset, frames)
+	}
+
+	internal fun reset() = synchronized(this) { encoder.reset() }
+
+	private fun verbatim(pcm: ByteArray, offset: Int, frames: Int): ByteArray {
+		val out = AlacBitWriter(ByteArray(size(frames)))
 		out.write(CHANNEL_PAIR, 3)
 		out.write(0, 4)
 		out.write(0, 12)
@@ -42,28 +50,7 @@ internal object AirPlayAlac {
 			out.write(((pcm[at + 1].toInt() and 0xff) shl 8) or (pcm[at].toInt() and 0xff), 16)
 		}
 		out.write(END, 3)
-		return out.finish()
-	}
-
-	private class BitWriter(size: Int) {
-		private val bytes = ByteArray(size)
-		private var index = 0
-		private var pending = 0L
-		private var pendingBits = 0
-
-		fun write(value: Int, bits: Int) {
-			pending = (pending shl bits) or (value.toLong() and ((1L shl bits) - 1))
-			pendingBits += bits
-			while (pendingBits >= 8) {
-				pendingBits -= 8
-				bytes[index++] = (pending ushr pendingBits).toByte()
-			}
-		}
-
-		fun finish(): ByteArray {
-			if (pendingBits > 0) bytes[index] = (pending shl (8 - pendingBits)).toByte()
-			return bytes
-		}
+		return checkNotNull(out.finish()) { "verbatim frame overflowed its own bound" }
 	}
 }
 
