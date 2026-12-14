@@ -14,8 +14,8 @@ import android.opengl.EGLDisplay
 import android.opengl.EGLSurface
 import android.opengl.GLES20
 import android.opengl.GLUtils
+import android.util.Log
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.scale
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -36,15 +36,17 @@ private const val BLUR_SHADER = """
 precision mediump float;
 uniform sampler2D uTex;
 uniform vec2 uStep;
+uniform vec2 uUv;
 uniform float uSigma;
 varying vec2 vUv;
 void main() {
+	vec2 uv = vUv * uUv;
 	vec4 sum = vec4(0.0);
 	float total = 0.0;
 	for (int i = -$MAX_TAPS; i <= $MAX_TAPS; i++) {
 		float o = float(i);
 		float w = exp(-(o * o) / (2.0 * uSigma * uSigma));
-		sum += texture2D(uTex, vUv + uStep * o) * w;
+		sum += texture2D(uTex, uv + uStep * o) * w;
 		total += w;
 	}
 	gl_FragColor = sum / total;
@@ -64,6 +66,7 @@ internal object GlesBlur {
 	private var aUv = 0
 	private var uTex = 0
 	private var uStep = 0
+	private var uUv = 0
 	private var uSigma = 0
 
 	private val textures = IntArray(2)
@@ -87,33 +90,46 @@ internal object GlesBlur {
 			position(0)
 		}
 
-	fun blur(input: Bitmap, radius: Float, scale: Float): Bitmap {
+	fun blur(input: Bitmap, radius: Float, output: Bitmap?): Bitmap {
 		synchronized(lock) {
 			ensureContext()
 
-			val factor = scale.coerceIn(0.05f, 1f)
-			val w = (input.width * factor).toInt().coerceAtLeast(1)
-			val h = (input.height * factor).toInt().coerceAtLeast(1)
-			val source = if (w == input.width && h == input.height) input else input.scale(w, h)
+			val w = input.width
+			val h = input.height
+			width = w
+			height = h
+			ensureTargets(w, h)
 
-			try {
-				ensureTargets(w, h)
+			GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[0])
+			GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, input)
 
-				GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[0])
-				GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, source)
+			val sigma = 0.4f * radius.coerceIn(1f, 25f) + 0.6f
+			drawPass(textures[0], framebuffers[1], 1f / allocWidth, 0f, sigma)
+			drawPass(textures[1], framebuffers[0], 0f, 1f / allocHeight, sigma)
 
-				val sigma = 0.4f * radius.coerceIn(1f, 25f) + 0.6f
-				drawPass(textures[0], framebuffers[1], 1f / w, 0f, sigma)
-				drawPass(textures[1], framebuffers[0], 0f, 1f / h, sigma)
+			val buffer = readTarget(w, h)
 
-				val buffer = readTarget(w, h)
+			val bitmap = output
+				?.takeIf { !it.isRecycled && it.width == w && it.height == h }
+				?: createBitmap(w, h, Bitmap.Config.ARGB_8888)
+			bitmap.copyPixelsFromBuffer(buffer)
+			return bitmap
+		}
+	}
 
-				return createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
-					copyPixelsFromBuffer(buffer)
-				}
-			} finally {
-				if (source !== input) source.recycle()
-			}
+	private val executor = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
+		Thread(runnable, "navic-blur").apply {
+			isDaemon = true
+			priority = Thread.NORM_PRIORITY - 1
+		}
+	}
+
+	fun submit(input: Bitmap, radius: Float, output: Bitmap, onDone: (Boolean) -> Unit) {
+		executor.execute {
+			val ok = runCatching { blur(input, radius, output); true }
+				.onFailure { Log.w("NavicBlur", "gles blur failed", it) }
+				.getOrDefault(false)
+			onDone(ok)
 		}
 	}
 
@@ -147,6 +163,7 @@ internal object GlesBlur {
 		GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, source)
 		GLES20.glUniform1i(uTex, 0)
 		GLES20.glUniform2f(uStep, stepX, stepY)
+		GLES20.glUniform2f(uUv, width.toFloat() / allocWidth, height.toFloat() / allocHeight)
 		GLES20.glUniform1f(uSigma, sigma)
 
 		vertices.position(0)
@@ -162,15 +179,18 @@ internal object GlesBlur {
 		GLES20.glDisableVertexAttribArray(aUv)
 	}
 
+	private var allocWidth = 0
+	private var allocHeight = 0
+
 	private fun ensureTargets(w: Int, h: Int) {
-		if (w == width && h == height) return
-		width = w
-		height = h
+		if (w <= allocWidth && h <= allocHeight) return
+		allocWidth = maxOf(allocWidth, w)
+		allocHeight = maxOf(allocHeight, h)
 
 		for (i in 0..1) {
 			GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[i])
 			GLES20.glTexImage2D(
-				GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0,
+				GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, allocWidth, allocHeight, 0,
 				GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null
 			)
 			GLES20.glTexParameteri(
@@ -193,7 +213,9 @@ internal object GlesBlur {
 			check(
 				GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) ==
 					GLES20.GL_FRAMEBUFFER_COMPLETE
-			) { "incomplete framebuffer for ${w}x$h" }
+			) { "incomplete framebuffer for ${allocWidth}x$allocHeight" }
+			GLES20.glClearColor(0f, 0f, 0f, 0f)
+			GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 		}
 
 		GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
@@ -250,6 +272,7 @@ internal object GlesBlur {
 			aUv = GLES20.glGetAttribLocation(program, "aUv")
 			uTex = GLES20.glGetUniformLocation(program, "uTex")
 			uStep = GLES20.glGetUniformLocation(program, "uStep")
+			uUv = GLES20.glGetUniformLocation(program, "uUv")
 			uSigma = GLES20.glGetUniformLocation(program, "uSigma")
 			initialized = true
 		} else {
