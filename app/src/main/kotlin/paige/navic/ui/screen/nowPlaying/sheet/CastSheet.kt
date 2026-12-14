@@ -356,7 +356,7 @@ fun CastSheet(
 
 			(connectionState as? CastConnectionState.Error)?.let { error ->
 				SegmentedListItem(
-					content = { Text(error.message) },
+					content = { Text(formatCastError(error.message)) },
 					leadingContent = { Icon(Icons.Outlined.Error, null) },
 					colors = SegmentedListItemDefaults.segmentedTonalColors()
 				)
@@ -373,10 +373,11 @@ fun CastSheet(
 					key = { _, device -> device.id }
 				) { index, device ->
 					val unavailable = device.unavailableReason
+					val supportingText = unavailable?.let { formatCastError(it) } ?: device.protocol
 					SegmentedListItem(
 						modifier = Modifier.animateItem(),
 						content = { Text(device.name) },
-						supportingContent = { Text(unavailable ?: device.protocol) },
+						supportingContent = { Text(supportingText) },
 						enabled = unavailable == null,
 						trailingContent = {
 							val connectingDeviceId =
@@ -494,4 +495,19 @@ private fun PinField(
 			}
 		}
 	)
+}
+
+@Composable
+private fun formatCastError(message: String): String = when (message) {
+	"AIRPLAY_ACCESS_RESTRICTED" -> stringResource(R.string.error_airplay_access_restricted)
+	"AIRPLAY_NO_PAIRING" -> stringResource(R.string.error_airplay_no_pairing)
+	"AIRPLAY_NOT_REACHABLE" -> stringResource(R.string.error_airplay_not_reachable)
+	"AIRPLAY_DISCONNECTED" -> stringResource(R.string.error_airplay_disconnected)
+	"AIRPLAY_STREAM_FAILED" -> stringResource(R.string.error_airplay_stream_failed)
+	"AIRPLAY_PLAYBACK_FAILED" -> stringResource(R.string.error_airplay_playback_failed)
+	"DLNA_DISCONNECTED" -> stringResource(R.string.error_dlna_disconnected)
+	"FCAST_CONNECTION_FAILED" -> stringResource(R.string.error_fcast_connection_failed)
+	"RAOP_REQUIRES_PASSWORD" -> stringResource(R.string.error_raop_requires_password)
+	"RAOP_INIT_FAILED" -> stringResource(R.string.error_raop_init_failed)
+	else -> message
 }

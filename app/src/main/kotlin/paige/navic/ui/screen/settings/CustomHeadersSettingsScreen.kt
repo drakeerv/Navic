@@ -189,7 +189,7 @@ private fun HeaderRow(
 					OutlinedTextField(
 						value = key,
 						onValueChange = onKeyChanged,
-						label = { Text("Key") },
+						label = { Text(stringResource(R.string.label_header_key)) },
 						singleLine = true,
 						modifier = Modifier
 							.weight(1f)
@@ -214,7 +214,7 @@ private fun HeaderRow(
 					OutlinedTextField(
 						value = value,
 						onValueChange = onValueChanged,
-						label = { Text("Value") },
+						label = { Text(stringResource(R.string.label_header_value)) },
 						singleLine = true,
 						modifier = Modifier
 							.weight(1f)

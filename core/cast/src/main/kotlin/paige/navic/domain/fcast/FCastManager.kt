@@ -228,7 +228,9 @@ class FCastManager(
 			}.onFailure { e ->
 				Log.e(TAG, "Connection failed", e)
 				connectionState.value =
-					CastConnectionState.Error(e.message ?: "Connection failed")
+					CastConnectionState.Error(
+						e.message ?: "FCAST_CONNECTION_FAILED"
+					)
 				currentDevice = null
 				activeCastingDevice = null
 			}

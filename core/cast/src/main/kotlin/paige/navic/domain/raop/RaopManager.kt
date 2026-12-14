@@ -136,7 +136,7 @@ class RaopManager(
 				currentPassword = suppliedPassword
 				if (found.requiresPassword && currentPassword == null) {
 					connectionState.value =
-						CastConnectionState.Error("Receiver requires a password")
+						CastConnectionState.Error("RAOP_REQUIRES_PASSWORD")
 					return@withLock
 				}
 				try {
@@ -145,7 +145,7 @@ class RaopManager(
 				} catch (error: Exception) {
 					Log.e(TAG, "Could not initialize RAOP playback", error)
 					connectionState.value =
-						CastConnectionState.Error("Could not initialize RAOP playback")
+						CastConnectionState.Error("RAOP_INIT_FAILED")
 				}
 			}
 		}
@@ -414,7 +414,7 @@ class RaopManager(
 		closeStream()
 		onPlayer { player?.pause() }
 		connectionState.value = CastConnectionState.Error(
-			error.message ?: "AirPlay playback failed"
+			error.message ?: "AIRPLAY_PLAYBACK_FAILED"
 		)
 		playbackState.value = playbackState.value.copy(status = CastStatus.Idle)
 	}

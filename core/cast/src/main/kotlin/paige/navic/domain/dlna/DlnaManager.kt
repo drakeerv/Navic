@@ -303,7 +303,7 @@ class DlnaManager(
 		pendingSeek = null
 		activeRenderer = null
 		connectionLocalAddress = null
-		connectionState.value = CastConnectionState.Error("The DLNA receiver disconnected")
+		connectionState.value = CastConnectionState.Error("DLNA_DISCONNECTED")
 	}
 
 	override fun disconnect() {

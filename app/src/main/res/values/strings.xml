@@ -309,6 +309,8 @@
 	<string name="option_confirm_download_deletion">Confirm download deletion</string>
 	<string name="option_pause_downloads_on_metered">Pause downloads on metered networks</string>
 	<string name="option_custom_headers">Custom headers</string>
+	<string name="label_header_key">Key</string>
+	<string name="label_header_value">Value</string>
 	<string name="option_connection_options">Connection options</string>
 	<string name="option_check_for_updates">Check for updates</string>
 	<string name="option_radio_name">Name</string>
@@ -840,5 +842,17 @@
 	<string name="option_description">Description</string>
 	<string name="title_music_folder">Music folder</string>
 	<string name="option_all_music_folders">All folders</string>
+
+	<!-- AirPlay & Cast Errors -->
+	<string name="error_airplay_access_restricted">Only available to the signed-in Apple account</string>
+	<string name="error_airplay_no_pairing">This receiver does not support AirPlay pairing</string>
+	<string name="error_airplay_not_reachable">AirPlay 2 is not reachable</string>
+	<string name="error_airplay_disconnected">The AirPlay receiver disconnected</string>
+	<string name="error_airplay_stream_failed">AirPlay 2 stream did not start</string>
+	<string name="error_airplay_playback_failed">AirPlay 2 playback failed</string>
+	<string name="error_dlna_disconnected">The DLNA receiver disconnected</string>
+	<string name="error_fcast_connection_failed">Connection failed</string>
+	<string name="error_raop_requires_password">Receiver requires a password</string>
+	<string name="error_raop_init_failed">Could not initialize RAOP playback</string>
 
 </resources>

@@ -120,10 +120,10 @@ class AirPlay2Manager(
 							identities.load(castId(it)) == null,
 						unavailableReason = when (it.audioSupport) {
 							AirPlayAudioSupport.AccessRestricted ->
-								"Only available to the signed-in Apple account"
+								"AIRPLAY_ACCESS_RESTRICTED"
 
 							AirPlayAudioSupport.NoTransientPairing ->
-								"This receiver does not support AirPlay pairing"
+								"AIRPLAY_NO_PAIRING"
 
 							else -> null
 						}
@@ -184,7 +184,7 @@ class AirPlay2Manager(
 				} catch (error: Exception) {
 					Log.w(TAG, "could not prepare airplay 2 playback", error)
 					connectionState.value = CastConnectionState.Error(
-						error.message ?: "AirPlay 2 is not reachable"
+						error.message ?: "AIRPLAY_NOT_REACHABLE"
 					)
 					receiver = null
 				}
@@ -221,7 +221,7 @@ class AirPlay2Manager(
 				if (session == null) return@withLock
 				releasePlayer()
 				connectionState.value = CastConnectionState.Error(
-					"The AirPlay receiver disconnected"
+					"AIRPLAY_DISCONNECTED"
 				)
 			}
 		}
@@ -313,7 +313,7 @@ class AirPlay2Manager(
 					return@withLock
 				}
 				connectionState.value = CastConnectionState.Error(
-					error.message ?: "AirPlay 2 stream did not start"
+					error.message ?: "AIRPLAY_STREAM_FAILED"
 				)
 				playbackState.value = playbackState.value.copy(status = CastStatus.Idle)
 			}
@@ -432,7 +432,9 @@ class AirPlay2Manager(
 		override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
 			Log.w(TAG, "airplay 2 playback failed", error)
 			connectionState.value =
-				CastConnectionState.Error(error.message ?: "AirPlay 2 playback failed")
+				CastConnectionState.Error(
+					error.message ?: "AIRPLAY_PLAYBACK_FAILED"
+				)
 			playbackState.value = playbackState.value.copy(status = CastStatus.Idle)
 		}
 	}
