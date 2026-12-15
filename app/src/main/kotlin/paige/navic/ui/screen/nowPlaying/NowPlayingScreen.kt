@@ -167,6 +167,7 @@ fun NowPlayingScreen() {
 					)
 				},
 				actions = {
+					val isRadio = song?.id?.startsWith("radio_") == true
 					SheetActionButton(
 						icon = if (fcastConnectionState is CastConnectionState.Connected) {
 							Icons.Outlined.CastConnected
@@ -180,6 +181,7 @@ fun NowPlayingScreen() {
 					SheetActionButton(
 						icon = Icons.Outlined.Lyrics,
 						contentDescription = stringResource(R.string.action_lyrics),
+						enabled = !isRadio,
 						onClick = dropUnlessResumed { backStack.add(Screen.Lyrics) }
 					)
 					SheetActionButton(

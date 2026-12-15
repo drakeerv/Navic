@@ -167,6 +167,7 @@ fun NowPlayingArtworkSwitcher(
 		) {
 			for (slot in -1..1) {
 				val song = songAt(slot)
+				val isRadio = song?.id?.startsWith("radio_") == true
 				Box(
 					modifier = Modifier
 						.fillMaxSize()
@@ -176,7 +177,7 @@ fun NowPlayingArtworkSwitcher(
 					NowPlayingArtwork(
 						coverArtId = song?.coverArtId,
 						isLandscape = isLandscape,
-						onClick = if (slot == 0 && tapAction != CoverArtTapAction.Disabled) {
+						onClick = if (slot == 0 && tapAction != CoverArtTapAction.Disabled && !isRadio) {
 							dropUnlessResumed {
 								when (tapAction) {
 									CoverArtTapAction.ShowLyrics -> backStack.add(Screen.Lyrics)

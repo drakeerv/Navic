@@ -92,6 +92,7 @@ fun SheetActionButton(
 	contentDescription: String,
 	isStartRounded: Boolean = false,
 	isEndRounded: Boolean = false,
+	enabled: Boolean = true,
 	onClick: () -> Unit,
 ) {
 	val interactionSource = remember { MutableInteractionSource() }
@@ -100,6 +101,7 @@ fun SheetActionButton(
 	val endRadius by animateDpAsState(if (isEndRounded || isPressed) 12.dp else 4.dp)
 	Surface(
 		onClick = onClick,
+		enabled = enabled,
 		shape = RoundedCornerShape(
 			topStart = startRadius,
 			bottomStart = startRadius,
@@ -107,10 +109,14 @@ fun SheetActionButton(
 			bottomEnd = endRadius
 		),
 		color = MaterialTheme.colorScheme.surfaceContainer,
-		contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+		contentColor = if (enabled) {
+			MaterialTheme.colorScheme.onSurfaceVariant
+		} else {
+			MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+		},
 		modifier = Modifier.size(45.dp, 40.dp),
 		interactionSource = interactionSource,
-		shadowElevation = 4.dp
+		shadowElevation = if (enabled) 4.dp else 0.dp
 	) {
 		Box(contentAlignment = Alignment.Center) {
 			Icon(
