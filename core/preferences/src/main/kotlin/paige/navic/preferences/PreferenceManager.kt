@@ -25,6 +25,7 @@ import paige.navic.domain.model.settings.CoverArtProvidersConfig
 import paige.navic.domain.model.settings.CoverArtQuality
 import paige.navic.domain.model.settings.CoverArtShape
 import paige.navic.domain.model.settings.CoverArtTapAction
+import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.DiscordStatusType
 import paige.navic.domain.model.settings.DownloadDeletionType
 import paige.navic.domain.model.settings.DownloadStorage
@@ -105,7 +106,8 @@ class PreferenceManager(
 	var preventClipping by preference(true)
 	var gaplessPlayback by preference(true)
 	var skipSilenceMode by preference(SkipSilenceMode.Off)
-	var crossfadeDuration by preference(0f)
+	var crossfadeMode by preference(CrossfadeMode.Off)
+	var crossfadeDuration by preference(6f)
 	var audioOffload by preference(false)
 	var floatOutputEnabled by preference(false)
 

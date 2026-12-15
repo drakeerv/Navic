@@ -100,6 +100,7 @@ fun SettingsSliderItem(
 					modifier = Modifier.fillMaxWidth(),
 					onClick = {
 						onValueChange(newValue.toFloat())
+						onValueChangeFinished?.invoke()
 						valueDialogOpen = false
 					},
 					enabled = !isError,

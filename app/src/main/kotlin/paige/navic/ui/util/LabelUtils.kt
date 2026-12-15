@@ -22,6 +22,7 @@ import paige.navic.domain.model.settings.BottomBarCollapseMode
 import paige.navic.domain.model.settings.BottomBarVisibilityMode
 import paige.navic.domain.model.settings.CoverArtQuality
 import paige.navic.domain.model.settings.CoverArtTapAction
+import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.DiscordStatusType
 import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.domain.model.settings.EqualizerMode
@@ -251,6 +252,13 @@ fun ReplayGainMode.label() = when (this) {
 	ReplayGainMode.Track -> stringResource(R.string.info_track_replay_gain)
 	ReplayGainMode.Album -> stringResource(R.string.info_album_replay_gain)
 	ReplayGainMode.Dynamic -> stringResource(R.string.info_dynamic_replay_gain)
+}
+
+@Composable
+fun CrossfadeMode.label() = when (this) {
+	CrossfadeMode.Off -> stringResource(R.string.option_off)
+	CrossfadeMode.Automatic -> stringResource(R.string.option_crossfade_mode_automatic)
+	CrossfadeMode.Manual -> stringResource(R.string.option_crossfade_mode_manual)
 }
 
 @Composable

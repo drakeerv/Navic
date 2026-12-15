@@ -18,6 +18,7 @@ import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessorChain
@@ -71,6 +72,7 @@ import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
+import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.domain.recommendation.RecommenderFeedbackStore
 import paige.navic.domain.repository.PlayerStateRepository
@@ -79,6 +81,7 @@ import paige.navic.domain.scrobble.ScrobbleService
 import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.playback.PlaybackSignals
 import paige.navic.playback.PlaybackThread
+import paige.navic.playback.crossfade.CrossfadeAnalysisManager
 import paige.navic.playback.exoplayer.impl.BetterShuffleOrder
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource
 import paige.navic.playback.exoplayer.impl.cache.StreamCacheManager
@@ -147,10 +150,10 @@ class ExoStateHolder(
 	val secondaryGainProcessor = ExoAudioGainProcessor()
 
 	private val crossfadeDurationUs: Long
-		get() = (preferenceManager.crossfadeDuration * C.MICROS_PER_SECOND).toLong()
+		get() = (preferenceManager.crossfadeDuration.coerceAtLeast(1f) * C.MICROS_PER_SECOND).toLong()
 
 	private val crossfadeConfiguration: ExoPlayer.CrossfadeConfiguration
-		get() = if (crossfadeDurationUs > 0) {
+		get() = if (preferenceManager.crossfadeMode != CrossfadeMode.Off) {
 			ExoPlayer.CrossfadeConfiguration(crossfadeDurationUs, crossfadePlanProvider)
 		} else {
 			ExoPlayer.CrossfadeConfiguration.OFF
@@ -159,7 +162,7 @@ class ExoStateHolder(
 	private val skipSilenceEnabled: Boolean
 		get() = when (preferenceManager.skipSilenceMode) {
 			SkipSilenceMode.Off -> false
-			SkipSilenceMode.WithCrossfade -> preferenceManager.crossfadeDuration > 0f
+			SkipSilenceMode.WithCrossfade -> preferenceManager.crossfadeMode != CrossfadeMode.Off
 			SkipSilenceMode.Always -> true
 		}
 
@@ -167,12 +170,30 @@ class ExoStateHolder(
 	@Volatile
 	private var shuffleEnabled = false
 
+	private val crossfadeAnalysisManager = CrossfadeAnalysisManager(
+		context = context,
+		preferenceManager = preferenceManager,
+		dataSourceFactory = dataSource
+	)
+
 	private val crossfadePlanProvider = object : ExoPlayer.CrossfadePlanProvider {
-		override fun getCrossfadeOverlapUs(fromMediaItem: MediaItem, toMediaItem: MediaItem): Long {
-			if (shuffleEnabled) return C.TIME_UNSET
-			val fromAlbum = fromMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
-			val toAlbum = toMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
-			return if (fromAlbum != null && fromAlbum == toAlbum) 0 else C.TIME_UNSET
+		override fun getCrossfadePlan(
+			fromMediaItem: MediaItem,
+			toMediaItem: MediaItem
+		): ExoPlayer.CrossfadePlan? {
+			if (!shuffleEnabled) {
+				val fromAlbum = fromMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
+				val toAlbum = toMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
+				if (fromAlbum != null && fromAlbum == toAlbum) {
+					return ExoPlayer.CrossfadePlan.OFF
+				}
+			}
+			if (preferenceManager.crossfadeMode != CrossfadeMode.Automatic) return null
+			return crossfadeAnalysisManager.getPlan(
+				fromMediaItem,
+				toMediaItem,
+				fallbackDurationUs = crossfadeDurationUs
+			)
 		}
 	}
 
@@ -402,6 +423,14 @@ class ExoStateHolder(
 					override fun onRepeatModeChanged(repeatMode: Int) {
 						mediaSession.setCustomLayout(makeButtons(player))
 					}
+
+					override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+						prefetchCrossfadeAround(player)
+					}
+
+					override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+						prefetchCrossfadeAround(player)
+					}
 				})
 
 				attachPlayerListeners(player)
@@ -547,7 +576,18 @@ class ExoStateHolder(
 			val configuration = crossfadeConfiguration
 			player.setCrossfadeConfiguration(configuration)
 			player.skipSilenceEnabled = skipSilenceEnabled
+			prefetchCrossfadeAround(player)
 			Logger.i(TAG, "crossfade ${configuration.durationUs / 1_000_000}s")
+		}
+	}
+
+	private fun prefetchCrossfadeAround(player: Player) {
+		if (preferenceManager.crossfadeMode != CrossfadeMode.Automatic) return
+		val index = player.currentMediaItemIndex
+		if (index == C.INDEX_UNSET) return
+		crossfadeAnalysisManager.prefetch(player.currentMediaItem)
+		if (index + 1 < player.mediaItemCount) {
+			crossfadeAnalysisManager.prefetch(player.getMediaItemAt(index + 1))
 		}
 	}
 

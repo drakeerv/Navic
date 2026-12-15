@@ -293,6 +293,9 @@
 	<string name="option_skip_silence_with_crossfade">When crossfade is enabled</string>
 	<string name="option_always">Always</string>
 	<string name="option_crossfade">Crossfade</string>
+	<string name="option_crossfade_duration">Crossfade duration</string>
+	<string name="subtitle_crossfade_manual">Uses a fixed crossfade length</string>
+	<string name="subtitle_automatic_crossfade">Analyzes beats, bars and fades to align the transition</string>
 	<string name="option_audio_offload">Audio offload</string>
 	<string name="option_live_status">Live status</string>
 	<string name="option_image_cache_size">Image cache size</string>
@@ -854,5 +857,7 @@
 	<string name="error_fcast_connection_failed">Connection failed</string>
 	<string name="error_raop_requires_password">Receiver requires a password</string>
 	<string name="error_raop_init_failed">Could not initialize RAOP playback</string>
+	<string name="option_crossfade_mode_automatic">Automatic</string>
+	<string name="option_crossfade_mode_manual">Manual</string>
 
 </resources>

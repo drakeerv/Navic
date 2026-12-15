@@ -6,12 +6,11 @@
 
 package paige.navic.ui.screen.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -25,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,6 +37,7 @@ import paige.navic.core.ui.component.SegmentedListItemDefaults
 import paige.navic.core.ui.component.toolbar.NestedTopBar
 import paige.navic.domain.manager.playback.AudioGainManager
 import paige.navic.domain.manager.ui.SnackBarManager
+import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.ReplayGainMode
 import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.icons.Icons
@@ -94,7 +93,7 @@ fun AudioEffectsSettingsScreen() {
 								)
 							)
 						},
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 4)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.floatOutputEnabled,
@@ -104,7 +103,7 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_float_output)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_float_output)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 6)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 4)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.gaplessPlayback,
@@ -114,33 +113,7 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_gapless_playback)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_gapless_playback)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 5)
-					)
-					SettingsSliderItem(
-						content = {
-							Row(
-								modifier = Modifier.fillMaxWidth(),
-								verticalAlignment = Alignment.CenterVertically
-							) {
-								Text(
-									modifier = Modifier.weight(1f),
-									text = stringResource(R.string.option_crossfade)
-								)
-								Text(
-									text = if (preferenceManager.crossfadeDuration > 0f)
-										"${preferenceManager.crossfadeDuration.toInt()}s"
-									else stringResource(R.string.option_off),
-									style = MaterialTheme.typography.labelMedium
-								)
-							}
-							Spacer(Modifier.padding(4.dp))
-						},
-						value = preferenceManager.crossfadeDuration,
-						valueRange = 0f..10f,
-						steps = 9,
-						onValueChange = { preferenceManager.crossfadeDuration = it.round(0) },
-						onValueChangeFinished = { exoStateHolder.applyCrossfadeConfiguration() },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 4)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.audioOffload,
@@ -150,8 +123,69 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_audio_offload)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_audio_offload)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 5)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 4)
 					)
+				}
+
+				val showManualDuration = preferenceManager.crossfadeMode == CrossfadeMode.Manual
+				val crossfadeItemCount =
+					CrossfadeMode.entries.size + if (showManualDuration) 1 else 0
+
+				SettingsGroup(
+					modifier = Modifier.selectableGroup(),
+					title = { Text(stringResource(R.string.option_crossfade)) }
+				) {
+					CrossfadeMode.entries.forEachIndexed { index, mode ->
+						SettingsRadioItem(
+							selected = preferenceManager.crossfadeMode == mode,
+							onClick = {
+								preferenceManager.crossfadeMode = mode
+								if (mode != CrossfadeMode.Off &&
+									preferenceManager.crossfadeDuration < 1f
+								) {
+									preferenceManager.crossfadeDuration = 6f
+								}
+								exoStateHolder.applyCrossfadeConfiguration()
+							},
+							shapes = SegmentedListItemDefaults.segmentedShapes(
+								index = index,
+								count = crossfadeItemCount
+							),
+							supportingContent = when (mode) {
+								CrossfadeMode.Automatic -> {
+									{ Text(stringResource(R.string.subtitle_automatic_crossfade)) }
+								}
+
+								CrossfadeMode.Manual -> {
+									{ Text(stringResource(R.string.subtitle_crossfade_manual)) }
+								}
+
+								CrossfadeMode.Off -> null
+							},
+							content = { Text(mode.label()) }
+						)
+					}
+					AnimatedVisibility(visible = showManualDuration) {
+						SettingsSliderItem(
+							value = preferenceManager.crossfadeDuration,
+							valueRange = 1f..12f,
+							steps = 10,
+							onValueChange = {
+								preferenceManager.crossfadeDuration = it.round(0)
+							},
+							onValueChangeFinished = {
+								exoStateHolder.applyCrossfadeConfiguration()
+							},
+							trailingContent = {
+								Text("${preferenceManager.crossfadeDuration.round(0).toInt()}s")
+							},
+							content = { Text(stringResource(R.string.option_crossfade_duration)) },
+							shapes = SegmentedListItemDefaults.segmentedShapes(
+								index = CrossfadeMode.entries.size,
+								count = crossfadeItemCount
+							)
+						)
+					}
 				}
 
 				SettingsGroup(
