@@ -253,11 +253,28 @@ interface SongDao {
 	@Query("SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity WHERE songId IN (:ids)")
 	suspend fun getQueueSongsByIds(ids: List<String>): List<QueueSong>
 
-	@Query("SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity ORDER BY RANDOM() LIMIT :count")
-	suspend fun getRandomSongsList(count: Int): List<QueueSong>
+	@Query(
+		"""
+		SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity
+		WHERE (:downloadedOnly = 0 OR songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
+		ORDER BY RANDOM() LIMIT :count
+		"""
+	)
+	suspend fun getRandomSongsList(count: Int, downloadedOnly: Boolean = false): List<QueueSong>
 
-	@Query("SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity WHERE songId NOT IN (:excludeIds) ORDER BY RANDOM() LIMIT :count")
-	suspend fun getRandomSongsListExcluding(count: Int, excludeIds: List<String>): List<QueueSong>
+	@Query(
+		"""
+		SELECT songId AS id, title, artistName, artistId, albumTitle, belongsToAlbumId AS albumId, artists, albumArtists, duration, coverArtId, filePath, fileExtension, bitRate, bitDepth, sampleRate, year, playCount, isExternal, explicitStatus, replayGain FROM SongEntity
+		WHERE songId NOT IN (:excludeIds)
+		AND (:downloadedOnly = 0 OR songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
+		ORDER BY RANDOM() LIMIT :count
+		"""
+	)
+	suspend fun getRandomSongsListExcluding(
+		count: Int,
+		excludeIds: List<String>,
+		downloadedOnly: Boolean = false
+	): List<QueueSong>
 
 	@Query("SELECT * FROM SongEntity WHERE title LIKE '%' || :query || '%' COLLATE NOCASE LIMIT :limit OFFSET :offset")
 	suspend fun searchSongsPage(query: String, limit: Int, offset: Int): List<SongEntity>
@@ -316,8 +333,12 @@ interface SongDao {
 	@Query(
 		"""
 		SELECT * FROM SongEntity
-		WHERE (artistId = :artistId OR (artistName IS NOT NULL AND LOWER(artistName) = LOWER(:artistName)))
+		WHERE (
+			(:artistId != '' AND artistId = :artistId)
+			OR (:artistName != '' AND artistName IS NOT NULL AND LOWER(artistName) = LOWER(:artistName))
+		)
 		AND songId NOT IN (:excludeIds)
+		AND (:downloadedOnly = 0 OR songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
 		ORDER BY RANDOM()
 		LIMIT :limit
 	"""
@@ -326,7 +347,8 @@ interface SongDao {
 		artistId: String,
 		artistName: String,
 		excludeIds: List<String>,
-		limit: Int = 30
+		limit: Int = 30,
+		downloadedOnly: Boolean = false
 	): List<SongEntity>
 
 	@Query(
@@ -334,6 +356,7 @@ interface SongDao {
 		SELECT * FROM SongEntity
 		WHERE (genre LIKE '%' || :genreKeyword || '%' OR genres LIKE '%' || :genreKeyword || '%')
 		AND songId NOT IN (:excludeIds)
+		AND (:downloadedOnly = 0 OR songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
 		ORDER BY RANDOM()
 		LIMIT :limit
 	"""
@@ -341,7 +364,8 @@ interface SongDao {
 	suspend fun getRecommendationCandidatesByGenre(
 		genreKeyword: String,
 		excludeIds: List<String>,
-		limit: Int = 30
+		limit: Int = 30,
+		downloadedOnly: Boolean = false
 	): List<SongEntity>
 
 	@Query(
@@ -350,25 +374,29 @@ interface SongDao {
 		FROM PlaylistSongCrossRef ps1
 		JOIN PlaylistSongCrossRef ps2 ON ps1.playlistId = ps2.playlistId
 		WHERE ps1.songId = :songId AND ps2.songId != :songId AND ps2.songId NOT IN (:excludeIds)
+		AND (:downloadedOnly = 0 OR ps2.songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
 		LIMIT :limit
 	"""
 	)
 	suspend fun getCoOccurringSongIds(
 		songId: String,
 		excludeIds: List<String>,
-		limit: Int = 30
+		limit: Int = 30,
+		downloadedOnly: Boolean = false
 	): List<String>
 
 	@Query(
 		"""
 		SELECT * FROM SongEntity
 		WHERE songId NOT IN (:excludeIds)
+		AND (:downloadedOnly = 0 OR songId IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED' AND filePath IS NOT NULL))
 		ORDER BY RANDOM()
 		LIMIT :limit
 	"""
 	)
 	suspend fun getRecommendationPool(
 		excludeIds: List<String>,
-		limit: Int = 50
+		limit: Int = 50,
+		downloadedOnly: Boolean = false
 	): List<SongEntity>
 }

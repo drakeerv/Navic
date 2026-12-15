@@ -21,7 +21,8 @@ class LocalRecommender(
 ) {
 	suspend fun getRecommendationForSeeds(
 		seedIds: List<String>,
-		excludeIds: List<String>
+		excludeIds: List<String>,
+		downloadedOnly: Boolean = false
 	): QueueSong? {
 		feedbackStore?.awaitLoaded()
 		val now = Clock.System.now().toEpochMilliseconds()
@@ -32,22 +33,23 @@ class LocalRecommender(
 			.take(RecommenderConfig.MAX_SEEDS)
 
 		val exclude = (excludeIds.takeLast(RecommenderConfig.MAX_EXCLUDE) + wanted).distinct()
-		if (seeds.isEmpty()) return randomSong(exclude)
+		if (seeds.isEmpty()) return randomSong(exclude, downloadedOnly)
 
 		val weights = RecommenderConfig.SEED_WEIGHTS.take(seeds.size)
 		val profile = TasteProfile.build(seeds, weights)
 
 		val candidates = mutableMapOf<String, SongEntity>()
 
-		seeds.filter { it.artistId.isNotEmpty() }
-			.distinctBy { it.artistId }
+		seeds.filter { it.artistId.isNotEmpty() || !it.artistName.isNullOrBlank() }
+			.distinctBy { artistKey(it) }
 			.take(2)
 			.forEach { seed ->
 				songDao.getRecommendationCandidatesByArtist(
 					artistId = seed.artistId,
 					artistName = seed.artistName.orEmpty(),
 					excludeIds = exclude,
-					limit = RecommenderConfig.CANDIDATES_PER_QUERY
+					limit = RecommenderConfig.CANDIDATES_PER_QUERY,
+					downloadedOnly = downloadedOnly
 				).forEach { candidates[it.songId] = it }
 			}
 
@@ -57,7 +59,8 @@ class LocalRecommender(
 				artistId = artistKey,
 				artistName = artistKey,
 				excludeIds = exclude,
-				limit = 20
+				limit = 20,
+				downloadedOnly = downloadedOnly
 			).forEach { candidates[it.songId] = it }
 		}
 
@@ -65,7 +68,8 @@ class LocalRecommender(
 			songDao.getRecommendationCandidatesByGenre(
 				genreKeyword = genre,
 				excludeIds = exclude,
-				limit = RecommenderConfig.CANDIDATES_PER_QUERY
+				limit = RecommenderConfig.CANDIDATES_PER_QUERY,
+				downloadedOnly = downloadedOnly
 			).forEach { candidates[it.songId] = it }
 		}
 
@@ -75,7 +79,8 @@ class LocalRecommender(
 			songDao.getCoOccurringSongIds(
 				seed.songId,
 				exclude,
-				limit = RecommenderConfig.CANDIDATES_PER_QUERY
+				limit = RecommenderConfig.CANDIDATES_PER_QUERY,
+				downloadedOnly = downloadedOnly
 			)
 				.forEach { id -> coWeights[id] = (coWeights[id] ?: 0.0) + weights[i] }
 		}
@@ -85,10 +90,10 @@ class LocalRecommender(
 		}
 
 		if (candidates.size < 10) {
-			songDao.getRecommendationPool(exclude, limit = 50)
+			songDao.getRecommendationPool(exclude, limit = 50, downloadedOnly = downloadedOnly)
 				.forEach { candidates.putIfAbsent(it.songId, it) }
 		}
-		if (candidates.isEmpty()) return randomSong(exclude)
+		if (candidates.isEmpty()) return randomSong(exclude, downloadedOnly)
 
 		val recentArtists = seeds.take(3).map { artistKey(it) }
 
@@ -129,12 +134,15 @@ class LocalRecommender(
 		return picked.toDomainModel().toQueueSong()
 	}
 
-	private suspend fun randomSong(excludeIds: List<String> = emptyList()): QueueSong? {
+	private suspend fun randomSong(
+		excludeIds: List<String> = emptyList(),
+		downloadedOnly: Boolean = false
+	): QueueSong? {
 		return if (excludeIds.isNotEmpty()) {
-			songDao.getRandomSongsListExcluding(1, excludeIds).firstOrNull()
-				?: songDao.getRandomSongsList(1).firstOrNull()
+			songDao.getRandomSongsListExcluding(1, excludeIds, downloadedOnly).firstOrNull()
+				?: songDao.getRandomSongsList(1, downloadedOnly).firstOrNull()
 		} else {
-			songDao.getRandomSongsList(1).firstOrNull()
+			songDao.getRandomSongsList(1, downloadedOnly).firstOrNull()
 		}
 	}
 }

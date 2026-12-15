@@ -111,14 +111,18 @@ class SongRepository(
 		)
 	).firstOrNull()
 
-	suspend fun getRandomSongsList(count: Int): List<QueueSong> {
-		return songDao.getRandomSongsList(count)
+	suspend fun getRandomSongsList(
+		count: Int,
+		downloadedOnly: Boolean = false
+	): List<QueueSong> {
+		return songDao.getRandomSongsList(count, downloadedOnly)
 	}
 
 	suspend fun getRecommendationForSeeds(
 		seedIds: List<String>,
-		excludeIds: List<String>
-	): QueueSong? = localRecommender.getRecommendationForSeeds(seedIds, excludeIds)
+		excludeIds: List<String>,
+		downloadedOnly: Boolean = false
+	): QueueSong? = localRecommender.getRecommendationForSeeds(seedIds, excludeIds, downloadedOnly)
 
 	@OptIn(ExperimentalCoroutinesApi::class)
 	private fun getLocalData(

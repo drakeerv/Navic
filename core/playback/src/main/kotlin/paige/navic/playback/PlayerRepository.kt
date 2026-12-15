@@ -307,7 +307,6 @@ class PlayerRepository(
 
 	fun checkAndAutoFillQueue() {
 		if (!preferenceManager.autoFillQueue) return
-		if (isOffline) return
 		if (isAutoFillingQueue) return
 
 		val queue = queueRepository.state.value
@@ -323,9 +322,13 @@ class PlayerRepository(
 		if (remainingCount <= 1) {
 			val token = queueLoadGeneration
 			isAutoFillingQueue = true
+			val offlineOnly = isOffline
 
 			launch {
 				try {
+					if (offlineOnly) {
+						downloadManager.awaitLoaded()
+					}
 					val seedIds = queue.displaySongs()
 						.take(displayIdx + 1)
 						.takeLast(10)
@@ -335,9 +338,14 @@ class PlayerRepository(
 
 					val nextSong = withContext(Dispatchers.IO) {
 						if (seedIds.isNotEmpty()) {
-							songRepository.getRecommendationForSeeds(seedIds, excludeIds)
+							songRepository.getRecommendationForSeeds(
+								seedIds = seedIds,
+								excludeIds = excludeIds,
+								downloadedOnly = offlineOnly
+							)
 						} else {
-							songRepository.getRandomSongsList(1).firstOrNull()
+							songRepository.getRandomSongsList(1, downloadedOnly = offlineOnly)
+								.firstOrNull()
 						}
 					}
 
