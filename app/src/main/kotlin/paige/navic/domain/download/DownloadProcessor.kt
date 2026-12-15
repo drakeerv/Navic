@@ -12,6 +12,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -131,17 +133,19 @@ class DownloadProcessor(
 	private suspend fun cacheLyrics(songId: String) {
 		Logger.i("DownloadProcessor", "caching lyrics for $songId")
 		try {
-			val lyricsResult = lyricsRepository.fetchLyrics(songId)
-			val rawContent = lyricsResult?.rawContent
-			if (rawContent != null) {
-				lyricDao.insertLyrics(
-					LyricEntity(
-						songId = songId,
-						rawContent = rawContent,
-						providerName = lyricsResult.providerName
+			withTimeoutOrNull(2500.milliseconds) {
+				val lyricsResult = lyricsRepository.fetchLyrics(songId)
+				val rawContent = lyricsResult?.rawContent
+				if (rawContent != null) {
+					lyricDao.insertLyrics(
+						LyricEntity(
+							songId = songId,
+							rawContent = rawContent,
+							providerName = lyricsResult.providerName
+						)
 					)
-				)
-				Logger.i("DownloadProcessor", "cached lyrics for $songId")
+					Logger.i("DownloadProcessor", "cached lyrics for $songId")
+				}
 			}
 		} catch (e: Exception) {
 			if (e is CancellationException) throw e
