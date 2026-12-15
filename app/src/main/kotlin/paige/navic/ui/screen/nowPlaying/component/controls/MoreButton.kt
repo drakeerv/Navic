@@ -28,6 +28,7 @@ import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.database.entity.toQueueSong
 import paige.navic.designsystem.theme.NavicTheme
+import paige.navic.domain.manager.session.DownloadManager
 import paige.navic.domain.model.DomainPlaylist
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.MoreHoriz
@@ -49,6 +50,10 @@ fun NowPlayingMoreButton(
 	val player = koinInject<PlayerRepository>()
 	val playerState by player.uiState.collectAsStateWithLifecycle()
 	val song = playerState.currentSong
+	val downloadManager = koinInject<DownloadManager>()
+	val allDownloads by downloadManager.allDownloads.collectAsStateWithLifecycle(emptyList())
+	val download = song?.let { s -> allDownloads.find { it.songId == s.id } }
+
 	var expanded by remember { mutableStateOf(false) }
 	var sleepTimerSheetShown by rememberSaveable { mutableStateOf(false) }
 	var playbackSpeedSheetShown by rememberSaveable { mutableStateOf(false) }
@@ -72,12 +77,23 @@ fun NowPlayingMoreButton(
 	}
 
 	if (expanded && song != null) {
+		val isRadio = song.id.startsWith("radio_")
 		NavicTheme(colorScheme) {
 			SongSheet(
 				onDismissRequest = { expanded = false },
 				song = song,
 				isPlaylist = playerState.currentCollection is DomainPlaylist,
-				onInstantMix = if (song.id.startsWith("radio_")) null else {
+				downloadStatus = if (isRadio) null else download?.status,
+				onDownload = if (isRadio) null else {
+					{ downloadManager.downloadSong(song.id) }
+				},
+				onCancelDownload = if (isRadio) null else {
+					{ downloadManager.cancelDownload(song.id) }
+				},
+				onDeleteDownload = if (isRadio) null else {
+					{ downloadManager.deleteDownload(song.id) }
+				},
+				onInstantMix = if (isRadio) null else {
 					{ player.playInstantMix(song.toQueueSong()) }
 				},
 				onViewAlbum = dropUnlessResumed {
