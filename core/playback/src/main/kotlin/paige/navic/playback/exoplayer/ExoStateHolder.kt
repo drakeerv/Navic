@@ -145,9 +145,7 @@ class ExoStateHolder(
 
 	var onSessionReleased: ((MediaLibraryService.MediaLibrarySession) -> Unit)? = null
 
-	val gainProcessor = ExoAudioGainProcessor()
-
-	val secondaryGainProcessor = ExoAudioGainProcessor()
+	val gainProcessors = List(4) { ExoAudioGainProcessor() }
 
 	private val crossfadeDurationUs: Long
 		get() = (preferenceManager.crossfadeDuration.coerceAtLeast(1f) * C.MICROS_PER_SECOND).toLong()
@@ -256,8 +254,10 @@ class ExoStateHolder(
 	}
 
 	private fun createRenderers(context: Context): RenderersFactory {
-		val audioSink = createAudioSink(context, arrayOf(gainProcessor))
-		val secondaryAudioSink = createAudioSink(context, arrayOf(secondaryGainProcessor))
+		val ffmpegPrimarySink = createAudioSink(context, arrayOf(gainProcessors[0]))
+		val ffmpegSecondarySink = createAudioSink(context, arrayOf(gainProcessors[1]))
+		val mediaCodecPrimarySink = createAudioSink(context, arrayOf(gainProcessors[2]))
+		val mediaCodecSecondarySink = createAudioSink(context, arrayOf(gainProcessors[3]))
 
 		return object : RenderersFactory {
 			override fun createRenderers(
@@ -271,14 +271,14 @@ class ExoStateHolder(
 					FfmpegAudioRenderer(
 						eventHandler,
 						audioRendererEventListener,
-						audioSink
+						ffmpegPrimarySink
 					),
 					MediaCodecAudioRenderer(
 						context,
 						MediaCodecSelector.DEFAULT,
 						eventHandler,
 						audioRendererEventListener,
-						audioSink
+						mediaCodecPrimarySink
 					),
 					MetadataRenderer(metadataRendererOutput, eventHandler.looper)
 				)
@@ -296,7 +296,7 @@ class ExoStateHolder(
 					is FfmpegAudioRenderer -> FfmpegAudioRenderer(
 						eventHandler,
 						audioRendererEventListener,
-						secondaryAudioSink
+						ffmpegSecondarySink
 					)
 
 					is MediaCodecAudioRenderer -> MediaCodecAudioRenderer(
@@ -304,7 +304,7 @@ class ExoStateHolder(
 						MediaCodecSelector.DEFAULT,
 						eventHandler,
 						audioRendererEventListener,
-						secondaryAudioSink
+						mediaCodecSecondarySink
 					)
 
 					else -> null

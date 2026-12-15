@@ -45,7 +45,6 @@ class AudioGainManager : KoinComponent {
 	}
 
 	private inline fun onGainProcessors(block: (ExoAudioGainProcessor) -> Unit) {
-		block(stateHolder.gainProcessor)
-		block(stateHolder.secondaryGainProcessor)
+		stateHolder.gainProcessors.forEach(block)
 	}
 }
