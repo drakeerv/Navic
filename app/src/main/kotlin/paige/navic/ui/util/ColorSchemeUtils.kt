@@ -127,10 +127,10 @@ fun rememberColorSchemeFromCoverArt(
 	val model = remember(coverArtUri) {
 		ImageRequest.Builder(coilPlatformContext)
 			.data(coverArtUri)
-			.memoryCacheKey(coverArtId)
-			.diskCacheKey(coverArtId)
-			.diskCachePolicy(CachePolicy.ENABLED)
+			.size(200)
+			.memoryCacheKey("${coverArtId}_color")
 			.memoryCachePolicy(CachePolicy.ENABLED)
+			.diskCachePolicy(CachePolicy.DISABLED)
 			.build()
 	}
 

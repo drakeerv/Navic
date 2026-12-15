@@ -125,6 +125,6 @@ object CoverArtColorCache {
 	fun clear() {
 		seedColorCache.evictAll()
 		colorSchemeCache.evictAll()
-		prefs?.edit { clear() }
+		prefs?.edit(commit = true) { clear() }
 	}
 }

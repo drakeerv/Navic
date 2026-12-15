@@ -368,10 +368,8 @@ class DownloadManager(
 		return storageManager.clearDownloads()
 	}
 
-	fun clearCachedCoverArts() {
-		scope.launch {
-			storageManager.clearCachedCoverArts(downloadDao.getDownloadedCoverArtIds())
-		}
+	suspend fun clearCachedCoverArts() {
+		storageManager.clearCachedCoverArts(downloadDao.getDownloadedCoverArtIds())
 	}
 
 	fun migrateDownloads(target: DownloadStorage) {

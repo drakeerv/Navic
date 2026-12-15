@@ -191,6 +191,18 @@ fun DataStorageSettingsScreen() {
 	val freeSpaceSize = storageManager.getCurrentFreeSpace()
 	var streamCacheSize by remember { mutableStateOf(calculating) }
 
+	fun clearImageCache() {
+		scope.launch(Dispatchers.IO) {
+			imageLoader.memoryCache?.clear()
+			imageLoader.diskCache?.clear()
+			downloadManager.clearCachedCoverArts()
+			CoverArtColorCache.clear()
+			imageCacheSizeMb = (
+				(imageLoader.diskCache?.size ?: 0L) + storageManager.getCoverArtsSize()
+				).toFileSize()
+		}
+	}
+
 	val downloadsSizeMb = remember(downloadSize) {
 		downloadSize.toFileSize()
 	}
@@ -340,11 +352,7 @@ fun DataStorageSettingsScreen() {
 						selectedChoice = preferenceManager.coverArtQuality,
 						onChoiceSelected = {
 							preferenceManager.coverArtQuality = it
-							imageLoader.memoryCache?.clear()
-							scope.launch(Dispatchers.IO) {
-								imageLoader.diskCache?.clear()
-								imageCacheSizeMb = storageManager.getCoverArtsSize().toFileSize()
-							}
+							clearImageCache()
 						},
 						content = { Text(stringResource(R.string.option_cover_art_quality)) },
 						label = { it.label() },
@@ -712,15 +720,7 @@ fun DataStorageSettingsScreen() {
 					var dangerIndex = 0
 					SegmentedListItem(
 						onClick = {
-							imageLoader.memoryCache?.clear()
-							CoverArtColorCache.clear()
-							downloadManager.clearCachedCoverArts()
-							scope.launch(Dispatchers.IO) {
-								imageLoader.diskCache?.clear()
-								val sizeBytes = (imageLoader.diskCache?.size
-									?: 0L) + storageManager.getCoverArtsSize()
-								imageCacheSizeMb = sizeBytes.toFileSize()
-							}
+							clearImageCache()
 							Toast.makeText(
 								context,
 								R.string.notice_cleared_image_cache,

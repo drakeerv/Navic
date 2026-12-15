@@ -212,7 +212,7 @@ private fun rememberCoverArtModel(
 ): ImageRequest {
 	val context = LocalCoilPlatformContext.current
 	val sessionManager = koinInject<SessionManager>()
-	return remember(coverArtId, coverVersion, allowHardware) {
+	return remember(coverArtId, coverVersion, allowHardware, crossfadeMs) {
 		val baseKey = listOfNotNull(coverArtId, coverVersion).joinToString("_")
 		val cacheKey = if (allowHardware) baseKey else "${baseKey}_sw"
 		ImageRequest.Builder(context)

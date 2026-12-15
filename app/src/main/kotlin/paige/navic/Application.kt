@@ -23,6 +23,7 @@ import paige.navic.di.initKoin
 import paige.navic.domain.model.settings.PerformanceMode
 import paige.navic.performance.PerformanceMonitor
 import paige.navic.preferences.PreferenceManager
+import paige.navic.ui.theme.CoverArtColorCache
 import paige.navic.util.installMotionDurationScale
 import paige.navic.util.network.CronetSupportImpl
 import paige.navic.util.withAppLocale
@@ -63,6 +64,7 @@ class Application : android.app.Application(), KoinComponent {
 			workManagerFactory()
 			androidLogger()
 		}
+		CoverArtColorCache.init(this)
 
 		val preferenceManager = inject<PreferenceManager>().value
 		val performanceMonitor = inject<PerformanceMonitor>().value
