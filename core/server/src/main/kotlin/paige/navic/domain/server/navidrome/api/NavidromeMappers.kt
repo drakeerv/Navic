@@ -34,8 +34,23 @@ private fun String?.toInstantOrNull(): Instant? =
 
 private fun Double?.toDuration(): Duration = (this ?: 0.0).coerceAtLeast(0.0).seconds
 
+/**
+ * older navidrome versions don't expose imageHash in the native api; they version artwork ids
+ * with the unix timestamp in hex instead, matching ArtworkID.String()
+ */
+private fun artworkId(
+	prefix: String,
+	id: String,
+	imageHash: String?,
+	updatedAt: String?
+): String {
+	val suffix = imageHash?.takeIf(String::isNotBlank)
+		?: updatedAt.toInstantOrNull()?.epochSeconds?.toString(16)
+	return if (suffix != null) "$prefix-${id}_$suffix" else "$prefix-$id"
+}
+
 fun NavidromeAlbum.toDomain(songs: List<DomainSong> = emptyList()): DomainAlbum {
-	val coverArtId = imageHash?.let { "al-${id}_$it" }
+	val coverArtId = artworkId("al", id, imageHash, updatedAt)
 	val year = maxYear?.takeIf { it > 0 } ?: minYear?.takeIf { it > 0 }
 
 	return DomainAlbum(
@@ -70,9 +85,11 @@ fun NavidromeAlbum.toDomain(songs: List<DomainSong> = emptyList()): DomainAlbum 
 }
 
 fun NavidromeSong.toDomain(): DomainSong {
-	val albumCoverId = albumId?.let { albumId -> imageHash?.let { "al-${albumId}_$it" } }
+	val albumCoverId = albumId?.let { albumId ->
+		imageHash?.let { "al-${albumId}_$it" } ?: "al-$albumId"
+	}
 	val coverArtId = if (hasCoverArt == true) {
-		imageHash?.let { "mf-${id}_$it" }
+		artworkId("mf", id, imageHash, updatedAt)
 	} else {
 		albumCoverId
 	}
@@ -161,7 +178,7 @@ fun NavidromeArtist.toDomain(): DomainArtist = DomainArtist(
 	id = id,
 	name = name.orEmpty(),
 	albumCount = albumCount ?: 0,
-	coverArtId = imageHash?.let { "ar-${id}_$it" },
+	coverArtId = artworkId("ar", id, imageHash, updatedAt),
 	artistImageUrl = smallImageUrl ?: mediumImageUrl ?: largeImageUrl,
 	starredAt = starredAt.toInstantOrNull().takeIf { starred == true },
 	userRating = rating,
