@@ -94,6 +94,7 @@ import paige.navic.playback.exoplayer.impl.listeners.ScrobbleExoListener
 import paige.navic.playback.exoplayer.impl.playback.ExoAudioGainProcessor
 import paige.navic.playback.exoplayer.impl.playback.ExoEqualizerManager
 import paige.navic.playback.exoplayer.impl.playback.ExoSilenceSkippingAudioProcessor
+import paige.navic.playback.exoplayer.impl.playback.UsbHiResMixer
 import paige.navic.playback.exoplayer.impl.source.NavicMediaSourceFactory
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Duration.Companion.seconds
@@ -132,6 +133,7 @@ class ExoStateHolder(
 	private var scrobbleListener: ScrobbleExoListener? = null
 	private var recommenderFeedbackTracker: RecommenderFeedbackTracker? = null
 	private var discordIntegration: ExoDiscordIntegration? = null
+	private var usbHiResMixer: UsbHiResMixer? = null
 
 	@Volatile
 	private var isInitialized = false
@@ -215,7 +217,7 @@ class ExoStateHolder(
 	): AudioSink {
 		val audioSinkBuilder = DefaultAudioSink.Builder(context)
 
-		if (preferenceManager.floatOutputEnabled) {
+		if (preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled) {
 			// using setAudioProcessors will indirectly use the default audio processor chain
 			// which by default uses the silence skipper and playback speed audio processors,
 			// they both don't work with anything that isn't 16 bit pcm,
@@ -494,6 +496,9 @@ class ExoStateHolder(
 		if (isInitialized) return@runBlocking
 
 		createPlayerInstance()
+		if (preferenceManager.usbHiResEnabled) {
+			usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+		}
 
 		castPlayer = CastPlayer(
 			looper = playbackThread.looper,
@@ -554,6 +559,8 @@ class ExoStateHolder(
 		recommenderFeedbackTracker = null
 		discordIntegration?.release()
 		discordIntegration = null
+		usbHiResMixer?.stop()
+		usbHiResMixer = null
 
 		onSessionReleased?.invoke(mediaSession)
 
@@ -566,6 +573,21 @@ class ExoStateHolder(
 			it.release()
 		}
 		isInitialized = !isInitialized
+	}
+
+	fun applyUsbHiRes() {
+		Handler(playbackThread.looper).post {
+			if (!isInitialized) return@post
+			if (preferenceManager.usbHiResEnabled) {
+				if (usbHiResMixer == null) {
+					usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+				}
+			} else {
+				usbHiResMixer?.stop()
+				usbHiResMixer = null
+			}
+			Logger.i(TAG, "USB hi-res output ${preferenceManager.usbHiResEnabled}")
+		}
 	}
 
 	fun applyCrossfadeConfiguration() {

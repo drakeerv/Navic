@@ -93,17 +93,29 @@ fun AudioEffectsSettingsScreen() {
 								)
 							)
 						},
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 4)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 5)
 					)
 					SettingsToggleItem(
-						checked = preferenceManager.floatOutputEnabled,
+						checked = preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled,
+						enabled = !preferenceManager.usbHiResEnabled,
 						onCheckedChange = {
 							preferenceManager.floatOutputEnabled = it
 							snackBarManager.notifyRestartRequired()
 						},
 						content = { Text(stringResource(R.string.option_float_output)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_float_output)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 4)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 5)
+					)
+					SettingsToggleItem(
+						checked = preferenceManager.usbHiResEnabled,
+						onCheckedChange = {
+							preferenceManager.usbHiResEnabled = it
+							exoStateHolder.applyUsbHiRes()
+							snackBarManager.notifyRestartRequired()
+						},
+						content = { Text(stringResource(R.string.option_usb_hires)) },
+						supportingContent = { Text(stringResource(R.string.subtitle_usb_hires)) },
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 5)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.gaplessPlayback,
@@ -113,7 +125,7 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_gapless_playback)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_gapless_playback)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 4)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 5)
 					)
 					SettingsToggleItem(
 						checked = preferenceManager.audioOffload,
@@ -123,7 +135,7 @@ fun AudioEffectsSettingsScreen() {
 						},
 						content = { Text(stringResource(R.string.option_audio_offload)) },
 						supportingContent = { Text(stringResource(R.string.subtitle_audio_offload)) },
-						shapes = SegmentedListItemDefaults.segmentedShapes(index = 3, count = 4)
+						shapes = SegmentedListItemDefaults.segmentedShapes(index = 4, count = 5)
 					)
 				}
 

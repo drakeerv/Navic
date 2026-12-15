@@ -345,7 +345,8 @@ fun SongSheet(
 				}
 
 				if (showPlaybackSpeed) {
-					val blocked = preferenceManager.floatOutputEnabled
+					val blocked =
+						preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled
 
 					SheetActionItem(
 						icon = Icons.Outlined.Speed,
