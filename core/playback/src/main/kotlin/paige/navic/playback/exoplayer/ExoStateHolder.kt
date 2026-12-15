@@ -6,9 +6,11 @@
 
 package paige.navic.playback.exoplayer
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import androidx.annotation.OptIn
@@ -492,12 +494,15 @@ class ExoStateHolder(
 			return mediaSession
 		}
 
+	@SuppressLint("MissingPermission")
 	fun initState() = runBlocking(playbackThread.dispatcher) {
 		if (isInitialized) return@runBlocking
 
 		createPlayerInstance()
 		if (preferenceManager.usbHiResEnabled) {
-			usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+				usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+			}
 		}
 
 		castPlayer = CastPlayer(
@@ -546,6 +551,7 @@ class ExoStateHolder(
 		isInitialized = !isInitialized
 	}
 
+	@SuppressLint("MissingPermission")
 	fun destroySession() = runBlocking(playbackThread.dispatcher) {
 		if (!isInitialized) return@runBlocking
 
@@ -559,7 +565,9 @@ class ExoStateHolder(
 		recommenderFeedbackTracker = null
 		discordIntegration?.release()
 		discordIntegration = null
-		usbHiResMixer?.stop()
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			usbHiResMixer?.stop()
+		}
 		usbHiResMixer = null
 
 		onSessionReleased?.invoke(mediaSession)
@@ -575,15 +583,20 @@ class ExoStateHolder(
 		isInitialized = !isInitialized
 	}
 
+	@SuppressLint("MissingPermission")
 	fun applyUsbHiRes() {
 		Handler(playbackThread.looper).post {
 			if (!isInitialized) return@post
 			if (preferenceManager.usbHiResEnabled) {
 				if (usbHiResMixer == null) {
-					usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+						usbHiResMixer = UsbHiResMixer(context).also { it.start() }
+					}
 				}
 			} else {
-				usbHiResMixer?.stop()
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+					usbHiResMixer?.stop()
+				}
 				usbHiResMixer = null
 			}
 			Logger.i(TAG, "USB hi-res output ${preferenceManager.usbHiResEnabled}")
