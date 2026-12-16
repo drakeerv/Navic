@@ -34,7 +34,7 @@ class KTagLibReader(private val context: Context) {
 			} else {
 				context.contentResolver.openFileDescriptor(file.uri, "r")
 			}
-		} catch (e: Exception) {
+		} catch (_: Exception) {
 			null
 		}
 
@@ -42,7 +42,7 @@ class KTagLibReader(private val context: Context) {
 		val hint = file.path.name
 		val metadata = try {
 			openFd(file)?.use { pfd -> ktaglib.getMetadata(pfd.fd, hint) }
-		} catch (e: Exception) {
+		} catch (_: Exception) {
 			null
 		} ?: return@withContext null
 		val audio = metadata.audioProperties ?: return@withContext null
@@ -73,9 +73,9 @@ class KTagLibReader(private val context: Context) {
 	suspend fun readArtwork(file: LocalFile): ByteArray? = withContext(Dispatchers.IO) {
 		try {
 			openFd(file)?.use { pfd -> ktaglib.getArtwork(pfd.fd, file.path.name) }
-		} catch (e: IOException) {
+		} catch (_: IOException) {
 			null
-		} catch (e: Exception) {
+		} catch (_: Exception) {
 			null
 		}
 	}
@@ -89,7 +89,7 @@ class KTagLibReader(private val context: Context) {
 				openFd(file)?.use { pfd ->
 					ktaglib.getMetadata(pfd.fd, file.path.name)?.propertyMap
 				}
-			} catch (e: Exception) {
+			} catch (_: Exception) {
 				null
 			}
 		}

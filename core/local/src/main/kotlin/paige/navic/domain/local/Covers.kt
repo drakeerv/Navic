@@ -51,8 +51,7 @@ class LocalCoverStore(
 		}
 
 	fun exists(id: String): Boolean {
-		if (!id.startsWith("mcs:")) return false
-		return File(coverDir, id.removePrefix("mcs:")).isFile
+		return id.startsWith("mcs:") && File(coverDir, id.removePrefix("mcs:")).isFile
 	}
 
 	fun cleanup(usedIds: Set<String>) {
