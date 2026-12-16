@@ -48,24 +48,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/.android/sdk
-          key: ${{ runner.os }}-v3-sdk-cmake-3.30.5-${{ hashFiles('gradle/libs.versions.toml', 'vendor/androidx-media/libraries/decoder_ffmpeg/build.gradle.kts') }}
-
-      - name: Resolve FFmpeg cache key
-        id: ffmpeg-key
-        run: |
-          echo "key=ffmpeg-v3-$(git -C vendor/androidx-media rev-parse HEAD)-$(git -C vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg rev-parse HEAD)-${{ hashFiles('gradle/libs.versions.toml') }}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore FFmpeg build
-        id: ffmpeg
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/android-libs
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/config.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/config_components.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/libavutil/avconfig.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/libavutil/ffversion.h
-          key: ${{ steps.ffmpeg-key.outputs.key }}
+          key: ${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
       - name: Restore project cache
         id: cache
@@ -136,18 +119,6 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Save FFmpeg build
-        uses: actions/cache/save@v6
-        if: steps.ffmpeg.outputs.cache-hit != 'true'
-        with:
-          path: |
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/android-libs
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/config.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/config_components.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/libavutil/avconfig.h
-            vendor/androidx-media/libraries/decoder_ffmpeg/src/main/jni/ffmpeg/libavutil/ffversion.h
-          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
 
       - name: Save SDK cache
         uses: actions/cache/save@v6
