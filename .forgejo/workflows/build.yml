@@ -43,24 +43,6 @@ jobs:
         with:
           submodules: 'recursive'
 
-      - name: Restore SDK cache
-        id: sdk
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/.android/sdk
-          key: ${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-
-      - name: Restore project cache
-        id: cache
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-v3-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', '**/libs.versions.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-v3-gradle-
-
       - name: Configure Gradle
         run: |
           mkdir -p ~/.gradle
@@ -110,22 +92,6 @@ jobs:
           path: ./*.apk
           compression-level: 0
           if-no-files-found: error
-
-      - name: Save project cache
-        uses: actions/cache/save@v6
-        if: steps.cache.outputs.cache-hit != 'true'
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ steps.cache.outputs.cache-primary-key }}
-
-      - name: Save SDK cache
-        uses: actions/cache/save@v6
-        if: steps.sdk.outputs.cache-hit != 'true'
-        with:
-          path: ~/.android/sdk
-          key: ${{ steps.sdk.outputs.cache-primary-key }}
 
   notify-discord:
     name: Notify Discord

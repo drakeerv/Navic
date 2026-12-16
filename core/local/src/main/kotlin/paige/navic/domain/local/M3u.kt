@@ -38,7 +38,7 @@ class LocalPlaylistImporter(private val context: Context) {
 				newName = newName.replace(Regex("\\s+"), " ")
 				ImportedPlaylist(newName, imported.paths)
 			}
-		} catch (e: Exception) {
+		} catch (_: Exception) {
 			null
 		}
 	}
@@ -62,7 +62,7 @@ class LocalPlaylistImporter(private val context: Context) {
 					break@collectMetadata
 				}
 			}
-			val interpretations = interpretPath(path!!)
+			val interpretations = interpretPath(path)
 			val possibilities =
 				interpretations.flatMap { expandInterpretation(it, workingDirectory, volumes) }
 			paths.add(possibilities)
