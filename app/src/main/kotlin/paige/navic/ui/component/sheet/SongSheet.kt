@@ -346,7 +346,7 @@ fun SongSheet(
 
 				if (showPlaybackSpeed) {
 					val blocked =
-						preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled
+						preferenceManager.floatOutputEnabled || preferenceManager.nativeAudioTrackSink
 
 					SheetActionItem(
 						icon = Icons.Outlined.Speed,

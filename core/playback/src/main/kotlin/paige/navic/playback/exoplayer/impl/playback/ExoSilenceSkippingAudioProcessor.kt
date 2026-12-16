@@ -60,6 +60,7 @@ class ExoSilenceSkippingAudioProcessor : BaseAudioProcessor() {
 	): AudioProcessor.AudioFormat {
 		bytesPerSample = when (inputAudioFormat.encoding) {
 			C.ENCODING_PCM_16BIT -> 2
+			C.ENCODING_PCM_32BIT -> 4
 			C.ENCODING_PCM_FLOAT -> 4
 			else -> throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
 		}
@@ -337,18 +338,31 @@ class ExoSilenceSkippingAudioProcessor : BaseAudioProcessor() {
 				FADE_IN -> calculateFadeInPercentage(frameIdx, lastFrameIdx)
 				else -> MIN_VOLUME_TO_KEEP_PERCENTAGE
 			}
-			if (isFloat) {
-				sampleBuffer.putFloat(
-					index,
-					sampleBuffer.getFloat(index) * volumeModificationPercentage / 100f
-				)
-			} else {
-				val sample = sampleBuffer.getShort(index).toInt()
-				val scaled = (sample * volumeModificationPercentage) / 100
-				sampleBuffer.putShort(
-					index,
-					scaled.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-				)
+			when {
+				isFloat -> {
+					sampleBuffer.putFloat(
+						index,
+						sampleBuffer.getFloat(index) * volumeModificationPercentage / 100f
+					)
+				}
+
+				inputAudioFormat.encoding == C.ENCODING_PCM_32BIT -> {
+					val sample = sampleBuffer.getInt(index)
+					val scaled = sample.toLong() * volumeModificationPercentage / 100L
+					sampleBuffer.putInt(
+						index,
+						scaled.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt()
+					)
+				}
+
+				else -> {
+					val sample = sampleBuffer.getShort(index).toInt()
+					val scaled = (sample * volumeModificationPercentage) / 100
+					sampleBuffer.putShort(
+						index,
+						scaled.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+					)
+				}
 			}
 			index += bytesPerSample
 		}
@@ -396,10 +410,10 @@ class ExoSilenceSkippingAudioProcessor : BaseAudioProcessor() {
 		val channelCount = inputAudioFormat.channelCount
 		for (channel in 0 until channelCount) {
 			val index = frameStart + channel * bytesPerSample
-			val sample = if (inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) {
-				buffer.getFloat(index)
-			} else {
-				buffer.getShort(index) / 32768f
+			val sample = when (inputAudioFormat.encoding) {
+				C.ENCODING_PCM_FLOAT -> buffer.getFloat(index)
+				C.ENCODING_PCM_32BIT -> buffer.getInt(index) / 2.1474836E9f
+				else -> buffer.getShort(index) / 32768f
 			}
 			if (abs(sample) > SILENCE_THRESHOLD_LEVEL) return true
 		}

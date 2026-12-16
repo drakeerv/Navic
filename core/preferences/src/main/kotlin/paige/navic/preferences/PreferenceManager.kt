@@ -110,7 +110,7 @@ class PreferenceManager(
 	var crossfadeDuration by preference(6f)
 	var audioOffload by preference(false)
 	var floatOutputEnabled by preference(false)
-	var usbHiResEnabled by preference(false)
+	var nativeAudioTrackSink by preference(false)
 
 	// TODO: better names and strings for these transcoding settings
 	var streamingQualityWifi by preference(StreamingQuality.Automatic)
