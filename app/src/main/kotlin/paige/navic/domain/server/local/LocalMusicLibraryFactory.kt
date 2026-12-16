@@ -12,7 +12,6 @@ import paige.navic.database.dao.AlbumDao
 import paige.navic.database.dao.ArtistDao
 import paige.navic.database.dao.GenreDao
 import paige.navic.database.dao.LocalScanDao
-import paige.navic.database.dao.PlaylistDao
 import paige.navic.database.dao.RadioDao
 import paige.navic.database.dao.SongDao
 import paige.navic.domain.manager.runtime.StorageManager
@@ -30,7 +29,6 @@ class LocalMusicLibraryFactory(
 	private val albumDao: AlbumDao,
 	private val artistDao: ArtistDao,
 	private val genreDao: GenreDao,
-	private val playlistDao: PlaylistDao,
 	private val radioDao: RadioDao,
 	private val m3uPlaylistPersistence: NavicM3uPlaylistPersistence,
 	private val storageManager: StorageManager
@@ -44,7 +42,6 @@ class LocalMusicLibraryFactory(
 			excludedFolderUris = folders.excludedFolderUris,
 			separators = folders.separators,
 			mutableCache = NavicMutableCache(context, songDao),
-			storedPlaylists = NavicStoredPlaylists(playlistDao),
 			playHistoryRecorder = LocalPlayHistoryRecorder(songDao, albumDao),
 			libraryWriter = NavicLibraryWriter(
 				cacheDatabase = database,
@@ -57,7 +54,7 @@ class LocalMusicLibraryFactory(
 				syncM3uPlaylists = folders.syncM3uPlaylists
 			),
 			songDao = songDao,
-			coverDir = storageManager.musikrCoverDir(),
+			coverDir = storageManager.localCoverDir(),
 			radioServer = DatabaseRadioServer(radioDao)
 		)
 	}

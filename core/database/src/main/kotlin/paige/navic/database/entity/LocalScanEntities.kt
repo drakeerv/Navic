@@ -24,8 +24,6 @@ import kotlin.time.Duration
 data class LocalScanSongEntity(
 	@PrimaryKey(autoGenerate = true) val id: Long = 0,
 	val songId: String,
-	val v400Id: String,
-	val v401Id: String,
 	val title: String,
 	val track: Int?,
 	val discNumber: Int?,
@@ -47,14 +45,12 @@ data class LocalScanSongEntity(
 	val addedMs: Long,
 	val coverId: String?,
 	val albumOccurrenceKey: String,
-	@ColumnInfo(defaultValue = "") val albumOccurrenceKeyNoMbid: String,
 	val albumNameKey: String,
 	val albumMbid: String?,
 	val albumArtistSource: Int,
 	val albumArtistRawNamesKey: String,
 	@ColumnInfo(defaultValue = "") val albumArtistIdentityKey: String,
 	val albumId: String,
-	val albumIdNoMbid: String,
 	val albumDisplayName: String?,
 	val albumRawName: String?
 )
@@ -76,9 +72,7 @@ data class LocalScanArtistEntity(
 	val mbid: String?,
 	val rawName: String?,
 	val displayName: String?,
-	val sortName: String?,
-	val uid: String,
-	val uidNoMbid: String
+	val sortName: String?
 )
 
 @Entity(
@@ -98,15 +92,6 @@ data class LocalScanGenreEntity(
 data class LocalScanArtistKeyEntity(
 	@PrimaryKey val occurrenceKey: String,
 	val artistKey: String
-)
-
-@Entity(tableName = "LocalScanArtistMap")
-data class LocalScanArtistMapEntity(
-	@PrimaryKey val artistKey: String,
-	val displayName: String?,
-	val rawName: String?,
-	val sortName: String?,
-	val mbid: String?
 )
 
 @Entity(tableName = "LocalScanArtistRoleMap", primaryKeys = ["artistKey", "role"])

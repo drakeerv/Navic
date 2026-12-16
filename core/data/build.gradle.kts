@@ -18,7 +18,7 @@ dependencies {
 	api(project(":core:metadata"))
 	api(project(":core:model"))
 	api(project(":core:server"))
-	api(project(":vendor:musikr"))
+	implementation(project(":core:local"))
 	implementation(project(":core:common"))
 	implementation(project(":core:preferences"))
 

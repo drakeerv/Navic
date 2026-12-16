@@ -34,12 +34,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import org.mozilla.universalchardet.ReaderFactory
-import org.oxycblt.musikr.metadata.LyricsReader
 import paige.navic.core.common.util.Logger
 import paige.navic.database.dao.LyricDao
 import paige.navic.database.dao.SongDao
 import paige.navic.database.entity.LyricEntity
 import paige.navic.database.mapper.toDomainModel
+import paige.navic.domain.local.LyricsReader
 import paige.navic.domain.manager.session.SessionManager
 import paige.navic.domain.manager.session.isLocal
 import paige.navic.domain.model.DomainSong

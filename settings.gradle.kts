@@ -62,7 +62,6 @@ dependencyResolutionManagement {
 
 include(
 	":app",
-	":vendor:musikr",
 
 	// Core
 	":core:cast",
@@ -72,6 +71,7 @@ include(
 	":core:designsystem",
 	":core:icons",
 	":core:json-tape",
+	":core:local",
 	":core:metadata",
 	":core:model",
 	":core:navigation",
@@ -86,6 +86,5 @@ include(
 	":feature:imagemanip"
 )
 
-project(":vendor:musikr").projectDir = file("vendor/musikr")
 includeMedia3(file("vendor/androidx-media"))
 includeBuild("vendor/subsonic-kotlin")

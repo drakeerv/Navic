@@ -205,6 +205,7 @@ dependencies {
 	implementation(project(":core:database"))
 	implementation(project(":core:designsystem"))
 	implementation(project(":core:icons"))
+	implementation(project(":core:local"))
 	implementation(project(":core:metadata"))
 	implementation(project(":core:model"))
 	implementation(project(":core:navigation"))
@@ -214,7 +215,6 @@ dependencies {
 	implementation(project(":core:stream-cache"))
 	implementation(project(":core:ui"))
 	implementation(project(":core:widgets"))
-	implementation(project(":vendor:musikr"))
 	implementation(project(":feature:imagemanip"))
 
 	// Compose
