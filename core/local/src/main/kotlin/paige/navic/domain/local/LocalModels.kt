@@ -194,8 +194,9 @@ value class Components private constructor(val components: List<String>) {
 		if (name.isNotEmpty()) Components(components + name.trim('/')) else this
 
 	fun contains(other: Components): Boolean {
-		if (other.components.size < components.size) return false
-		return components == other.components.take(components.size)
+		return other.components.size >= components.size && components == other.components.take(
+			components.size
+		)
 	}
 
 	fun containing(other: Components) = Components(other.components.drop(components.size))
@@ -300,9 +301,17 @@ sealed interface Format {
 internal fun String.toUuidOrNull(): UUID? =
 	try {
 		UUID.fromString(this)
-	} catch (e: IllegalArgumentException) {
+	} catch (_: IllegalArgumentException) {
 		null
 	}
+
+internal fun localSongId(uri: Uri): String {
+	val digest = MessageDigest.getInstance("SHA-256").run {
+		update(uri.toString().toByteArray())
+		digest()
+	}
+	return "local-" + digest.take(16).joinToString("") { "%02x".format(it) }
+}
 
 internal fun Int.positiveOrNull() = if (this > 0) this else null
 

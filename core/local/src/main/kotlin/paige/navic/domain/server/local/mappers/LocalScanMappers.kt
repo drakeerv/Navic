@@ -15,6 +15,7 @@ import paige.navic.domain.local.PreArtist
 import paige.navic.domain.local.PreArtistsFrom
 import paige.navic.domain.local.PreGenre
 import paige.navic.domain.local.PreSong
+import paige.navic.domain.local.localSongId
 import kotlin.time.Duration.Companion.milliseconds
 
 internal const val ROLE_TRACK = 0
@@ -23,7 +24,7 @@ internal const val ROLE_ALBUM = 1
 fun PreSong.toLocalScanSong(): LocalScanSongEntity {
 	val album = preAlbum
 	return LocalScanSongEntity(
-		songId = uri.toString(),
+		songId = localSongId(uri),
 		title = name.raw,
 		track = track,
 		discNumber = disc?.number,

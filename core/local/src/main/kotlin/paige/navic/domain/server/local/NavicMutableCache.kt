@@ -17,6 +17,7 @@ import paige.navic.domain.local.ExtractedAudio
 import paige.navic.domain.local.LocalCache
 import paige.navic.domain.local.LocalFile
 import paige.navic.domain.local.ParsedTags
+import paige.navic.domain.local.localSongId
 import paige.navic.domain.model.DomainExplicitStatus
 import paige.navic.domain.model.DomainReplayGain
 import paige.navic.domain.model.DomainSongArtist
@@ -87,7 +88,7 @@ class NavicMutableCache(
 		val artistId = artistName?.xxHash32() ?: "unknown"
 		val albumId = albumTitle?.let { "${it.xxHash32()}-$artistId" }
 		val entity = SongEntity(
-			songId = file.uri.toString(),
+			songId = localSongId(file.uri),
 			title = title,
 			artistName = artistName,
 			artistId = artistId,
