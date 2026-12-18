@@ -116,8 +116,9 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 	}
 
 	override fun queueInput(inputBuffer: ByteBuffer) {
-		val limit = inputBuffer.limit()
-		val outputBuffer = replaceOutputBuffer(limit - inputBuffer.position())
+		if (!inputBuffer.hasRemaining()) return
+
+		val outputBuffer = replaceOutputBuffer(inputBuffer.remaining())
 
 		inputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 		outputBuffer.order(ByteOrder.LITTLE_ENDIAN)
@@ -147,72 +148,55 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 		}
 
 		val channelCount = inputAudioFormat.channelCount
+		val bytesPerFrame = inputAudioFormat.bytesPerFrame
 
-		when (inputAudioFormat.encoding) {
-			C.ENCODING_PCM_16BIT -> {
-				val shortInput = inputBuffer.asShortBuffer()
-				val shortOutput = outputBuffer.asShortBuffer()
-				val sampleCount = shortInput.remaining()
-				val frameCount = sampleCount / channelCount
+		if (channelCount <= 0 || bytesPerFrame <= 0) {
+			outputBuffer.put(inputBuffer)
+			outputBuffer.flip()
+			return
+		}
 
-				repeat(frameCount) {
-					val gain = nextGainStep()
-					repeat(channelCount) {
-						val sample = shortInput.get()
+		val frameCount = inputBuffer.remaining() / bytesPerFrame
+
+		repeat(frameCount) {
+			val gain = nextGainStep()
+			repeat(channelCount) {
+				when (inputAudioFormat.encoding) {
+					C.ENCODING_PCM_16BIT -> {
+						val sample = inputBuffer.short
 						val scaled = (sample * gain)
 							.toInt()
 							.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
 							.toShort()
-						shortOutput.put(scaled)
+						outputBuffer.putShort(scaled)
 					}
-				}
-				inputBuffer.position(inputBuffer.position() + shortInput.position() * 2)
-				outputBuffer.position(outputBuffer.position() + shortOutput.position() * 2)
-			}
 
-			C.ENCODING_PCM_32BIT -> {
-				val intInput = inputBuffer.asIntBuffer()
-				val intOutput = outputBuffer.asIntBuffer()
-				val sampleCount = intInput.remaining()
-				val frameCount = sampleCount / channelCount
-
-				repeat(frameCount) {
-					val gain = nextGainStep()
-					repeat(channelCount) {
-						val sample = intInput.get()
+					C.ENCODING_PCM_32BIT -> {
+						val sample = inputBuffer.int
 						val scaled = (sample * gain)
 							.toLong()
 							.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
 							.toInt()
-						intOutput.put(scaled)
+						outputBuffer.putInt(scaled)
 					}
-				}
-				inputBuffer.position(inputBuffer.position() + intInput.position() * 4)
-				outputBuffer.position(outputBuffer.position() + intOutput.position() * 4)
-			}
 
-			C.ENCODING_PCM_FLOAT -> {
-				val floatInput = inputBuffer.asFloatBuffer()
-				val floatOutput = outputBuffer.asFloatBuffer()
-				val sampleCount = floatInput.remaining()
-				val frameCount = sampleCount / channelCount
-
-				repeat(frameCount) {
-					val gain = nextGainStep()
-					repeat(channelCount) {
-						val sample = floatInput.get()
+					C.ENCODING_PCM_FLOAT -> {
+						val sample = inputBuffer.float
 						val scaled = sample * gain
-						floatOutput.put(scaled)
+						outputBuffer.putFloat(scaled)
+					}
+
+					else -> {
+						throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
 					}
 				}
-				inputBuffer.position(inputBuffer.position() + floatInput.position() * 4)
-				outputBuffer.position(outputBuffer.position() + floatOutput.position() * 4)
-			}
-
-			else -> {
-				throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
 			}
 		}
+
+		if (inputBuffer.hasRemaining()) {
+			outputBuffer.put(inputBuffer)
+		}
+
 		outputBuffer.flip()
 	}
 
@@ -227,4 +211,3 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 		return currentVolume
 	}
 }
-

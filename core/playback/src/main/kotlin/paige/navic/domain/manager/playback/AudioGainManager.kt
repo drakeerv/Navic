@@ -10,7 +10,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import paige.navic.domain.model.DomainReplayGain
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.settings.ReplayGainMode
 import paige.navic.playback.exoplayer.ExoStateHolder
