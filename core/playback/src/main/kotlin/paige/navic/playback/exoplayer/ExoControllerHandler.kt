@@ -51,8 +51,8 @@ import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.DomainExplicitStatus
 import paige.navic.domain.model.DomainSong
 import paige.navic.domain.model.DomainSongArtist
+import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.ExplicitContentPlayback
-import paige.navic.domain.model.settings.ReplayGainMode
 import paige.navic.domain.model.state.PlaybackSource
 import paige.navic.domain.model.state.PlayerUiState
 import paige.navic.domain.repository.QueueRepository
@@ -600,36 +600,28 @@ class ExoControllerHandler(
 		}
 	}
 
-	private fun applyAudioGain(song: DomainSong) = audioGainManager.apply {
-		setAmplifierValues(preferenceManager.rgAmpGain, preferenceManager.ampGain)
-		setPreventClipping(preferenceManager.preventClipping)
-
-		if (preferenceManager.replayGainMode != ReplayGainMode.Off) {
-			val replayGain = song.replayGain
-
-			if (replayGain != null) {
-				setReplayGainMetadata(replayGain)
-
-				if (preferenceManager.replayGainMode != ReplayGainMode.Dynamic) {
-					applyGainMode(preferenceManager.replayGainMode)
-				} else {
-					if (queueRepository.state.value.songs.let { queue ->
-							queue.isNotEmpty() && queue.all { it.albumId == song.albumId }
-						}
-					) {
-						applyGainMode(ReplayGainMode.Album)
-					} else {
-						applyGainMode(ReplayGainMode.Track)
-					}
-				}
-
-				return@apply
-			}
-
-			setReplayGainMetadata(null)
-			return@apply
+	private fun applyAudioGain(song: DomainSong) {
+		val isCrossfadeEnabled = preferenceManager.crossfadeMode != CrossfadeMode.Off
+		val currentIndex = controller.currentMediaItemIndex
+		val targetIndices = if (isCrossfadeEnabled && currentIndex >= 0) {
+			if (currentIndex % 2 == 0) listOf(0, 2) else listOf(1, 3)
+		} else {
+			null
 		}
-		resetGain()
+
+		val isAlbumQueue = queueRepository.state.value.songs.let { queue ->
+			queue.isNotEmpty() && queue.all { it.albumId == song.albumId }
+		}
+
+		audioGainManager.applyAudioGainForSong(
+			song = song,
+			rgAmpGain = preferenceManager.rgAmpGain,
+			ampGain = preferenceManager.ampGain,
+			preventClipping = preferenceManager.preventClipping,
+			replayGainMode = preferenceManager.replayGainMode,
+			isAlbumQueue = isAlbumQueue,
+			targetProcessorIndices = targetIndices
+		)
 	}
 
 	private suspend fun resolvePlaybackSource(songId: String?): PlaybackSource {

@@ -8,7 +8,6 @@ package paige.navic.playback.exoplayer.impl.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
-import androidx.media3.common.audio.AudioProcessor.StreamMetadata
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
 import paige.navic.domain.model.DomainReplayGain
@@ -24,11 +23,18 @@ import kotlin.math.min
 class ExoAudioGainProcessor : BaseAudioProcessor() {
 	private companion object {
 		const val DEFAULT_GAIN_DB = 0f
+		const val RAMP_FRAMES = 1024
 	}
 
 	private var replayGainMetadata: DomainReplayGain? = null
 	private var isReplayGainActive = false
 	private var activePeak: Float? = null
+
+	var rgAmpValue = 0f
+	var ampValue = 0f
+	var preventClipping = false
+
+	private var volume = DEFAULT_GAIN_DB
 
 	private val finalVolume: Float
 		get() {
@@ -42,31 +48,10 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 			) else linear
 		}
 
-	// we should ONLY flush if the gain has changed, flushing needlessly will cause some "bits" of the music to skip
-	// flushing the stream is needed because otherwise the user might hear some crackling after changing values
-	private var volume = DEFAULT_GAIN_DB
-		set(value) {
-			if (field != value) flush(StreamMetadata.DEFAULT)
-			field = value
-		}
-
-	var rgAmpValue = 0f
-		set(value) {
-			if (field != value) flush(StreamMetadata.DEFAULT)
-			field = value
-		}
-
-	var ampValue = 0f
-		set(value) {
-			if (field != value) flush(StreamMetadata.DEFAULT)
-			field = value
-		}
-
-	var preventClipping = false
-		set(value) {
-			if (field != value) flush(StreamMetadata.DEFAULT)
-			field = value
-		}
+	private var currentVolume: Float = -1f
+	private var rampStartVolume: Float = 1f
+	private var rampTargetVolume: Float = 1f
+	private var currentRampFrame: Int = RAMP_FRAMES
 
 	fun applyGainMode(mode: ReplayGainMode) {
 		if (mode == ReplayGainMode.Off) {
@@ -102,7 +87,7 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 	}
 
 	override fun isActive(): Boolean {
-		return super.isActive() && (abs(finalVolume - 1.0f) > 0.0001f)
+		return super.isActive()
 	}
 
 	override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -115,6 +100,21 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 		throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
 	}
 
+	override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+		val target = finalVolume
+		currentVolume = target
+		rampStartVolume = target
+		rampTargetVolume = target
+		currentRampFrame = RAMP_FRAMES
+	}
+
+	override fun onReset() {
+		currentVolume = -1f
+		rampStartVolume = 1f
+		rampTargetVolume = 1f
+		currentRampFrame = RAMP_FRAMES
+	}
+
 	override fun queueInput(inputBuffer: ByteBuffer) {
 		val limit = inputBuffer.limit()
 		val outputBuffer = replaceOutputBuffer(limit - inputBuffer.position())
@@ -122,25 +122,49 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 		inputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 		outputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 
-		val computedVolume = finalVolume
+		val targetVolume = finalVolume
 
-		if (abs(computedVolume - 1.0f) < 0.0001f) {
+		if (currentVolume < 0f) {
+			currentVolume = targetVolume
+			rampStartVolume = targetVolume
+			rampTargetVolume = targetVolume
+			currentRampFrame = RAMP_FRAMES
+		}
+
+		if (abs(targetVolume - rampTargetVolume) > 0.0001f) {
+			rampStartVolume = currentVolume
+			rampTargetVolume = targetVolume
+			currentRampFrame = 0
+		}
+
+		if (currentRampFrame >= RAMP_FRAMES &&
+			abs(currentVolume - 1.0f) < 0.0001f &&
+			abs(targetVolume - 1.0f) < 0.0001f
+		) {
 			outputBuffer.put(inputBuffer)
 			outputBuffer.flip()
 			return
 		}
 
+		val channelCount = inputAudioFormat.channelCount
+
 		when (inputAudioFormat.encoding) {
 			C.ENCODING_PCM_16BIT -> {
 				val shortInput = inputBuffer.asShortBuffer()
 				val shortOutput = outputBuffer.asShortBuffer()
-				while (shortInput.hasRemaining()) {
-					val sample = shortInput.get()
-					val scaled = (sample * computedVolume)
-						.toInt()
-						.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-						.toShort()
-					shortOutput.put(scaled)
+				val sampleCount = shortInput.remaining()
+				val frameCount = sampleCount / channelCount
+
+				repeat(frameCount) {
+					val gain = nextGainStep()
+					repeat(channelCount) {
+						val sample = shortInput.get()
+						val scaled = (sample * gain)
+							.toInt()
+							.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+							.toShort()
+						shortOutput.put(scaled)
+					}
 				}
 				inputBuffer.position(inputBuffer.position() + shortInput.position() * 2)
 				outputBuffer.position(outputBuffer.position() + shortOutput.position() * 2)
@@ -149,13 +173,19 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 			C.ENCODING_PCM_32BIT -> {
 				val intInput = inputBuffer.asIntBuffer()
 				val intOutput = outputBuffer.asIntBuffer()
-				while (intInput.hasRemaining()) {
-					val sample = intInput.get()
-					val scaled = (sample * computedVolume)
-						.toLong()
-						.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
-						.toInt()
-					intOutput.put(scaled)
+				val sampleCount = intInput.remaining()
+				val frameCount = sampleCount / channelCount
+
+				repeat(frameCount) {
+					val gain = nextGainStep()
+					repeat(channelCount) {
+						val sample = intInput.get()
+						val scaled = (sample * gain)
+							.toLong()
+							.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+							.toInt()
+						intOutput.put(scaled)
+					}
 				}
 				inputBuffer.position(inputBuffer.position() + intInput.position() * 4)
 				outputBuffer.position(outputBuffer.position() + intOutput.position() * 4)
@@ -164,10 +194,16 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 			C.ENCODING_PCM_FLOAT -> {
 				val floatInput = inputBuffer.asFloatBuffer()
 				val floatOutput = outputBuffer.asFloatBuffer()
-				while (floatInput.hasRemaining()) {
-					val sample = floatInput.get()
-					val scaled = sample * computedVolume
-					floatOutput.put(scaled)
+				val sampleCount = floatInput.remaining()
+				val frameCount = sampleCount / channelCount
+
+				repeat(frameCount) {
+					val gain = nextGainStep()
+					repeat(channelCount) {
+						val sample = floatInput.get()
+						val scaled = sample * gain
+						floatOutput.put(scaled)
+					}
 				}
 				inputBuffer.position(inputBuffer.position() + floatInput.position() * 4)
 				outputBuffer.position(outputBuffer.position() + floatOutput.position() * 4)
@@ -179,4 +215,16 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 		}
 		outputBuffer.flip()
 	}
+
+	private fun nextGainStep(): Float {
+		if (currentRampFrame < RAMP_FRAMES) {
+			currentRampFrame++
+			val progress = currentRampFrame.toFloat() / RAMP_FRAMES
+			currentVolume = rampStartVolume + (rampTargetVolume - rampStartVolume) * progress
+		} else {
+			currentVolume = rampTargetVolume
+		}
+		return currentVolume
+	}
 }
+
