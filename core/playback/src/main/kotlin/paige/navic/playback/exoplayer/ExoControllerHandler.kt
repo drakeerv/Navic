@@ -601,7 +601,8 @@ class ExoControllerHandler(
 	}
 
 	private fun applyAudioGain(song: DomainSong) {
-		val isCrossfadeEnabled = preferenceManager.crossfadeMode != CrossfadeMode.Off
+		val isRadio = song.id.startsWith("radio_")
+		val isCrossfadeEnabled = !isRadio && preferenceManager.crossfadeMode != CrossfadeMode.Off
 		val currentIndex = controller.currentMediaItemIndex
 		val targetIndices = if (isCrossfadeEnabled && currentIndex >= 0) {
 			if (currentIndex % 2 == 0) listOf(0, 2) else listOf(1, 3)

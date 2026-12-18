@@ -118,7 +118,21 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 	override fun queueInput(inputBuffer: ByteBuffer) {
 		if (!inputBuffer.hasRemaining()) return
 
-		val outputBuffer = replaceOutputBuffer(inputBuffer.remaining())
+		val channelCount = inputAudioFormat.channelCount
+		val bytesPerFrame = inputAudioFormat.bytesPerFrame
+
+		if (channelCount <= 0 || bytesPerFrame <= 0) {
+			val outputBuffer = replaceOutputBuffer(inputBuffer.remaining())
+			outputBuffer.put(inputBuffer)
+			outputBuffer.flip()
+			return
+		}
+
+		val frameCount = inputBuffer.remaining() / bytesPerFrame
+		if (frameCount <= 0) return
+
+		val consumableBytes = frameCount * bytesPerFrame
+		val outputBuffer = replaceOutputBuffer(consumableBytes)
 
 		inputBuffer.order(ByteOrder.LITTLE_ENDIAN)
 		outputBuffer.order(ByteOrder.LITTLE_ENDIAN)
@@ -142,21 +156,13 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 			abs(currentVolume - 1.0f) < 0.0001f &&
 			abs(targetVolume - 1.0f) < 0.0001f
 		) {
+			val originalLimit = inputBuffer.limit()
+			inputBuffer.limit(inputBuffer.position() + consumableBytes)
 			outputBuffer.put(inputBuffer)
+			inputBuffer.limit(originalLimit)
 			outputBuffer.flip()
 			return
 		}
-
-		val channelCount = inputAudioFormat.channelCount
-		val bytesPerFrame = inputAudioFormat.bytesPerFrame
-
-		if (channelCount <= 0 || bytesPerFrame <= 0) {
-			outputBuffer.put(inputBuffer)
-			outputBuffer.flip()
-			return
-		}
-
-		val frameCount = inputBuffer.remaining() / bytesPerFrame
 
 		repeat(frameCount) {
 			val gain = nextGainStep()
@@ -191,10 +197,6 @@ class ExoAudioGainProcessor : BaseAudioProcessor() {
 					}
 				}
 			}
-		}
-
-		if (inputBuffer.hasRemaining()) {
-			outputBuffer.put(inputBuffer)
 		}
 
 		outputBuffer.flip()
