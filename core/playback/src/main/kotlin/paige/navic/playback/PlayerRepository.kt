@@ -759,7 +759,8 @@ class PlayerRepository(
 
 	private fun MediaController.nextInsertIndex(): Int {
 		val current = currentMediaItemIndex
-		if (current == C.INDEX_UNSET) return 0
+		val timeline = currentTimeline
+		if (current !in 0 until timeline.windowCount) return 0
 		// the cast timeline is unshuffled, so its successor comes from the order
 		// the cast player published
 		if (castController.isCasting && shuffleModeEnabled) {
@@ -769,7 +770,7 @@ class PlayerRepository(
 				return order.getOrNull(position + 1) ?: mediaItemCount
 			}
 		}
-		val next = currentTimeline.getNextWindowIndex(
+		val next = timeline.getNextWindowIndex(
 			current,
 			Player.REPEAT_MODE_OFF,
 			shuffleModeEnabled

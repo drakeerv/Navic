@@ -56,7 +56,10 @@ class ExoPlaybackService : MediaLibraryService(), KoinComponent {
 	}
 
 	override fun onTaskRemoved(rootIntent: Intent?) {
-		pauseAllPlayersAndStopSelf()
+		setForegroundServiceTimeoutMs(0)
+		stateHolder.pauseForTaskRemoval()
+		stopForeground(STOP_FOREGROUND_REMOVE)
+		stopSelf()
 	}
 
 	override fun onDestroy() {

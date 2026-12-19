@@ -41,6 +41,7 @@ import paige.navic.domain.server.AuthorizationData
 import paige.navic.domain.server.InvalidCredentialsException
 import paige.navic.domain.server.ServerType
 import paige.navic.domain.server.UserCredentials
+import paige.navic.playback.exoplayer.ExoStateHolder
 import paige.navic.preferences.AccountSettings
 import paige.navic.util.rebirth
 
@@ -51,6 +52,7 @@ class LoginManager(
 	private val storageManager: StorageManager,
 	private val accountStore: AccountStore,
 	private val accountSettings: AccountSettings,
+	private val playback: ExoStateHolder,
 	private val context: Context
 ) {
 	val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -279,6 +281,7 @@ class LoginManager(
 
 		scope.launch {
 			if (isActive) {
+				playback.stopForAccountChange()
 				downloadManager.cancelAllActiveDownloadsAndWait()
 			}
 
@@ -294,6 +297,7 @@ class LoginManager(
 	}
 
 	private suspend fun activate(accountId: String) {
+		playback.stopForAccountChange()
 		downloadManager.cancelAllActiveDownloadsAndWait()
 		sessionManager.setActiveAccount(accountId)
 		context.rebirth()

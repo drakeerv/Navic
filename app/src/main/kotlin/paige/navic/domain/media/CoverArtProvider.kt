@@ -9,22 +9,48 @@ package paige.navic.domain.media
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
+import java.io.FileNotFoundException
+import java.io.IOException
 
 class CoverArtProvider : ContentProvider() {
 	private val coverArtCache: CoverArtCache by inject()
 
 	override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-		require(mode == "r") { "Cover art is read-only" }
+		if (mode != "r") throw FileNotFoundException("Cover art is read-only")
 		val coverId = uri.pathSegments.singleOrNull()
-			?: error("Invalid cover art URI")
-		val file = runBlocking(Dispatchers.IO) {
-			coverArtCache.ensure(coverId, uri.artworkSize())
-		} ?: error("Could not load cover art $coverId")
+			?: throw FileNotFoundException("Invalid cover art URI")
+		val file = try {
+			runBlocking(Dispatchers.IO) {
+				val size = uri.artworkSize()
+				coverArtCache.ensure(coverId, size) ?: coverArtCache.file(coverId, size)
+			}
+		} catch (e: Exception) {
+			throw FileNotFoundException("Could not load cover art $coverId").apply { initCause(e) }
+		} ?: throw FileNotFoundException("Missing cover art $coverId")
+		if (Build.VERSION.SDK_INT >= 26) {
+			val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+			BitmapFactory.decodeFile(file.absolutePath, bounds)
+			if (bounds.outColorSpace?.isSrgb != true) {
+				val bitmap =
+					file.decodeArtwork() ?: throw FileNotFoundException("Invalid cover art")
+				return openPipeHelper(uri, "image/png", null, null) { output, _, _, _, _ ->
+					try {
+						ParcelFileDescriptor.AutoCloseOutputStream(output).use {
+							bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+						}
+					} catch (_: IOException) {
+					}
+				}
+			}
+		}
 		return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
 	}
 

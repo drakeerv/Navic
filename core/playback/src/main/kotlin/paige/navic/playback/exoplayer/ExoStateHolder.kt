@@ -64,6 +64,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import paige.navic.core.common.util.Logger
 import paige.navic.database.dao.SongDao
 import paige.navic.domain.cast.CastController
@@ -72,6 +73,7 @@ import paige.navic.domain.cast.LocalMediaServer
 import paige.navic.domain.manager.playback.EqualizerManager
 import paige.navic.domain.manager.session.DownloadState
 import paige.navic.domain.manager.session.SessionManager
+import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.settings.CrossfadeMode
@@ -131,6 +133,7 @@ class ExoStateHolder(
 	private val mutex = Mutex()
 	private val listenerScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 	private var equalizerJob: Job? = null
+	private var sessionJob: Job? = null
 	private var exoEqualizerManager: ExoEqualizerManager? = null
 	private var scrobbleListener: ScrobbleExoListener? = null
 	private var recommenderFeedbackTracker: RecommenderFeedbackTracker? = null
@@ -549,12 +552,30 @@ class ExoStateHolder(
 		)
 
 		isInitialized = !isInitialized
+		sessionJob = listenerScope.launch(playbackThread.dispatcher) {
+			sessionManager.sessionState.collect {
+				if (it is SessionState.Unauthenticated) stopForAccountChange()
+			}
+		}
+	}
+
+	fun pauseForTaskRemoval() = listenerScope.launch(playbackThread.dispatcher) {
+		if (isInitialized) routingPlayer.pause()
+	}
+
+	suspend fun stopForAccountChange() = withContext(playbackThread.dispatcher) {
+		if (!isInitialized) return@withContext
+		routingPlayer.pause()
+		routingPlayer.stop()
+		castController.disconnect()
 	}
 
 	@SuppressLint("MissingPermission")
 	fun destroySession() = runBlocking(playbackThread.dispatcher) {
 		if (!isInitialized) return@runBlocking
 
+		sessionJob?.cancel()
+		sessionJob = null
 		equalizerJob?.cancel()
 		equalizerJob = null
 		exoEqualizerManager?.releaseEqualizer()
