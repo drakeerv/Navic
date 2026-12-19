@@ -10,8 +10,8 @@ Developer reference for how to build Navic from source
 	  ![](https://files.catbox.moe/zhrvz9.png)
 	* Android Studio has likely already prompted you to install the SDK and JDK. You likely still
 	  have to install the NDK, though
-* The standard toolset for building C projects, which is covered by installing 
-something like `build-essentials` on Ubuntu, required for building FFmpeg.
+* The standard toolset for building C projects, which is covered by installing
+  something like `build-essentials` on Ubuntu, required for building native components.
 
 ### Cloning the repository
 
@@ -26,15 +26,15 @@ git submodule update --remote --merge --recursive
 
 ### local.properties
 
-Create `local.properties` in *both* Navic's folder and `vendor/androidx-media`. Point it
-to the location of the Android SDK, for example:
+Create `local.properties` in Navic's folder. Point it to the location of the Android SDK, for
+example:
 
 ```properties
 sdk.dir=/home/foob/Android/Sdk
 ```
 
 If you opened Navic in Android Studio, `local.properties` will likely already be in Navic's
-folder, but it will not be in `vendor/androidx-media`.
+folder.
 
 ### Building
 

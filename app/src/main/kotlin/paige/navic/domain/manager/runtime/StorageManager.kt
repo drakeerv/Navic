@@ -95,7 +95,7 @@ class StorageManager(
 		return null
 	}
 
-	fun musikrCoverDir(): File = File(coverArtDir(), "musikr")
+	fun localCoverDir(): File = File(coverArtDir(), "musikr")
 
 	fun saveCoverArt(coverArtId: String, bytes: ByteArray, size: Int): Boolean {
 		if (bytes.isEmpty()) return false
@@ -128,9 +128,9 @@ class StorageManager(
 	}
 
 	fun getCoverArtsSize(): Long {
-		val musikr = musikrCoverDir()
+		val localCovers = localCoverDir()
 		return coverArtDir().walkTopDown()
-			.filter { it.isFile && !it.path.startsWith(musikr.path + File.separator) }
+			.filter { it.isFile && !it.path.startsWith(localCovers.path + File.separator) }
 			.sumOf { it.length() }
 	}
 
@@ -139,9 +139,9 @@ class StorageManager(
 			COVER_ART_SIZES.map { coverArtPath(id, it).path }
 		}
 		val dir = coverArtDir()
-		val musikr = musikrCoverDir()
+		val localCovers = localCoverDir()
 		dir.walkBottomUp()
-			.filter { it != musikr && !it.path.startsWith(musikr.path + File.separator) }
+			.filter { it != localCovers && !it.path.startsWith(localCovers.path + File.separator) }
 			.forEach { entry ->
 				when {
 					entry == dir -> Unit

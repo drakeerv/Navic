@@ -1,14 +1,6 @@
-[submodule "media3"]
-	path = vendor/androidx-media
-	url = https://github.com/Nightdavisao/android-media3
 [submodule "vendor/subsonic-kotlin"]
 	path = vendor/subsonic-kotlin
 	url = https://github.com/Nightdavisao/subsonic-kotlin
-[submodule "vendor/musikr/src/main/cpp/taglib"]
-	path = vendor/musikr/src/main/cpp/taglib
-	url = https://github.com/taglib/taglib.git
-	tag = ee1931b
-	ignore = untracked
 [submodule "core/json-tape/src/main/cpp/simdjson"]
 	path = core/json-tape/src/main/cpp/simdjson
 	url = https://github.com/simdjson/simdjson.git

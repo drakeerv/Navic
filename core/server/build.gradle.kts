@@ -18,7 +18,6 @@ dependencies {
 	implementation(project(":core:common"))
 	implementation(project(":core:database"))
 	api(project(":core:json-tape"))
-	implementation(project(":vendor:musikr"))
 
 	implementation(libs.subsonicKotlin)
 	api(libs.jellyfin.core)

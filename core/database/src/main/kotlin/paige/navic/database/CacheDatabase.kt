@@ -10,6 +10,8 @@ import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Database
+import androidx.room3.DeleteColumn
+import androidx.room3.DeleteTable
 import androidx.room3.RenameColumn
 import androidx.room3.RewriteQueriesToDropUnusedColumns
 import androidx.room3.RoomDatabase
@@ -38,7 +40,6 @@ import paige.navic.database.entity.LocalScanAlbumKeyEntity
 import paige.navic.database.entity.LocalScanAlbumMapEntity
 import paige.navic.database.entity.LocalScanArtistEntity
 import paige.navic.database.entity.LocalScanArtistKeyEntity
-import paige.navic.database.entity.LocalScanArtistMapEntity
 import paige.navic.database.entity.LocalScanArtistRoleMapEntity
 import paige.navic.database.entity.LocalScanGenreEntity
 import paige.navic.database.entity.LocalScanGenreMapEntity
@@ -56,7 +57,7 @@ import paige.navic.database.entity.SyncActionEntity
 const val CACHE_FORMAT_VERSION = 1
 
 @Database(
-	version = 44,
+	version = 45,
 	entities = [
 		AlbumEntity::class,
 		ArtistEntity::class,
@@ -67,7 +68,6 @@ const val CACHE_FORMAT_VERSION = 1
 		LocalScanAlbumMapEntity::class,
 		LocalScanArtistEntity::class,
 		LocalScanArtistKeyEntity::class,
-		LocalScanArtistMapEntity::class,
 		LocalScanArtistRoleMapEntity::class,
 		LocalScanGenreEntity::class,
 		LocalScanGenreMapEntity::class,
@@ -102,7 +102,8 @@ const val CACHE_FORMAT_VERSION = 1
 		AutoMigration(from = 40, to = 41, spec = ArtistBiographyColumns::class),
 		AutoMigration(from = 41, to = 42),
 		AutoMigration(from = 42, to = 43),
-		AutoMigration(from = 43, to = 44)
+		AutoMigration(from = 43, to = 44),
+		AutoMigration(from = 44, to = 45, spec = LocalScanIdsCleanup::class)
 	]
 )
 @ColumnTypeConverters(Converters::class)
@@ -129,6 +130,15 @@ abstract class CacheDatabase : RoomDatabase() {
 	toColumnName = "externalUrl"
 )
 internal class ArtistMetadataColumns : AutoMigrationSpec
+
+@DeleteColumn(tableName = "LocalScanSong", columnName = "v400Id")
+@DeleteColumn(tableName = "LocalScanSong", columnName = "v401Id")
+@DeleteColumn(tableName = "LocalScanSong", columnName = "albumIdNoMbid")
+@DeleteColumn(tableName = "LocalScanSong", columnName = "albumOccurrenceKeyNoMbid")
+@DeleteColumn(tableName = "LocalScanArtist", columnName = "uid")
+@DeleteColumn(tableName = "LocalScanArtist", columnName = "uidNoMbid")
+@DeleteTable(tableName = "LocalScanArtistMap")
+internal class LocalScanIdsCleanup : AutoMigrationSpec
 
 // new biography fields are missing on old rows, so let the worker try them once more
 internal class ArtistBiographyColumns : AutoMigrationSpec {

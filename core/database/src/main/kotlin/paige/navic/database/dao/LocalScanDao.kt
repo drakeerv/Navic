@@ -11,7 +11,6 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import paige.navic.database.entity.LocalScanAlbumMapEntity
 import paige.navic.database.entity.LocalScanArtistEntity
-import paige.navic.database.entity.LocalScanArtistMapEntity
 import paige.navic.database.entity.LocalScanArtistRoleMapEntity
 import paige.navic.database.entity.LocalScanGenreEntity
 import paige.navic.database.entity.LocalScanGenreMapEntity
@@ -107,7 +106,6 @@ data class ScanAlbumFirstRow(
 	val finalKey: String,
 	val firstClusterKey: String,
 	val albumId: String,
-	val albumIdNoMbid: String,
 	val displayName: String?,
 	val rawName: String?,
 	val popularity: Int,
@@ -144,9 +142,6 @@ interface LocalScanDao {
 	@Query("DELETE FROM LocalScanArtistKey")
 	suspend fun clearArtistKeys()
 
-	@Query("DELETE FROM LocalScanArtistMap")
-	suspend fun clearArtistMaps()
-
 	@Query("DELETE FROM LocalScanArtistRoleMap")
 	suspend fun clearArtistRoleMaps()
 
@@ -167,9 +162,6 @@ interface LocalScanDao {
 
 	@Insert
 	suspend fun insertGenres(genres: List<LocalScanGenreEntity>)
-
-	@Insert
-	suspend fun insertArtistMaps(maps: List<LocalScanArtistMapEntity>)
 
 	@Insert
 	suspend fun insertArtistRoleMaps(maps: List<LocalScanArtistRoleMapEntity>)
@@ -288,7 +280,7 @@ interface LocalScanDao {
 				WHEN substr(k.albumKey, 1, 2) = 'a:' THEN s.albumArtistIdentityKey
 				ELSE ''
 			END AS firstClusterKey,
-			s.albumId AS albumId, s.albumIdNoMbid AS albumIdNoMbid,
+			s.albumId AS albumId,
 			s.albumDisplayName AS displayName, s.albumRawName AS rawName,
 			COUNT(DISTINCT s.songId) AS popularity, MIN(s.id) AS sampleScanId
 		FROM LocalScanSong s
@@ -301,9 +293,9 @@ interface LocalScanDao {
 			END,
 			CASE
 				WHEN substr(k.albumKey, 1, 2) = 'm:' THEN s.albumOccurrenceKey
-				ELSE s.albumOccurrenceKeyNoMbid
+				ELSE s.albumOccurrenceKey
 			END,
-			s.albumId, s.albumIdNoMbid, s.albumDisplayName, s.albumRawName
+			s.albumId, s.albumDisplayName, s.albumRawName
 		"""
 	)
 	suspend fun getAlbumFirstClusters(): List<ScanAlbumFirstRow>
@@ -454,9 +446,6 @@ interface LocalScanDao {
 		"""
 	)
 	suspend fun getAlbumDiscTitles(): List<ScanAlbumDiscRow>
-
-	@Query("SELECT * FROM LocalScanArtistMap")
-	suspend fun getArtistMaps(): List<LocalScanArtistMapEntity>
 
 	@Query("SELECT * FROM LocalScanArtistRoleMap")
 	suspend fun getArtistRoleMaps(): List<LocalScanArtistRoleMapEntity>
