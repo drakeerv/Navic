@@ -86,6 +86,7 @@ import paige.navic.domain.sync.SyncActionQueue
 import paige.navic.playback.PlaybackSignals
 import paige.navic.playback.PlaybackThread
 import paige.navic.playback.crossfade.CrossfadeAnalysisManager
+import paige.navic.playback.direct.DirectAudioOutputProvider
 import paige.navic.playback.exoplayer.impl.BetterShuffleOrder
 import paige.navic.playback.exoplayer.impl.cache.NavicDataSource
 import paige.navic.playback.exoplayer.impl.cache.StreamCacheManager
@@ -98,7 +99,6 @@ import paige.navic.playback.exoplayer.impl.listeners.ScrobbleExoListener
 import paige.navic.playback.exoplayer.impl.playback.ExoAudioGainProcessor
 import paige.navic.playback.exoplayer.impl.playback.ExoEqualizerManager
 import paige.navic.playback.exoplayer.impl.playback.ExoSilenceSkippingAudioProcessor
-import paige.navic.playback.exoplayer.impl.playback.UsbHiResMixer
 import paige.navic.playback.exoplayer.impl.source.NavicMediaSourceFactory
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Duration.Companion.seconds
@@ -138,7 +138,6 @@ class ExoStateHolder(
 	private var scrobbleListener: ScrobbleExoListener? = null
 	private var recommenderFeedbackTracker: RecommenderFeedbackTracker? = null
 	private var discordIntegration: ExoDiscordIntegration? = null
-	private var usbHiResMixer: UsbHiResMixer? = null
 
 	@Volatile
 	private var isInitialized = false
@@ -158,7 +157,9 @@ class ExoStateHolder(
 		get() = (preferenceManager.crossfadeDuration.coerceAtLeast(1f) * C.MICROS_PER_SECOND).toLong()
 
 	private val crossfadeConfiguration: ExoPlayer.CrossfadeConfiguration
-		get() = if (preferenceManager.crossfadeMode != CrossfadeMode.Off) {
+		get() = if (preferenceManager.crossfadeMode != CrossfadeMode.Off &&
+			!preferenceManager.nativeAudioTrackSink
+		) {
 			ExoPlayer.CrossfadeConfiguration(crossfadeDurationUs, crossfadePlanProvider)
 		} else {
 			ExoPlayer.CrossfadeConfiguration.OFF
@@ -186,6 +187,7 @@ class ExoStateHolder(
 			fromMediaItem: MediaItem,
 			toMediaItem: MediaItem
 		): ExoPlayer.CrossfadePlan? {
+			if (preferenceManager.nativeAudioTrackSink) return null
 			if (!shuffleEnabled) {
 				val fromAlbum = fromMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
 				val toAlbum = toMediaItem.mediaMetadata.extras?.getString(ALBUM_ID_EXTRA)
@@ -221,8 +223,17 @@ class ExoStateHolder(
 		audioProcessors: Array<AudioProcessor>
 	): AudioSink {
 		val audioSinkBuilder = DefaultAudioSink.Builder(context)
+		val usbHiRes = preferenceManager.nativeAudioTrackSink && Build.VERSION.SDK_INT == 36
+		val useFloatOutput = preferenceManager.floatOutputEnabled && !usbHiRes
 
-		if (preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled) {
+		audioSinkBuilder.setEnableHighResolutionPcmOutput(usbHiRes)
+		if (usbHiRes) {
+			audioSinkBuilder.setAudioOutputProvider(
+				DirectAudioOutputProvider(context, enabled = true)
+			)
+		}
+
+		if (useFloatOutput || usbHiRes) {
 			// using setAudioProcessors will indirectly use the default audio processor chain
 			// which by default uses the silence skipper and playback speed audio processors,
 			// they both don't work with anything that isn't 16 bit pcm,
@@ -230,7 +241,7 @@ class ExoStateHolder(
 			// that's why this below is being done
 			val silenceSkipper = ExoSilenceSkippingAudioProcessor()
 			audioSinkBuilder
-				.setEnableFloatOutput(true)
+				.setEnableFloatOutput(useFloatOutput)
 				.setAudioProcessorChain(object : AudioProcessorChain {
 					override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
 						return arrayOf(*audioProcessors, silenceSkipper)
@@ -502,11 +513,6 @@ class ExoStateHolder(
 		if (isInitialized) return@runBlocking
 
 		createPlayerInstance()
-		if (preferenceManager.usbHiResEnabled) {
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-				usbHiResMixer = UsbHiResMixer(context).also { it.start() }
-			}
-		}
 
 		castPlayer = CastPlayer(
 			looper = playbackThread.looper,
@@ -586,10 +592,6 @@ class ExoStateHolder(
 		recommenderFeedbackTracker = null
 		discordIntegration?.release()
 		discordIntegration = null
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-			usbHiResMixer?.stop()
-		}
-		usbHiResMixer = null
 
 		onSessionReleased?.invoke(mediaSession)
 
@@ -602,26 +604,6 @@ class ExoStateHolder(
 			it.release()
 		}
 		isInitialized = !isInitialized
-	}
-
-	@SuppressLint("MissingPermission")
-	fun applyUsbHiRes() {
-		Handler(playbackThread.looper).post {
-			if (!isInitialized) return@post
-			if (preferenceManager.usbHiResEnabled) {
-				if (usbHiResMixer == null) {
-					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-						usbHiResMixer = UsbHiResMixer(context).also { it.start() }
-					}
-				}
-			} else {
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-					usbHiResMixer?.stop()
-				}
-				usbHiResMixer = null
-			}
-			Logger.i(TAG, "USB hi-res output ${preferenceManager.usbHiResEnabled}")
-		}
 	}
 
 	fun applyCrossfadeConfiguration() {

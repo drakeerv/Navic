@@ -96,8 +96,8 @@ fun AudioEffectsSettingsScreen() {
 						shapes = SegmentedListItemDefaults.segmentedShapes(index = 0, count = 5)
 					)
 					SettingsToggleItem(
-						checked = preferenceManager.floatOutputEnabled || preferenceManager.usbHiResEnabled,
-						enabled = !preferenceManager.usbHiResEnabled,
+						checked = preferenceManager.floatOutputEnabled && !preferenceManager.nativeAudioTrackSink,
+						enabled = !preferenceManager.nativeAudioTrackSink,
 						onCheckedChange = {
 							preferenceManager.floatOutputEnabled = it
 							snackBarManager.notifyRestartRequired()
@@ -107,14 +107,13 @@ fun AudioEffectsSettingsScreen() {
 						shapes = SegmentedListItemDefaults.segmentedShapes(index = 1, count = 5)
 					)
 					SettingsToggleItem(
-						checked = preferenceManager.usbHiResEnabled,
+						checked = preferenceManager.nativeAudioTrackSink,
 						onCheckedChange = {
-							preferenceManager.usbHiResEnabled = it
-							exoStateHolder.applyUsbHiRes()
+							preferenceManager.nativeAudioTrackSink = it
 							snackBarManager.notifyRestartRequired()
 						},
-						content = { Text(stringResource(R.string.option_usb_hires)) },
-						supportingContent = { Text(stringResource(R.string.subtitle_usb_hires)) },
+						content = { Text(stringResource(R.string.option_native_audiotrack_sink)) },
+						supportingContent = { Text(stringResource(R.string.subtitle_native_audiotrack_sink)) },
 						shapes = SegmentedListItemDefaults.segmentedShapes(index = 2, count = 5)
 					)
 					SettingsToggleItem(

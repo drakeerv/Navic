@@ -11,6 +11,24 @@ plugins {
 
 android {
 	namespace = "paige.navic.core.playback"
+	ndkVersion = libs.versions.android.ndk.get()
+
+	defaultConfig {
+		ndk {
+			abiFilters.addAll(listOf("arm64-v8a", "x86_64"))
+		}
+		externalNativeBuild {
+			cmake {
+				arguments += listOf("-DANDROID_STL=c++_static")
+			}
+		}
+	}
+
+	externalNativeBuild {
+		cmake {
+			path = file("src/main/cpp/CMakeLists.txt")
+		}
+	}
 }
 
 dependencies {
