@@ -85,6 +85,8 @@ class PlayerRepository(
 ) {
 	private val _uiState = MutableStateFlow(PlayerUiState())
 	val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
+	private val _playbackPositionAnchor = MutableStateFlow<PlaybackPositionAnchor?>(null)
+	val playbackPositionAnchor: StateFlow<PlaybackPositionAnchor?> = _playbackPositionAnchor.asStateFlow()
 	private val scope = CoroutineScope(playbackThread.dispatcher)
 	val queueState: StateFlow<QueueState> = queueRepository.state
 
@@ -512,7 +514,8 @@ class PlayerRepository(
 					reachability = reachability,
 					requestAutoFill = ::checkAndAutoFillQueue,
 					isRestoring = { isRestoring },
-					isQueueLoading = { isQueueLoading }
+					isQueueLoading = { isQueueLoading },
+					playbackPositionAnchor = _playbackPositionAnchor
 				).also { handler ->
 					controllerHandler = handler
 					restoreState(controller)
