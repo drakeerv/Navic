@@ -236,6 +236,7 @@ fun LyricsScreenContent(
 						targetValue = when {
 							isSelecting -> 0.dp
 							!isSynced -> 0.dp
+							userHold -> 0.dp
 							isActive -> 0.dp
 							distance == 1 -> 0.75.dp
 							distance == 2 -> 1.5.dp
