@@ -613,6 +613,7 @@ class ExoControllerHandler(
 			currentItem.mediaId.let(queueRepository::songForId)?.toDomainSong() ?: return
 		if (currentSong.id.startsWith("radio_")) {
 			val rawTitle = mediaMetadata.title?.toString()?.takeIf { it.isNotBlank() }
+				?: mediaMetadata.displayTitle?.toString()?.takeIf { it.isNotBlank() }
 			val rawArtist = mediaMetadata.artist?.toString()
 				?.takeIf { it.isNotBlank() && it != "Live Radio" }
 				?: mediaMetadata.subtitle?.toString()
@@ -638,6 +639,7 @@ class ExoControllerHandler(
 
 			if (updatedSong != currentSong) {
 				queueRepository.rememberSong(updatedSong.toQueueSong())
+				state.update { it.copy(currentSong = updatedSong) }
 				updatePlaybackState()
 			}
 		}
