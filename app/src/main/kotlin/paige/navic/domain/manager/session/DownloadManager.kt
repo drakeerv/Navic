@@ -7,6 +7,7 @@
 package paige.navic.domain.manager.session
 
 import android.content.Context
+import android.util.AtomicFile
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -17,6 +18,7 @@ import androidx.work.WorkManager
 import androidx.work.await
 import androidx.work.workDataOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +32,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import paige.navic.core.common.util.Logger
 import paige.navic.database.dao.DownloadDao
 import paige.navic.database.dao.SongDao
@@ -49,6 +53,7 @@ import paige.navic.domain.work.WorkKeys
 import paige.navic.domain.work.WorkNames
 import paige.navic.preferences.PreferenceManager
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.concurrent.TimeUnit
 
 class DownloadManager(
@@ -88,8 +93,70 @@ class DownloadManager(
 	val libraryDownloadProgress: StateFlow<Float>
 		field = MutableStateFlow(0f)
 
+	private val jsonFile = File(context.filesDir, "downloads_index_${sessionManager.activeAccountId ?: "anonymous"}.json")
+	private val atomicIndex = AtomicFile(jsonFile)
+	private val json = Json { ignoreUnknownKeys = true }
+	private var recoveryFailed = false
+
+	private fun saveDownloadsJson(downloads: List<DownloadEntity>) {
+		if (recoveryFailed) return
+		try {
+			val completed = downloads.filter { it.status == DownloadStatus.DOWNLOADED }
+			val bytes = json.encodeToString(completed).toByteArray(Charsets.UTF_8)
+			val out = atomicIndex.startWrite()
+			try {
+				out.write(bytes)
+				atomicIndex.finishWrite(out)
+			} catch (e: Exception) {
+				atomicIndex.failWrite(out)
+				Logger.w("DownloadManager", "Failed to save downloads json index", e)
+			}
+		} catch (e: Exception) {
+			Logger.w("DownloadManager", "Failed to serialize downloads json index", e)
+		}
+	}
+
+	private suspend fun recoverDownloadsFromJson(): Boolean {
+		return try {
+			val bytes = atomicIndex.openRead().use { it.readBytes() }
+			val text = String(bytes, Charsets.UTF_8)
+			if (text.isBlank()) return true
+
+			val savedDownloads = json.decodeFromString<List<DownloadEntity>>(text)
+			val existingIds = downloadDao.getDownloadsByStatus(DownloadStatus.DOWNLOADED).map { it.songId }.toSet()
+			val toRestore = savedDownloads.filter { it.songId !in existingIds }
+			if (toRestore.isNotEmpty()) {
+				downloadDao.insertDownloads(toRestore)
+				Logger.i("DownloadManager", "Recovered ${toRestore.size} downloads from JSON index")
+			}
+			true
+		} catch (_: FileNotFoundException) {
+			true
+		} catch (e: SerializationException) {
+			Logger.w("DownloadManager", "Corrupt downloads index", e)
+			try {
+				val corruptFile = File("${jsonFile.path}.corrupt")
+				if (corruptFile.exists()) corruptFile.delete()
+				jsonFile.renameTo(corruptFile)
+			} catch (ex: Exception) {
+				Logger.w("DownloadManager", "Failed to rename corrupt index file", ex)
+			}
+			true
+		} catch (e: Exception) {
+			if (e is CancellationException) throw e
+			Logger.w("DownloadManager", "Recovery failed, keeping index", e)
+			false
+		}
+	}
+
 	init {
 		scope.launch {
+			val recoveredSuccessfully = recoverDownloadsFromJson()
+			if (!recoveredSuccessfully) {
+				recoveryFailed = true
+				Logger.w("DownloadManager", "JSON index recovery failed; disabling JSON index saves for session")
+			}
+
 			downloadDao.getDownloadedEntitiesFlow().collectLatest { downloads ->
 				downloadedSongs.value = downloads
 					.associate { it.songId to it.filePath!! }
@@ -100,6 +167,12 @@ class DownloadManager(
 					.filter { it.filePath?.let { path -> !File(path).exists() } == true }
 					.map { it.songId }
 					.toSet()
+
+				saveDownloadsJson(downloads)
+
+				if (downloadDao.getDownloadsByStatus(DownloadStatus.DOWNLOADING).isEmpty()) {
+					storageManager.clearTempDownloads()
+				}
 			}
 		}
 

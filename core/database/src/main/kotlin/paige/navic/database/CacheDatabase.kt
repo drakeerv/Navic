@@ -55,9 +55,10 @@ import paige.navic.database.entity.SongPlayHistoryEntity
 import paige.navic.database.entity.SyncActionEntity
 
 const val CACHE_FORMAT_VERSION = 1
+const val ROOM_DATABASE_VERSION = 45
 
 @Database(
-	version = 45,
+	version = ROOM_DATABASE_VERSION,
 	entities = [
 		AlbumEntity::class,
 		ArtistEntity::class,
