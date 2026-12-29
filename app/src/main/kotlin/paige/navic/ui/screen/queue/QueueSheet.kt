@@ -70,6 +70,7 @@ import paige.navic.core.ui.component.snackbar.SwipeableSnackBarHost
 import paige.navic.database.entity.QueueSong
 import paige.navic.designsystem.theme.preferredFont
 import paige.navic.di.LocalSheetState
+import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.QueueInfoType
 import paige.navic.domain.model.snackbars.SnackBarEvent
@@ -87,195 +88,197 @@ import kotlin.time.Duration.Companion.milliseconds
 @SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun QueueSheet(onDismissRequest: () -> Unit) {
-	val viewModel = koinViewModel<QueueViewModel>()
-	val player = koinInject<PlayerRepository>()
+	NavicTheme {
+		val viewModel = koinViewModel<QueueViewModel>()
+		val player = koinInject<PlayerRepository>()
 
-	val playerState by player.uiState.collectAsStateWithLifecycle()
-	val queueState by player.queueState.collectAsStateWithLifecycle()
+		val playerState by player.uiState.collectAsStateWithLifecycle()
+		val queueState by player.queueState.collectAsStateWithLifecycle()
 
-	val queue = queueState.displaySongs()
-	val activeIndex = queueState.displayIndex(playerState.currentIndex)
+		val queue = queueState.displaySongs()
+		val activeIndex = queueState.displayIndex(playerState.currentIndex)
 
-	val sheetState = rememberBottomSheetState(
-		initialValue = SheetValue.Hidden,
-		enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-	)
+		val sheetState = rememberBottomSheetState(
+			initialValue = SheetValue.Hidden,
+			enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+		)
 
-	val downloadedSongs by viewModel.downloadedSongs.collectAsStateWithLifecycle()
-	val haptic = LocalHapticFeedback.current
-	val preferenceManager = koinInject<PreferenceManager>()
-	val backStack = LocalNavStack.current
-	var playlistDialogShown by rememberSaveable { mutableStateOf(false) }
+		val downloadedSongs by viewModel.downloadedSongs.collectAsStateWithLifecycle()
+		val haptic = LocalHapticFeedback.current
+		val preferenceManager = koinInject<PreferenceManager>()
+		val backStack = LocalNavStack.current
+		var playlistDialogShown by rememberSaveable { mutableStateOf(false) }
 
-	val snackBarState = remember { SnackbarHostState() }
-	val snackBarManager = koinInject<SnackBarManager>()
-	val context = LocalContext.current
+		val snackBarState = remember { SnackbarHostState() }
+		val snackBarManager = koinInject<SnackBarManager>()
+		val context = LocalContext.current
 
-	LaunchedEffect(Unit) {
-		snackBarManager.events.collectLatest { event ->
-			if (event !is SnackBarEvent.Actionable) return@collectLatest
+		LaunchedEffect(Unit) {
+			snackBarManager.events.collectLatest { event ->
+				if (event !is SnackBarEvent.Actionable) return@collectLatest
 
-			val actionLabelRes = event.actionLabelRes
-			val actionLabel = actionLabelRes?.let { context.getString(it) }
-			val duration = if (actionLabelRes != null) {
-				SnackbarDuration.Long
-			} else {
-				SnackbarDuration.Short
-			}
-			val result = snackBarState.showSnackbar(
-				message = with(context) {
-					resources.getString(
-						event.resource,
-						*event.args.toTypedArray()
-					)
-				},
-				actionLabel = actionLabel,
-				duration = duration
-			)
-			if (result == SnackbarResult.ActionPerformed) {
-				event.onAction?.invoke(context)
+				val actionLabelRes = event.actionLabelRes
+				val actionLabel = actionLabelRes?.let { context.getString(it) }
+				val duration = if (actionLabelRes != null) {
+					SnackbarDuration.Long
+				} else {
+					SnackbarDuration.Short
+				}
+				val result = snackBarState.showSnackbar(
+					message = with(context) {
+						resources.getString(
+							event.resource,
+							*event.args.toTypedArray()
+						)
+					},
+					actionLabel = actionLabel,
+					duration = duration
+				)
+				if (result == SnackbarResult.ActionPerformed) {
+					event.onAction?.invoke(context)
+				}
 			}
 		}
-	}
 
-	CompositionLocalProvider(
-		LocalSheetState provides sheetState,
-	) {
-		ModalBottomSheet(
-			onDismissRequest = onDismissRequest,
-			sheetState = sheetState,
-			dragHandle = {
-				SheetDragHandle(
-					color = MaterialTheme.colorScheme.primary,
-					verticalPadding = 5.dp
-				)
-			}
+		CompositionLocalProvider(
+			LocalSheetState provides sheetState,
 		) {
-			Box(modifier = Modifier.fillMaxSize()) {
-				Column(modifier = Modifier.fillMaxSize()) {
-					if (queue.isNotEmpty()) {
-						Row(
-							modifier = Modifier
-								.fillMaxWidth()
-								.padding(horizontal = 24.dp, vertical = 8.dp),
-							horizontalArrangement = Arrangement.SpaceBetween,
-							verticalAlignment = Alignment.CenterVertically
-						) {
+			ModalBottomSheet(
+				onDismissRequest = onDismissRequest,
+				sheetState = sheetState,
+				dragHandle = {
+					SheetDragHandle(
+						color = MaterialTheme.colorScheme.primary,
+						verticalPadding = 5.dp
+					)
+				}
+			) {
+				Box(modifier = Modifier.fillMaxSize()) {
+					Column(modifier = Modifier.fillMaxSize()) {
+						if (queue.isNotEmpty()) {
 							Row(
 								modifier = Modifier
-									.weight(1f)
-									.clickable {
-										preferenceManager.queueInfoType =
-											when (preferenceManager.queueInfoType) {
-												QueueInfoType.Full -> QueueInfoType.Remaining
-												QueueInfoType.Remaining -> QueueInfoType.Full
-											}
-									},
+									.fillMaxWidth()
+									.padding(horizontal = 24.dp, vertical = 8.dp),
+								horizontalArrangement = Arrangement.SpaceBetween,
 								verticalAlignment = Alignment.CenterVertically
 							) {
-								QueueInfoText(
-									player = player,
-									queue = queue,
-									currentIndex = activeIndex
-								)
-							}
-							Row(
-								modifier = Modifier.padding(start = 8.dp),
-								horizontalArrangement = Arrangement.spacedBy(8.dp),
-								verticalAlignment = Alignment.CenterVertically
-							) {
-								IconButton(
-									onClick = { playlistDialogShown = true },
-									colors = IconButtonDefaults.filledTonalIconButtonColors(),
-									modifier = Modifier.height(36.dp)
+								Row(
+									modifier = Modifier
+										.weight(1f)
+										.clickable {
+											preferenceManager.queueInfoType =
+												when (preferenceManager.queueInfoType) {
+													QueueInfoType.Full -> QueueInfoType.Remaining
+													QueueInfoType.Remaining -> QueueInfoType.Full
+												}
+										},
+									verticalAlignment = Alignment.CenterVertically
 								) {
-									Icon(
-										Icons.Outlined.PlaylistAdd,
-										contentDescription = stringResource(R.string.action_save_as_playlist),
-										modifier = Modifier.size(20.dp)
+									QueueInfoText(
+										player = player,
+										queue = queue,
+										currentIndex = activeIndex
 									)
 								}
-								FilledTonalButton(
-									onClick = {
-										haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-										val currentSize = queue.size
-										player.clearQueue()
-										if (currentSize <= 1) {
-											backStack.remove(Screen.NowPlaying)
-										}
-									},
-									colors = ButtonDefaults.filledTonalButtonColors(),
-									contentPadding = PaddingValues(
-										horizontal = 12.dp,
-										vertical = 8.dp
-									),
-									modifier = Modifier.height(36.dp)
+								Row(
+									modifier = Modifier.padding(start = 8.dp),
+									horizontalArrangement = Arrangement.spacedBy(8.dp),
+									verticalAlignment = Alignment.CenterVertically
 								) {
-									Text(stringResource(R.string.action_clear_queue))
+									IconButton(
+										onClick = { playlistDialogShown = true },
+										colors = IconButtonDefaults.filledTonalIconButtonColors(),
+										modifier = Modifier.height(36.dp)
+									) {
+										Icon(
+											Icons.Outlined.PlaylistAdd,
+											contentDescription = stringResource(R.string.action_save_as_playlist),
+											modifier = Modifier.size(20.dp)
+										)
+									}
+									FilledTonalButton(
+										onClick = {
+											haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+											val currentSize = queue.size
+											player.clearQueue()
+											if (currentSize <= 1) {
+												backStack.remove(Screen.NowPlaying)
+											}
+										},
+										colors = ButtonDefaults.filledTonalButtonColors(),
+										contentPadding = PaddingValues(
+											horizontal = 12.dp,
+											vertical = 8.dp
+										),
+										modifier = Modifier.height(36.dp)
+									) {
+										Text(stringResource(R.string.action_clear_queue))
+									}
 								}
 							}
 						}
+
+						SongList(
+							modifier = Modifier
+								.fillMaxSize()
+								.padding(horizontal = 16.dp)
+								.navigationBarsPadding(),
+							pagingData = viewModel.queue,
+							songCount = queueState.size,
+							currentIndex = activeIndex,
+							currentSongId = playerState.currentSong?.id,
+							isPaused = playerState.isPaused,
+							downloadedSongs = downloadedSongs,
+							onPlay = { index ->
+								if (activeIndex != index) {
+									player.playAt(
+										index = queueState.normalIndex(index),
+										restart = true
+									)
+								}
+							},
+							onRemove = { index ->
+								haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+								player.removeFromQueue(index)
+							},
+							onMove = { from, to ->
+								haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+								player.moveQueueItem(from, to)
+							}
+						)
 					}
 
-					SongList(
+					Box(
 						modifier = Modifier
-							.fillMaxSize()
-							.padding(horizontal = 16.dp)
-							.navigationBarsPadding(),
-						pagingData = viewModel.queue,
-						songCount = queueState.size,
-						currentIndex = activeIndex,
-						currentSongId = playerState.currentSong?.id,
-						isPaused = playerState.isPaused,
-						downloadedSongs = downloadedSongs,
-						onPlay = { index ->
-							if (activeIndex != index) {
-								player.playAt(
-									index = queueState.normalIndex(index),
-									restart = true
-								)
-							}
-						},
-						onRemove = { index ->
-							haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-							player.removeFromQueue(index)
-						},
-						onMove = { from, to ->
-							haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-							player.moveQueueItem(from, to)
+							.align(Alignment.BottomCenter)
+							.navigationBarsPadding()
+							.padding(bottom = 16.dp)
+					) {
+						SwipeableSnackBarHost(
+							hostState = snackBarState
+						) { snackBarData, offset ->
+							NavicSnackBar(
+								snackBarData = snackBarData,
+								modifier = Modifier.offset(x = offset)
+							)
 						}
-					)
-				}
-
-				Box(
-					modifier = Modifier
-						.align(Alignment.BottomCenter)
-						.navigationBarsPadding()
-						.padding(bottom = 16.dp)
-				) {
-					SwipeableSnackBarHost(
-						hostState = snackBarState
-					) { snackBarData, offset ->
-						NavicSnackBar(
-							snackBarData = snackBarData,
-							modifier = Modifier.offset(x = offset)
-						)
 					}
 				}
 			}
 		}
-	}
 
-	if (playlistDialogShown) {
-		PlaylistEditSheet(
-			playlistId = null,
-			songIds = queue.map { it.id }.toPersistentList(),
-			onDismissRequest = { playlistDialogShown = false },
-			onCreated = { playlist ->
-				if (backStack.contains(Screen.NowPlaying)) backStack.remove(Screen.NowPlaying)
-				backStack.add(Screen.CollectionDetail(playlist.id))
-			}
-		)
+		if (playlistDialogShown) {
+			PlaylistEditSheet(
+				playlistId = null,
+				songIds = queue.map { it.id }.toPersistentList(),
+				onDismissRequest = { playlistDialogShown = false },
+				onCreated = { playlist ->
+					if (backStack.contains(Screen.NowPlaying)) backStack.remove(Screen.NowPlaying)
+					backStack.add(Screen.CollectionDetail(playlist.id))
+				}
+			)
+		}
 	}
 }
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import paige.navic.R
+import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.core.ui.component.OptionCard
 import paige.navic.domain.manager.playback.SleepTimerManager
 import paige.navic.domain.manager.playback.SleepTimerMode
@@ -69,105 +70,66 @@ val songCounts = listOf(1, 2, 3, 5, 10)
 fun SleepTimerSheet(
 	onDismissRequest: (confirmed: Boolean) -> Unit
 ) {
-	val sleepTimerManager = koinInject<SleepTimerManager>()
-	val currentMode by sleepTimerManager.mode.collectAsStateWithLifecycle()
+	NavicTheme {
+		val sleepTimerManager = koinInject<SleepTimerManager>()
+		val currentMode by sleepTimerManager.mode.collectAsStateWithLifecycle()
 
-	var selectedTab by rememberSaveable(currentMode) {
-		mutableStateOf(
-			when (currentMode) {
-				is SleepTimerMode.Songs, SleepTimerMode.EndOfQueue -> SleepTimerTab.SONGS
-				else -> SleepTimerTab.TIME
-			}
-		)
-	}
-
-	ActionSheet(
-		onDismissRequest = { onDismissRequest(false) },
-		dragHandle = { BottomSheetDefaults.DragHandle() },
-	) {
-		Column(
-			modifier = Modifier
-				.verticalScroll(rememberScrollState())
-				.padding(bottom = 16.dp),
-			verticalArrangement = Arrangement.spacedBy(16.dp)
-		) {
-			Text(
-				text = stringResource(R.string.action_sleep_timer),
-				style = MaterialTheme.typography.titleLarge,
-				modifier = Modifier.padding(horizontal = 16.dp)
+		var selectedTab by rememberSaveable(currentMode) {
+			mutableStateOf(
+				when (currentMode) {
+					is SleepTimerMode.Songs, SleepTimerMode.EndOfQueue -> SleepTimerTab.SONGS
+					else -> SleepTimerTab.TIME
+				}
 			)
+		}
 
-			PrimaryTabRow(
-				selectedTabIndex = selectedTab.ordinal,
-				containerColor = Color.Transparent,
-				divider = {}
+		ActionSheet(
+			onDismissRequest = { onDismissRequest(false) },
+			dragHandle = { BottomSheetDefaults.DragHandle() },
+		) {
+			Column(
+				modifier = Modifier
+					.verticalScroll(rememberScrollState())
+					.padding(bottom = 16.dp),
+				verticalArrangement = Arrangement.spacedBy(16.dp)
 			) {
-				Tab(
-					selected = selectedTab == SleepTimerTab.TIME,
-					onClick = { selectedTab = SleepTimerTab.TIME },
-					text = { Text(stringResource(R.string.title_sleep_timer_time)) }
+				Text(
+					text = stringResource(R.string.action_sleep_timer),
+					style = MaterialTheme.typography.titleLarge,
+					modifier = Modifier.padding(horizontal = 16.dp)
 				)
-				Tab(
-					selected = selectedTab == SleepTimerTab.SONGS,
-					onClick = { selectedTab = SleepTimerTab.SONGS },
-					text = { Text(stringResource(R.string.title_sleep_timer_songs)) }
-				)
-			}
 
-			when (selectedTab) {
-				SleepTimerTab.TIME -> {
-					FlowRow(
-						modifier = Modifier.padding(horizontal = 16.dp),
-						horizontalArrangement = Arrangement.spacedBy(8.dp),
-						verticalArrangement = Arrangement.spacedBy(8.dp),
-						maxItemsInEachRow = 3
-					) {
-						durations.forEach { duration ->
-							OptionCard(
-								label = duration.label(),
-								icon = Icons.Outlined.Bedtime,
-								onClick = {
-									sleepTimerManager.startTimer(duration)
-									onDismissRequest(true)
-								},
-								modifier = Modifier.weight(1f)
-							)
-						}
-					}
+				PrimaryTabRow(
+					selectedTabIndex = selectedTab.ordinal,
+					containerColor = Color.Transparent,
+					divider = {}
+				) {
+					Tab(
+						selected = selectedTab == SleepTimerTab.TIME,
+						onClick = { selectedTab = SleepTimerTab.TIME },
+						text = { Text(stringResource(R.string.title_sleep_timer_time)) }
+					)
+					Tab(
+						selected = selectedTab == SleepTimerTab.SONGS,
+						onClick = { selectedTab = SleepTimerTab.SONGS },
+						text = { Text(stringResource(R.string.title_sleep_timer_songs)) }
+					)
 				}
 
-				SleepTimerTab.SONGS -> {
-					Column(
-						modifier = Modifier.padding(horizontal = 16.dp),
-						verticalArrangement = Arrangement.spacedBy(8.dp)
-					) {
-						OptionCard(
-							label = stringResource(R.string.action_sleep_timer_queue),
-							icon = Icons.Outlined.QueuePlayNext,
-							isActive = currentMode is SleepTimerMode.EndOfQueue,
-							onClick = {
-								sleepTimerManager.startEndOfQueueTimer()
-								onDismissRequest(true)
-							},
-							modifier = Modifier.fillMaxWidth()
-						)
-
+				when (selectedTab) {
+					SleepTimerTab.TIME -> {
 						FlowRow(
+							modifier = Modifier.padding(horizontal = 16.dp),
 							horizontalArrangement = Arrangement.spacedBy(8.dp),
 							verticalArrangement = Arrangement.spacedBy(8.dp),
 							maxItemsInEachRow = 3
 						) {
-							songCounts.forEach { count ->
+							durations.forEach { duration ->
 								OptionCard(
-									label = pluralStringResource(
-										R.plurals.count_songs,
-										count,
-										count
-									),
-									icon = Icons.Outlined.Queue,
-									isActive = (currentMode as? SleepTimerMode.Songs)?.remaining == count,
+									label = duration.label(),
+									icon = Icons.Outlined.Bedtime,
 									onClick = {
-										sleepTimerManager.startSongsTimer(count)
+										sleepTimerManager.startTimer(duration)
 										onDismissRequest(true)
 									},
 									modifier = Modifier.weight(1f)
@@ -175,24 +137,65 @@ fun SleepTimerSheet(
 							}
 						}
 					}
-				}
-			}
 
-			if (currentMode !is SleepTimerMode.Disabled) {
-				Spacer(Modifier.height(8.dp))
-				ListItem(
-					onClick = {
-						sleepTimerManager.stopTimer()
-						onDismissRequest(true)
-					},
-					colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-				) {
-					Text(
-						stringResource(R.string.action_disable_sleep_timer),
-						color = MaterialTheme.colorScheme.error,
-						modifier = Modifier.fillMaxWidth(),
-						textAlign = TextAlign.Center
-					)
+					SleepTimerTab.SONGS -> {
+						Column(
+							modifier = Modifier.padding(horizontal = 16.dp),
+							verticalArrangement = Arrangement.spacedBy(8.dp)
+						) {
+							OptionCard(
+								label = stringResource(R.string.action_sleep_timer_queue),
+								icon = Icons.Outlined.QueuePlayNext,
+								isActive = currentMode is SleepTimerMode.EndOfQueue,
+								onClick = {
+									sleepTimerManager.startEndOfQueueTimer()
+									onDismissRequest(true)
+								},
+								modifier = Modifier.fillMaxWidth()
+							)
+
+							FlowRow(
+								horizontalArrangement = Arrangement.spacedBy(8.dp),
+								verticalArrangement = Arrangement.spacedBy(8.dp),
+								maxItemsInEachRow = 3
+							) {
+								songCounts.forEach { count ->
+									OptionCard(
+										label = pluralStringResource(
+											R.plurals.count_songs,
+											count,
+											count
+										),
+										icon = Icons.Outlined.Queue,
+										isActive = (currentMode as? SleepTimerMode.Songs)?.remaining == count,
+										onClick = {
+											sleepTimerManager.startSongsTimer(count)
+											onDismissRequest(true)
+										},
+										modifier = Modifier.weight(1f)
+									)
+								}
+							}
+						}
+					}
+				}
+
+				if (currentMode !is SleepTimerMode.Disabled) {
+					Spacer(Modifier.height(8.dp))
+					ListItem(
+						onClick = {
+							sleepTimerManager.stopTimer()
+							onDismissRequest(true)
+						},
+						colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+					) {
+						Text(
+							stringResource(R.string.action_disable_sleep_timer),
+							color = MaterialTheme.colorScheme.error,
+							modifier = Modifier.fillMaxWidth(),
+							textAlign = TextAlign.Center
+						)
+					}
 				}
 			}
 		}

@@ -77,6 +77,7 @@ import paige.navic.icons.Icons
 import paige.navic.icons.brand.AirPlay
 import paige.navic.icons.outlined.Cast
 import paige.navic.icons.outlined.Error
+import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.icons.outlined.Lock
 import paige.navic.icons.outlined.VolumeUp
 import paige.navic.ui.component.sheet.ModalBottomSheet
@@ -92,344 +93,346 @@ private fun CastConnectionState.Error.asksForSecret(): Boolean =
 fun CastSheet(
 	onDismissRequest: () -> Unit
 ) {
-	val castController = koinInject<CastController>()
-	val discoveredDevices by castController.devices.collectAsStateWithLifecycle()
-	val connectionState by castController.connectionState.collectAsStateWithLifecycle()
-	val playbackState by castController.playbackState.collectAsStateWithLifecycle()
+	NavicTheme {
+		val castController = koinInject<CastController>()
+		val discoveredDevices by castController.devices.collectAsStateWithLifecycle()
+		val connectionState by castController.connectionState.collectAsStateWithLifecycle()
+		val playbackState by castController.playbackState.collectAsStateWithLifecycle()
 
-	val permissionManager = koinInject<PermissionManager>()
-	var localNetworkDenied by rememberSaveable { mutableStateOf(false) }
-	var passwordDevice by remember { mutableStateOf<CastDevice?>(null) }
-	var selectedDevice by remember { mutableStateOf<CastDevice?>(null) }
-	var receiverPassword by remember { mutableStateOf("") }
-	var hasSavedSecrets by remember { mutableStateOf(false) }
-	var confirmForget by remember { mutableStateOf(false) }
+		val permissionManager = koinInject<PermissionManager>()
+		var localNetworkDenied by rememberSaveable { mutableStateOf(false) }
+		var passwordDevice by remember { mutableStateOf<CastDevice?>(null) }
+		var selectedDevice by remember { mutableStateOf<CastDevice?>(null) }
+		var receiverPassword by remember { mutableStateOf("") }
+		var hasSavedSecrets by remember { mutableStateOf(false) }
+		var confirmForget by remember { mutableStateOf(false) }
 
-	LaunchedEffect(discoveredDevices) {
-		hasSavedSecrets = castController.hasSavedSecrets()
-	}
-
-	LaunchedEffect(connectionState) {
-		val awaiting = connectionState as? CastConnectionState.AwaitingSecret
-		if (awaiting != null) {
-			selectedDevice =
-				discoveredDevices.firstOrNull { it.id == awaiting.deviceId } ?: selectedDevice
-			passwordDevice = selectedDevice
-			receiverPassword = ""
-			return@LaunchedEffect
+		LaunchedEffect(discoveredDevices) {
+			hasSavedSecrets = castController.hasSavedSecrets()
 		}
-		val error = connectionState as? CastConnectionState.Error
-		val selected = selectedDevice
-		if (error != null && selected != null && error.asksForSecret()) {
-			passwordDevice = selected
-			receiverPassword = ""
-		}
-	}
 
-	LaunchedEffect(Unit) {
-		if (!permissionManager.requestLocalNetworkPermission()) {
-			localNetworkDenied = true
-			return@LaunchedEffect
-		}
-		castController.startDiscovery()
-	}
-
-	DisposableEffect(Unit) {
-		onDispose {
-			castController.stopDiscovery()
-		}
-	}
-
-	val volumeSliderState = rememberSliderState(playbackState.volume.toFloat())
-	LaunchedEffect(playbackState.volume) {
-		volumeSliderState.value = playbackState.volume.toFloat()
-	}
-
-	val sheetState = rememberBottomSheetState(
-		initialValue = SheetValue.Hidden,
-		enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
-	)
-	val closeScope = rememberCoroutineScope()
-	val animateToDismiss: () -> Unit = {
-		closeScope
-			.launch { sheetState.hide() }
-			.invokeOnCompletion {
-				if (!sheetState.isVisible) {
-					onDismissRequest()
-				}
-			}
-	}
-
-	if (localNetworkDenied) {
-		FormDialog(
-			onDismissRequest = {
-				localNetworkDenied = false
-				animateToDismiss()
-			},
-			icon = { Icon(Icons.Outlined.Error, null) },
-			title = { Text(stringResource(R.string.notice_local_network_denied)) },
-			content = { Text(stringResource(R.string.subtitle_nearby_devices_denied)) },
-			buttons = {
-				SegmentedListButton(
-					modifier = Modifier.fillMaxWidth(),
-					onClick = {
-						localNetworkDenied = false
-						animateToDismiss()
-						permissionManager.openPermissionsSettings()
-					}
-				) {
-					Text(stringResource(R.string.action_open_settings))
-				}
-			}
-		)
-		return
-	}
-
-	passwordDevice?.let { device ->
-		FormDialog(
-			onDismissRequest = {
-				passwordDevice = null
+		LaunchedEffect(connectionState) {
+			val awaiting = connectionState as? CastConnectionState.AwaitingSecret
+			if (awaiting != null) {
+				selectedDevice =
+					discoveredDevices.firstOrNull { it.id == awaiting.deviceId } ?: selectedDevice
+				passwordDevice = selectedDevice
 				receiverPassword = ""
-			},
-			icon = { Icon(Icons.Brand.AirPlay, null) },
-			title = { Text(stringResource(R.string.title_cast_password)) },
-			content = {
-				Text(
-					text = stringResource(
-						if (!device.secretIsPin)
-							R.string.subtitle_cast_password
-						else
-							R.string.subtitle_cast_pin, device.name
-					),
-					textAlign = TextAlign.Center
-				)
-				Spacer(Modifier.height(16.dp))
-				if (device.secretIsPin) {
-					PinField(
+				return@LaunchedEffect
+			}
+			val error = connectionState as? CastConnectionState.Error
+			val selected = selectedDevice
+			if (error != null && selected != null && error.asksForSecret()) {
+				passwordDevice = selected
+				receiverPassword = ""
+			}
+		}
+
+		LaunchedEffect(Unit) {
+			if (!permissionManager.requestLocalNetworkPermission()) {
+				localNetworkDenied = true
+				return@LaunchedEffect
+			}
+			castController.startDiscovery()
+		}
+
+		DisposableEffect(Unit) {
+			onDispose {
+				castController.stopDiscovery()
+			}
+		}
+
+		val volumeSliderState = rememberSliderState(playbackState.volume.toFloat())
+		LaunchedEffect(playbackState.volume) {
+			volumeSliderState.value = playbackState.volume.toFloat()
+		}
+
+		val sheetState = rememberBottomSheetState(
+			initialValue = SheetValue.Hidden,
+			enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+		)
+		val closeScope = rememberCoroutineScope()
+		val animateToDismiss: () -> Unit = {
+			closeScope
+				.launch { sheetState.hide() }
+				.invokeOnCompletion {
+					if (!sheetState.isVisible) {
+						onDismissRequest()
+					}
+				}
+		}
+
+		if (localNetworkDenied) {
+			FormDialog(
+				onDismissRequest = {
+					localNetworkDenied = false
+					animateToDismiss()
+				},
+				icon = { Icon(Icons.Outlined.Error, null) },
+				title = { Text(stringResource(R.string.notice_local_network_denied)) },
+				content = { Text(stringResource(R.string.subtitle_nearby_devices_denied)) },
+				buttons = {
+					SegmentedListButton(
 						modifier = Modifier.fillMaxWidth(),
-						onValueChange = { password ->
-							receiverPassword = password
-							if (password.length >= 4 && device.secretIsPin) {
+						onClick = {
+							localNetworkDenied = false
+							animateToDismiss()
+							permissionManager.openPermissionsSettings()
+						}
+					) {
+						Text(stringResource(R.string.action_open_settings))
+					}
+				}
+			)
+			return@NavicTheme
+		}
+
+		passwordDevice?.let { device ->
+			FormDialog(
+				onDismissRequest = {
+					passwordDevice = null
+					receiverPassword = ""
+				},
+				icon = { Icon(Icons.Brand.AirPlay, null) },
+				title = { Text(stringResource(R.string.title_cast_password)) },
+				content = {
+					Text(
+						text = stringResource(
+							if (!device.secretIsPin)
+								R.string.subtitle_cast_password
+							else
+								R.string.subtitle_cast_pin, device.name
+						),
+						textAlign = TextAlign.Center
+					)
+					Spacer(Modifier.height(16.dp))
+					if (device.secretIsPin) {
+						PinField(
+							modifier = Modifier.fillMaxWidth(),
+							onValueChange = { password ->
+								receiverPassword = password
+								if (password.length >= 4 && device.secretIsPin) {
+									selectedDevice = device
+									passwordDevice = null
+									castController.connect(device, receiverPassword)
+									receiverPassword = ""
+								}
+							}
+						)
+					} else {
+						OutlinedTextField(
+							value = receiverPassword,
+							onValueChange = { receiverPassword = it },
+							modifier = Modifier.fillMaxWidth(),
+							label = { Text(stringResource(R.string.option_account_password)) },
+							singleLine = true,
+							keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+						)
+					}
+				},
+				buttons = {
+					if (!device.secretIsPin) {
+						SegmentedListButton(
+							modifier = Modifier.fillMaxWidth(),
+							enabled = receiverPassword.isNotEmpty(),
+							onClick = {
 								selectedDevice = device
 								passwordDevice = null
 								castController.connect(device, receiverPassword)
 								receiverPassword = ""
-							}
+							},
+							shapes = SegmentedListButtonDefaults.shapes(
+								index = 0,
+								count = 2
+							)
+						) {
+							Text(stringResource(R.string.action_connect))
 						}
-					)
-				} else {
-					OutlinedTextField(
-						value = receiverPassword,
-						onValueChange = { receiverPassword = it },
-						modifier = Modifier.fillMaxWidth(),
-						label = { Text(stringResource(R.string.option_account_password)) },
-						singleLine = true,
-						keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
-					)
-				}
-			},
-			buttons = {
-				if (!device.secretIsPin) {
+					}
 					SegmentedListButton(
 						modifier = Modifier.fillMaxWidth(),
-						enabled = receiverPassword.isNotEmpty(),
 						onClick = {
-							selectedDevice = device
 							passwordDevice = null
-							castController.connect(device, receiverPassword)
 							receiverPassword = ""
 						},
 						shapes = SegmentedListButtonDefaults.shapes(
-							index = 0,
-							count = 2
+							index = if (device.secretIsPin) 0 else 1,
+							count = if (device.secretIsPin) 1 else 2
 						)
 					) {
-						Text(stringResource(R.string.action_connect))
+						Text(stringResource(R.string.action_cancel))
 					}
 				}
-				SegmentedListButton(
-					modifier = Modifier.fillMaxWidth(),
-					onClick = {
-						passwordDevice = null
-						receiverPassword = ""
-					},
-					shapes = SegmentedListButtonDefaults.shapes(
-						index = if (device.secretIsPin) 0 else 1,
-						count = if (device.secretIsPin) 1 else 2
-					)
-				) {
-					Text(stringResource(R.string.action_cancel))
-				}
-			}
-		)
-	}
-
-	if (confirmForget) {
-		FormDialog(
-			onDismissRequest = { confirmForget = false },
-			icon = { Icon(Icons.Outlined.Lock, null) },
-			title = { Text(stringResource(R.string.title_forget_pairings)) },
-			content = { Text(stringResource(R.string.subtitle_forget_pairings)) },
-			buttons = {
-				SegmentedListButton(
-					modifier = Modifier.fillMaxWidth(),
-					onClick = {
-						confirmForget = false
-						hasSavedSecrets = false
-						castController.forgetSavedSecrets()
-					},
-					shapes = SegmentedListButtonDefaults.shapes(index = 0, count = 2)
-				) {
-					Text(stringResource(R.string.action_forget_pairings))
-				}
-				SegmentedListButton(
-					modifier = Modifier.fillMaxWidth(),
-					onClick = { confirmForget = false },
-					shapes = SegmentedListButtonDefaults.shapes(index = 1, count = 2)
-				) {
-					Text(stringResource(R.string.action_cancel))
-				}
-			}
-		)
-	}
-
-	ModalBottomSheet(
-		onDismissRequest = onDismissRequest,
-		sheetState = sheetState,
-		dragHandle = null,
-		contentWindowInsets = {
-			BottomSheetDefaults.modalWindowInsets.add(
-				WindowInsets(
-					left = 8.dp,
-					right = 8.dp
-				)
 			)
 		}
-	) {
-		Column(
-			modifier = Modifier.padding(vertical = 8.dp),
-			verticalArrangement = Arrangement.spacedBy(16.dp)
-		) {
-			Row(
-				modifier = Modifier.padding(
-					start = 14.dp,
-					end = 14.dp,
-					top = 10.dp,
-					bottom = 4.dp
-				),
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.spacedBy(14.dp)
-			) {
-				Icon(
-					imageVector = Icons.Outlined.Cast,
-					contentDescription = null
-				)
-				Text(
-					text = stringResource(R.string.title_cast),
-					style = MaterialTheme.typography.titleLarge
+
+		if (confirmForget) {
+			FormDialog(
+				onDismissRequest = { confirmForget = false },
+				icon = { Icon(Icons.Outlined.Lock, null) },
+				title = { Text(stringResource(R.string.title_forget_pairings)) },
+				content = { Text(stringResource(R.string.subtitle_forget_pairings)) },
+				buttons = {
+					SegmentedListButton(
+						modifier = Modifier.fillMaxWidth(),
+						onClick = {
+							confirmForget = false
+							hasSavedSecrets = false
+							castController.forgetSavedSecrets()
+						},
+						shapes = SegmentedListButtonDefaults.shapes(index = 0, count = 2)
+					) {
+						Text(stringResource(R.string.action_forget_pairings))
+					}
+					SegmentedListButton(
+						modifier = Modifier.fillMaxWidth(),
+						onClick = { confirmForget = false },
+						shapes = SegmentedListButtonDefaults.shapes(index = 1, count = 2)
+					) {
+						Text(stringResource(R.string.action_cancel))
+					}
+				}
+			)
+		}
+
+		ModalBottomSheet(
+			onDismissRequest = onDismissRequest,
+			sheetState = sheetState,
+			dragHandle = null,
+			contentWindowInsets = {
+				BottomSheetDefaults.modalWindowInsets.add(
+					WindowInsets(
+						left = 8.dp,
+						right = 8.dp
+					)
 				)
 			}
-
-			AnimatedVisibility(
-				visible = connectionState is CastConnectionState.Connected,
-				modifier = Modifier.fillMaxWidth()
+		) {
+			Column(
+				modifier = Modifier.padding(vertical = 8.dp),
+				verticalArrangement = Arrangement.spacedBy(16.dp)
 			) {
-				(connectionState as? CastConnectionState.Connected)?.let { (device) ->
-					val subtitle =
-						stringResource(R.string.info_cast_connected) + " • " + device.protocol
-					Column(
-						verticalArrangement = Arrangement.spacedBy(16.dp)
-					) {
+				Row(
+					modifier = Modifier.padding(
+						start = 14.dp,
+						end = 14.dp,
+						top = 10.dp,
+						bottom = 4.dp
+					),
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.spacedBy(14.dp)
+				) {
+					Icon(
+						imageVector = Icons.Outlined.Cast,
+						contentDescription = null
+					)
+					Text(
+						text = stringResource(R.string.title_cast),
+						style = MaterialTheme.typography.titleLarge
+					)
+				}
+
+				AnimatedVisibility(
+					visible = connectionState is CastConnectionState.Connected,
+					modifier = Modifier.fillMaxWidth()
+				) {
+					(connectionState as? CastConnectionState.Connected)?.let { (device) ->
+						val subtitle =
+							stringResource(R.string.info_cast_connected) + " • " + device.protocol
+						Column(
+							verticalArrangement = Arrangement.spacedBy(16.dp)
+						) {
+							SegmentedListItem(
+								content = { Text(device.name) },
+								supportingContent = { Text(subtitle) },
+								leadingContent = { Icon(Icons.Outlined.VolumeUp, null) },
+								colors = SegmentedListItemDefaults.segmentedTonalColors()
+							)
+							VolumeSlider(
+								state = volumeSliderState,
+								onValueChange = { castController.setVolume(it.toDouble()) }
+							)
+						}
+					}
+				}
+
+				(connectionState as? CastConnectionState.Error)?.let { error ->
+					SegmentedListItem(
+						content = { Text(formatCastError(error.message)) },
+						leadingContent = { Icon(Icons.Outlined.Error, null) },
+						colors = SegmentedListItemDefaults.segmentedTonalColors()
+					)
+				}
+
+				LazyColumn(
+					modifier = Modifier
+						.fillMaxWidth()
+						.animateContentSize(),
+					verticalArrangement = Arrangement.spacedBy(SegmentedListItemDefaults.segmentedGap())
+				) {
+					itemsIndexed(
+						items = discoveredDevices,
+						key = { _, device -> device.id }
+					) { index, device ->
+						val unavailable = device.unavailableReason
+						val supportingText = unavailable?.let { formatCastError(it) } ?: device.protocol
 						SegmentedListItem(
+							modifier = Modifier.animateItem(),
 							content = { Text(device.name) },
-							supportingContent = { Text(subtitle) },
-							leadingContent = { Icon(Icons.Outlined.VolumeUp, null) },
-							colors = SegmentedListItemDefaults.segmentedTonalColors()
-						)
-						VolumeSlider(
-							state = volumeSliderState,
-							onValueChange = { castController.setVolume(it.toDouble()) }
+							supportingContent = { Text(supportingText) },
+							enabled = unavailable == null,
+							trailingContent = {
+								val connectingDeviceId =
+									(connectionState as? CastConnectionState.Connecting)?.device?.id
+								if (connectingDeviceId == device.id) {
+									CircularProgressIndicator(
+										modifier = Modifier.size(32.dp)
+									)
+								}
+							},
+							onClick = {
+								selectedDevice = device
+								// its pairing; prompting here would skip that
+								castController.connect(device)
+							},
+							colors = SegmentedListItemDefaults.segmentedColors(
+								containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+							),
+							shapes = SegmentedListItemDefaults.segmentedShapes(
+								index = index,
+								count = discoveredDevices.size
+							)
 						)
 					}
 				}
-			}
 
-			(connectionState as? CastConnectionState.Error)?.let { error ->
-				SegmentedListItem(
-					content = { Text(formatCastError(error.message)) },
-					leadingContent = { Icon(Icons.Outlined.Error, null) },
-					colors = SegmentedListItemDefaults.segmentedTonalColors()
-				)
-			}
-
-			LazyColumn(
-				modifier = Modifier
-					.fillMaxWidth()
-					.animateContentSize(),
-				verticalArrangement = Arrangement.spacedBy(SegmentedListItemDefaults.segmentedGap())
-			) {
-				itemsIndexed(
-					items = discoveredDevices,
-					key = { _, device -> device.id }
-				) { index, device ->
-					val unavailable = device.unavailableReason
-					val supportingText = unavailable?.let { formatCastError(it) } ?: device.protocol
-					SegmentedListItem(
-						modifier = Modifier.animateItem(),
-						content = { Text(device.name) },
-						supportingContent = { Text(supportingText) },
-						enabled = unavailable == null,
-						trailingContent = {
-							val connectingDeviceId =
-								(connectionState as? CastConnectionState.Connecting)?.device?.id
-							if (connectingDeviceId == device.id) {
-								CircularProgressIndicator(
-									modifier = Modifier.size(32.dp)
-								)
-							}
-						},
-						onClick = {
-							selectedDevice = device
-							// its pairing; prompting here would skip that
-							castController.connect(device)
-						},
-						colors = SegmentedListItemDefaults.segmentedColors(
-							containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-						),
-						shapes = SegmentedListItemDefaults.segmentedShapes(
-							index = index,
-							count = discoveredDevices.size
-						)
-					)
+				if (hasSavedSecrets) {
+					OutlinedButton(
+						modifier = Modifier
+							.fillMaxWidth()
+							.padding(horizontal = 10.dp),
+						onClick = { confirmForget = true }
+					) {
+						Text(stringResource(R.string.action_forget_pairings))
+					}
 				}
-			}
 
-			if (hasSavedSecrets) {
-				OutlinedButton(
+				Row(
 					modifier = Modifier
 						.fillMaxWidth()
 						.padding(horizontal = 10.dp),
-					onClick = { confirmForget = true }
+					horizontalArrangement = Arrangement.SpaceBetween
 				) {
-					Text(stringResource(R.string.action_forget_pairings))
-				}
-			}
-
-			Row(
-				modifier = Modifier
-					.fillMaxWidth()
-					.padding(horizontal = 10.dp),
-				horizontalArrangement = Arrangement.SpaceBetween
-			) {
-				OutlinedButton(
-					onClick = castController::disconnect,
-					enabled = connectionState is CastConnectionState.Connected
-						|| connectionState is CastConnectionState.Connecting
-				) {
-					Text(stringResource(R.string.action_cast_stop))
-				}
-				Button(onClick = animateToDismiss) {
-					Text(stringResource(R.string.action_done))
+					OutlinedButton(
+						onClick = castController::disconnect,
+						enabled = connectionState is CastConnectionState.Connected
+							|| connectionState is CastConnectionState.Connecting
+					) {
+						Text(stringResource(R.string.action_cast_stop))
+					}
+					Button(onClick = animateToDismiss) {
+						Text(stringResource(R.string.action_done))
+					}
 				}
 			}
 		}

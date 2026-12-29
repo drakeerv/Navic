@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.ui.component.Switch
+import paige.navic.designsystem.theme.NavicTheme
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.sheet.ActionSheet
 import paige.navic.ui.theme.ThemeConstants
@@ -41,100 +42,102 @@ import kotlin.math.round
 
 @Composable
 fun PlaybackSpeedSheet(onDismissRequest: () -> Unit) {
-	val player = koinInject<PlayerRepository>()
-	val playerState by player.uiState.collectAsStateWithLifecycle()
+	NavicTheme {
+		val player = koinInject<PlayerRepository>()
+		val playerState by player.uiState.collectAsStateWithLifecycle()
 
-	val selectedSpeed = playerState.playbackSpeed
-	val speedSliderState = rememberSliderState(value = selectedSpeed, trackRange = 0.5f..2.0f)
-	val playbackSpeeds = listOf(
-		1.0f,
-		1.25f,
-		1.5f,
-		1.75f,
-		2.0f
-	)
+		val selectedSpeed = playerState.playbackSpeed
+		val speedSliderState = rememberSliderState(value = selectedSpeed, trackRange = 0.5f..2.0f)
+		val playbackSpeeds = listOf(
+			1.0f,
+			1.25f,
+			1.5f,
+			1.75f,
+			2.0f
+		)
 
-	LaunchedEffect(selectedSpeed) {
-		speedSliderState.value = selectedSpeed
-	}
+		LaunchedEffect(selectedSpeed) {
+			speedSliderState.value = selectedSpeed
+		}
 
-	ActionSheet(
-		onDismissRequest = onDismissRequest,
-		sheetTitle = stringResource(R.string.option_playback_speed)
-	) {
-		Column(
-			modifier = Modifier
-				.padding(
-					top = ThemeConstants.TopSpacer,
-					bottom = 16.dp
-				),
-			verticalArrangement = Arrangement.spacedBy(8.dp)
+		ActionSheet(
+			onDismissRequest = onDismissRequest,
+			sheetTitle = stringResource(R.string.option_playback_speed)
 		) {
-			Text(
-				text = stringResource(R.string.option_playback_speed),
-				style = MaterialTheme.typography.titleLarge,
-				modifier = Modifier.padding(horizontal = 16.dp)
-			)
-
-			Row(
+			Column(
 				modifier = Modifier
-					.fillMaxWidth()
-					.padding(horizontal = 16.dp),
-				verticalAlignment = Alignment.CenterVertically
+					.padding(
+						top = ThemeConstants.TopSpacer,
+						bottom = 16.dp
+					),
+				verticalArrangement = Arrangement.spacedBy(8.dp)
 			) {
-				Slider(
-					state = speedSliderState,
-					onValueChange = { newValue ->
-						val snappedValue = round(newValue * 100) / 100f
-						speedSliderState.value = snappedValue
-						player.setPlaybackSpeed(snappedValue)
-					},
-					modifier = Modifier.weight(1f),
-					colors = SliderDefaults.colors(
-						thumbColor = MaterialTheme.colorScheme.primary,
-						activeTrackColor = MaterialTheme.colorScheme.primary,
-						inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
-					)
-				)
 				Text(
-					text = "${selectedSpeed}x",
-					style = MaterialTheme.typography.titleMedium,
-					color = MaterialTheme.colorScheme.primary,
-					modifier = Modifier.padding(start = 12.dp)
+					text = stringResource(R.string.option_playback_speed),
+					style = MaterialTheme.typography.titleLarge,
+					modifier = Modifier.padding(horizontal = 16.dp)
+				)
+
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(horizontal = 16.dp),
+					verticalAlignment = Alignment.CenterVertically
+				) {
+					Slider(
+						state = speedSliderState,
+						onValueChange = { newValue ->
+							val snappedValue = round(newValue * 100) / 100f
+							speedSliderState.value = snappedValue
+							player.setPlaybackSpeed(snappedValue)
+						},
+						modifier = Modifier.weight(1f),
+						colors = SliderDefaults.colors(
+							thumbColor = MaterialTheme.colorScheme.primary,
+							activeTrackColor = MaterialTheme.colorScheme.primary,
+							inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+						)
+					)
+					Text(
+						text = "${selectedSpeed}x",
+						style = MaterialTheme.typography.titleMedium,
+						color = MaterialTheme.colorScheme.primary,
+						modifier = Modifier.padding(start = 12.dp)
+					)
+				}
+
+				Row(
+					modifier = Modifier
+						.fillMaxWidth()
+						.padding(horizontal = 16.dp),
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.spacedBy(4.dp)
+				) {
+					playbackSpeeds.forEach { speed ->
+						SurfaceButton(
+							modifier = Modifier.weight(1f),
+							onClick = { player.setPlaybackSpeed(speed) },
+							text = "$speed",
+							isSelected = speed == selectedSpeed
+						)
+					}
+				}
+
+				val interactionSource = remember { MutableInteractionSource() }
+				ListItem(
+					onClick = { player.setPreservePitch(!playerState.preservePitch) },
+					interactionSource = interactionSource,
+					content = { Text(stringResource(R.string.option_preserve_pitch)) },
+					colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+					trailingContent = {
+						Switch(
+							checked = playerState.preservePitch,
+							onCheckedChange = player::setPreservePitch,
+							interactionSource = interactionSource
+						)
+					}
 				)
 			}
-
-			Row(
-				modifier = Modifier
-					.fillMaxWidth()
-					.padding(horizontal = 16.dp),
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.spacedBy(4.dp)
-			) {
-				playbackSpeeds.forEach { speed ->
-					SurfaceButton(
-						modifier = Modifier.weight(1f),
-						onClick = { player.setPlaybackSpeed(speed) },
-						text = "$speed",
-						isSelected = speed == selectedSpeed
-					)
-				}
-			}
-
-			val interactionSource = remember { MutableInteractionSource() }
-			ListItem(
-				onClick = { player.setPreservePitch(!playerState.preservePitch) },
-				interactionSource = interactionSource,
-				content = { Text(stringResource(R.string.option_preserve_pitch)) },
-				colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-				trailingContent = {
-					Switch(
-						checked = playerState.preservePitch,
-						onCheckedChange = player::setPreservePitch,
-						interactionSource = interactionSource
-					)
-				}
-			)
 		}
 	}
 }
