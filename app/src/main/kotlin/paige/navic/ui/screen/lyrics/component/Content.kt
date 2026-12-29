@@ -9,11 +9,11 @@ package paige.navic.ui.screen.lyrics.component
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,17 +26,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import paige.navic.R
 import paige.navic.core.common.compat.PlatformSupport
@@ -45,9 +51,35 @@ import paige.navic.domain.model.lyrics.LyricsResult
 import paige.navic.domain.model.util.calculateWordProgress
 import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
+import paige.navic.ui.screen.lyrics.model.LyricsRow
+import paige.navic.ui.screen.lyrics.model.buildLyricsRows
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+
+private const val SCROLL_LEAD_MS = 300L
+private const val ANCHOR_FRACTION = 0.2f
+private val OVERSCAN = 240.dp
+
+private fun findRow(rows: List<LyricsRow>, t: Long): Int {
+	var low = 0
+	var high = rows.size - 1
+	var ans = -1
+	while (low <= high) {
+		val mid = (low + high) ushr 1
+		if (rows[mid].startMs <= t) {
+			ans = mid
+			low = mid + 1
+		} else {
+			high = mid - 1
+		}
+	}
+	if (ans == -1) return -1
+	return when (val row = rows[ans]) {
+		is LyricsRow.Line -> ans
+		is LyricsRow.Interlude -> if (t < row.endMs) ans else -1
+	}
+}
 
 @Composable
 fun LyricsScreenContent(
@@ -59,14 +91,24 @@ fun LyricsScreenContent(
 	onRemoveSelectedIndex: (Int) -> Unit,
 	onRestartAtIndex: (Int) -> Unit,
 	duration: Duration,
-	currentDuration: Duration,
-	contentPadding: PaddingValues
+	fallbackPositionMs: () -> Long,
+	contentPadding: PaddingValues,
 ) {
+	val context = LocalContext.current
 	val density = LocalDensity.current
 	val player = koinInject<PlayerRepository>()
 	val preferenceManager = koinInject<PreferenceManager>()
 
+	val anchorState = player.playbackPositionAnchor.collectAsStateWithLifecycle()
+	val clockState = rememberLyricClock(
+		anchorState = anchorState,
+		fallbackPositionMs = fallbackPositionMs,
+		lyricsOffsetMs = preferenceManager.lyricsOffsetMs,
+	)
+
 	val listState = rememberLazyListState()
+	val isDragged by listState.interactionSource.collectIsDraggedAsState()
+	val cascade = rememberLyricsCascade()
 
 	val lyrics = data?.lines
 	val isSynced = data?.isSynced == true
@@ -75,215 +117,245 @@ fun LyricsScreenContent(
 	fun totalSelectedChars(): Int =
 		selectedIndices.sumOf { lyrics?.getOrNull(it)?.text?.length ?: 0 }
 
+	val rows = remember(lyrics, isSynced) {
+		buildLyricsRows(lyrics, isSynced)
+	}
+
 	if (lyrics.isNullOrEmpty()) return LyricsScreenPlaceholder(onRefresh = onRefresh)
 
-	val anticipationOffset = preferenceManager.lyricsOffsetMs.milliseconds
-	val activeIndex = if (isSynced) {
-		lyrics.indexOfLast { line ->
-			val time = line.time
-			time != null && (currentDuration + anticipationOffset) >= time
+	val activeRowIndex by remember(rows, isSynced) {
+		derivedStateOf {
+			if (!isSynced) -1 else findRow(rows, clockState.value)
 		}
-	} else -1
+	}
+	val scrollRowIndex by remember(rows, isSynced) {
+		derivedStateOf {
+			if (!isSynced) -1 else findRow(rows, clockState.value + SCROLL_LEAD_MS)
+		}
+	}
 
-	val lyricsAutoscroll = preferenceManager.lyricsAutoscroll
-		&& !isSelecting
-		&& isSynced
+	val lyricsAutoscroll = preferenceManager.lyricsAutoscroll && !isSelecting && isSynced
 
-	LaunchedEffect(activeIndex, isSelecting) {
-		if (!lyricsAutoscroll) return@LaunchedEffect
+	var userHold by remember { mutableStateOf(value = false) }
+	LaunchedEffect(isDragged) {
+		if (isDragged) {
+			cascade.clear()
+			userHold = true
+		} else if (userHold) {
+			delay(3000.milliseconds)
+			userHold = false
+		}
+	}
 
+	LaunchedEffect(scrollRowIndex, userHold) {
+		if (!lyricsAutoscroll || userHold || (scrollRowIndex < 0)) return@LaunchedEffect
+
+		val isReduceMotion = PlatformSupport.isReduceMotionEnabled(context)
 		val layoutInfo = listState.layoutInfo
+		val overscanPx = with(density) { OVERSCAN.toPx() }
+		val target = overscanPx + (layoutInfo.viewportSize.height - overscanPx) * ANCHOR_FRACTION
 		val activeItem = layoutInfo.visibleItemsInfo
-			.firstOrNull { it.index == activeIndex }
+			.firstOrNull { it.index == scrollRowIndex }
 
 		if (activeItem != null) {
-			val itemCenter = activeItem.offset + activeItem.size / 2
-			val viewportCenter =
-				(layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
-			val distance = itemCenter - viewportCenter
-			val thresholdPx = with(density) { 24.dp.toPx() }
+			val distance = activeItem.offset - layoutInfo.viewportStartOffset - target
 
-			if (abs(distance) > thresholdPx) {
-				listState.animateScrollBy(
-					value = distance.toFloat(),
-					animationSpec = spring(
-						stiffness = Spring.StiffnessLow,
-						dampingRatio = Spring.DampingRatioNoBouncy
-					)
-				)
+			if (abs(distance) > with(density) { 4.dp.toPx() }) {
+				val consumed = listState.scrollBy(distance)
+				if (!isReduceMotion) cascade.push(consumed, scrollRowIndex)
 			}
-		} else if (activeIndex >= 0) {
-			launch {
-				delay(500.milliseconds)
-				val viewportCenter =
-					(layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
-				val scrollOffset = -(viewportCenter / 2)
+		} else {
+			val scrollOffset = (layoutInfo.beforeContentPadding - target).toInt()
 
-				listState.animateScrollToItem(
-					index = activeIndex,
-					scrollOffset = scrollOffset
-				)
+			if (isReduceMotion) {
+				listState.scrollToItem(index = scrollRowIndex, scrollOffset = scrollOffset)
+			} else {
+				listState.animateScrollToItem(index = scrollRowIndex, scrollOffset = scrollOffset)
 			}
 		}
 	}
 
-	val blurSpec = if (PlatformSupport.SUPPORTS_COMPOSE_BLUR)
-		spring<Dp>(stiffness = Spring.StiffnessLow) else snap()
+	val blurSpec = if (PlatformSupport.SUPPORTS_COMPOSE_BLUR) {
+		spring<Dp>(stiffness = Spring.StiffnessLow)
+	} else {
+		snap()
+	}
 
 	LazyColumn(
-		Modifier.fillMaxSize(),
+		modifier = Modifier
+			.fillMaxSize()
+			.layout { measurable, constraints ->
+				val extra = OVERSCAN.roundToPx()
+				val height = constraints.maxHeight + extra
+				val placeable = measurable.measure(
+					constraints.copy(minHeight = height, maxHeight = height),
+				)
+				layout(placeable.width, constraints.maxHeight) {
+					placeable.place(0, -extra)
+				}
+			},
 		state = listState,
-		contentPadding = contentPadding + PaddingValues(top = 16.dp)
+		contentPadding = contentPadding + PaddingValues(top = OVERSCAN + 16.dp),
 	) {
-		itemsIndexed(lyrics) { index, line ->
-			val isActive = !isSynced || index == activeIndex
-			val isSelected = selectedIndices.contains(index)
-			val isEmphasised = (isActive && !isSelecting) || isSelected
-			val distance = abs(index - activeIndex)
+		itemsIndexed(
+			items = rows,
+			key = { _, row ->
+				when (row) {
+					is LyricsRow.Line -> "line_${row.originalIndex}"
+					is LyricsRow.Interlude -> "interlude_${row.startMs}"
+				}
+			},
+		) { rowIndex, row ->
+			when (row) {
+				is LyricsRow.Interlude -> {
+					InterludeDots(
+						startMs = row.startMs,
+						endMs = row.endMs,
+						clock = clockState,
+						modifier = Modifier.graphicsLayer {
+							translationY = cascade.offsetFor(rowIndex)
+						},
+					)
+				}
+				is LyricsRow.Line -> {
+					val index = row.originalIndex
+					val line = row.line
 
-			val lineTime = line.time ?: 0.milliseconds
-			val preEmphasis = 200.milliseconds
-			val nextTime = lyrics.getOrNull(index + 1)?.time ?: duration
-			val lineDuration =
-				(nextTime - lineTime).coerceAtLeast(1.milliseconds)
-			val effectiveStart = lineTime - preEmphasis
-			val effectiveDuration = lineDuration + preEmphasis
+					val isActive = !isSynced || rowIndex == activeRowIndex
+					val isSelected = selectedIndices.contains(index)
+					val distance = abs(rowIndex - activeRowIndex)
 
-			val lineProgress = when {
-				currentDuration < effectiveStart -> 0f
-				currentDuration >= effectiveStart + effectiveDuration -> 1f
-				else -> ((currentDuration - effectiveStart) / effectiveDuration)
-					.toFloat()
-					.coerceIn(0f..1f)
-			}
-
-			val lineBackgroundColor by animateColorAsState(
-				if (isSelected)
-					MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-				else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0f)
-			)
-			val lineScale by animateFloatAsState(
-				targetValue = when {
-					!isSynced -> 1f
-					isEmphasised -> 1.05f
-					else -> 0.98f
-				},
-				animationSpec = spring(stiffness = Spring.StiffnessLow)
-			)
-			val linePaddingY by animateDpAsState(
-				targetValue = if (isEmphasised) 20.dp else 12.dp,
-				animationSpec = MaterialTheme.motionScheme.slowSpatialSpec()
-			)
-			val lineOffsetY by animateDpAsState(
-				targetValue = when {
-					isActive || isSelecting || !isSynced -> 0.dp
-					(index > activeIndex) -> 8.dp
-					else -> (-8).dp
-				},
-				animationSpec = spring(stiffness = Spring.StiffnessLow)
-			)
-			val lineBlurRadius by animateDpAsState(
-				targetValue = when {
-					isSelecting -> 0.dp
-					!isSynced -> 0.dp
-					isActive -> 0.dp
-					distance == 1 -> 1.5.dp
-					distance == 2 -> 3.dp
-					else -> 4.5.dp
-				},
-				animationSpec = blurSpec
-			)
-
-			val highlight = if (isSelecting) isSelected else isActive
-			val hasWords = !line.words.isNullOrEmpty()
-			val progress = when {
-				isSelecting -> if (isSelected) 1f else 0f
-				!isSynced -> 1f
-				isActive -> line.words
-					?.takeIf { it.isNotEmpty() }
-					?.calculateWordProgress(line.text, currentDuration)
-					?: lineProgress
-
-				else -> 0f
-			}
-
-			LyricsScreenKaraokeText(
-				text = line.text,
-				progress = progress,
-				isActive = highlight,
-				isSynced = isSynced,
-				isBeatByBeat = hasWords || preferenceManager.lyricsFakeBeatByBeat,
-				onClick = {
-					if (isSelecting) {
-						val lineTextLength = line.text.length
-						if (selectedIndices.isEmpty()) {
-							if (lineTextLength <= maxSelectionChars) {
-								onAddSelectedIndex(index)
-							}
+					val lineBackgroundColor by animateColorAsState(
+						targetValue = if (isSelected) {
+							MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
 						} else {
-							if (index in selectedIndices) {
-								val isEndpoint =
-									index == selectedIndices.first() || index == selectedIndices.last()
+							MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0f)
+						},
+					)
+					val lineBlurRadius by animateDpAsState(
+						targetValue = when {
+							isSelecting -> 0.dp
+							!isSynced -> 0.dp
+							userHold -> 0.dp
+							isActive -> 0.dp
+							distance == 1 -> 0.75.dp
+							distance == 2 -> 1.5.dp
+							else -> 2.5.dp
+						},
+						animationSpec = blurSpec,
+					)
 
-								if (isEndpoint) {
-									onRemoveSelectedIndex(index)
+					val highlight = if (isSelecting) isSelected else isActive
+					val hasWords = !line.words.isNullOrEmpty()
+
+					val progress by remember(line, index, isActive, isSelecting, isSelected, isSynced) {
+						derivedStateOf {
+							when {
+								isSelecting -> if (isSelected) 1f else 0f
+								!isSynced -> 1f
+								!isActive -> 0f
+								else -> {
+									val ms = clockState.value.milliseconds
+									line.words?.takeIf { it.isNotEmpty() }?.calculateWordProgress(line.text, ms)
+										?: run {
+											val lineTime = line.time ?: 0.milliseconds
+											val preEmphasis = 200.milliseconds
+											val nextTime = lyrics.getOrNull(index + 1)?.time ?: duration
+											val lineDuration = (nextTime - lineTime).coerceAtLeast(1.milliseconds)
+											val effectiveStart = lineTime - preEmphasis
+											val effectiveDuration = lineDuration + preEmphasis
+											when {
+												ms < effectiveStart -> 0f
+												ms >= effectiveStart + effectiveDuration -> 1f
+												else -> ((ms - effectiveStart) / effectiveDuration)
+													.toFloat()
+													.coerceIn(0f, 1f)
+											}
+										}
+								}
+							}
+						}
+					}
+
+					LyricsScreenKaraokeText(
+						line = line,
+						clock = clockState,
+						progress = progress,
+						isActive = highlight,
+						isSynced = isSynced,
+						isSelecting = isSelecting,
+						isBeatByBeat = hasWords || preferenceManager.lyricsFakeBeatByBeat,
+						onClick = {
+							if (isSelecting) {
+								val lineTextLength = line.text.length
+								if (selectedIndices.isEmpty()) {
+									if (lineTextLength <= maxSelectionChars) {
+										onAddSelectedIndex(index)
+									}
 								} else {
-									// restart the selection at the tapped index
-									// if it's in the middle of the range
-									onRestartAtIndex(index)
+									if (index in selectedIndices) {
+										val isEndpoint =
+											index == selectedIndices.first() || index == selectedIndices.last()
+
+										if (isEndpoint) {
+											onRemoveSelectedIndex(index)
+										} else {
+											onRestartAtIndex(index)
+										}
+									} else {
+										val minIndex = selectedIndices.minOrNull() ?: index
+										val maxIndex = selectedIndices.maxOrNull() ?: index
+										val isAdjacent = index == minIndex - 1 || index == maxIndex + 1
+										val newChars = totalSelectedChars() + lineTextLength
+
+										if (newChars <= maxSelectionChars) {
+											if (isAdjacent) {
+												onAddSelectedIndex(index)
+											} else {
+												onRestartAtIndex(index)
+											}
+										}
+									}
 								}
 							} else {
-								val minIndex = selectedIndices.minOrNull() ?: index
-								val maxIndex = selectedIndices.maxOrNull() ?: index
-								val isAdjacent = index == minIndex - 1 || index == maxIndex + 1
-								val newChars = totalSelectedChars() + lineTextLength
-
-								if (newChars <= maxSelectionChars) {
-									// only extend the selection if the tapped line
-									// is adjacent to an edge
-									if (isAdjacent) {
-										onAddSelectedIndex(index)
-									} else {
-										onRestartAtIndex(index)
+								val time = line.time
+								if (time != null) {
+									player.seek(time.inWholeMilliseconds)
+									if (player.uiState.value.isPaused) {
+										player.resume()
 									}
 								}
 							}
-						}
-					} else {
-						val time = line.time
-						if (time != null) {
-							player.seek((time / duration).toFloat())
-							if (player.uiState.value.isPaused) {
-								player.resume()
+						},
+						modifier = Modifier
+							.graphicsLayer {
+								translationY = cascade.offsetFor(rowIndex)
+								clip = false
 							}
-						}
-					}
-				},
-				modifier = Modifier
-					.padding(horizontal = 32.dp, vertical = linePaddingY)
-					.graphicsLayer {
-						scaleX = lineScale
-						scaleY = lineScale
-						translationY = lineOffsetY.toPx()
-						clip = false
-					}
-					.then(
-						if (lineBlurRadius > 0.dp && !isSelecting && preferenceManager.lyricsBlur) {
-							Modifier.backwardsCompatibleBlur(lineBlurRadius)
-						} else Modifier
+							.padding(horizontal = 28.dp, vertical = 16.dp)
+							.then(
+								if (lineBlurRadius > 0.dp && !isSelecting && preferenceManager.lyricsBlur) {
+									Modifier.backwardsCompatibleBlur(lineBlurRadius)
+								} else {
+									Modifier
+								}
+							)
+							.background(lineBackgroundColor, MaterialTheme.shapes.medium),
 					)
-					.background(lineBackgroundColor, MaterialTheme.shapes.medium)
-			)
+				}
+			}
 		}
-		providerName?.let { providerName ->
+		providerName?.let { name ->
 			item {
 				Text(
-					stringResource(
+					text = stringResource(
 						R.string.info_lyrics_provider,
-						providerName
+						name
 					),
 					textAlign = TextAlign.Center,
-					modifier = Modifier.fillMaxWidth()
+					modifier = Modifier
+						.fillMaxWidth()
+						.graphicsLayer { translationY = cascade.offsetFor(rows.size) },
 				)
 			}
 		}

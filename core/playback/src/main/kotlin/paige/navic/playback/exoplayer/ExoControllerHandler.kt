@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import paige.navic.core.common.util.Logger
+import paige.navic.playback.PlaybackPositionAnchor
+import kotlin.time.TimeSource
 import paige.navic.database.dao.AlbumDao
 import paige.navic.database.entity.QueueSong
 import paige.navic.database.entity.toDomainSong
@@ -92,7 +94,8 @@ class ExoControllerHandler(
 	private val reachability: ReachabilityFlow,
 	private val requestAutoFill: () -> Unit,
 	private val isRestoring: () -> Boolean,
-	private val isQueueLoading: () -> Boolean
+	private val isQueueLoading: () -> Boolean,
+	private val playbackPositionAnchor: MutableStateFlow<PlaybackPositionAnchor?>
 ) : Player.Listener {
 	private companion object {
 		private const val TAG = "ControllerHandler"
@@ -128,6 +131,21 @@ class ExoControllerHandler(
 		}
 	}
 
+	private fun emitPositionAnchor() {
+		val pos = controller.currentPosition
+		val takenAt = TimeSource.Monotonic.markNow()
+		val isPlaying = controller.isPlaying
+		val speed = controller.playbackParameters.speed
+		val mediaId = controller.currentMediaItem?.mediaId
+		playbackPositionAnchor.value = PlaybackPositionAnchor(
+			positionMs = pos,
+			takenAt = takenAt,
+			isPlaying = isPlaying,
+			speed = speed,
+			mediaId = mediaId
+		)
+	}
+
 	private fun startProgressLoop() {
 		progressJob?.cancel()
 		progressJob = scope.launch {
@@ -138,6 +156,7 @@ class ExoControllerHandler(
 						(controller.currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
 					state.update { it.copy(progress = progress) }
 				}
+				emitPositionAnchor()
 				delay(200.milliseconds)
 			}
 		}
@@ -501,6 +520,18 @@ class ExoControllerHandler(
 		}
 	}
 
+	override fun onPositionDiscontinuity(
+		oldPosition: Player.PositionInfo,
+		newPosition: Player.PositionInfo,
+		reason: Int
+	) {
+		emitPositionAnchor()
+	}
+
+	override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+		emitPositionAnchor()
+	}
+
 	override fun onMediaItemTransition(
 		mediaItem: MediaItem?,
 		reason: @Player.MediaItemTransitionReason Int
@@ -509,6 +540,7 @@ class ExoControllerHandler(
 		skipUnavailableSong()
 		requestAutoFill()
 		updatePlaybackState()
+		emitPositionAnchor()
 	}
 
 	override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -516,10 +548,12 @@ class ExoControllerHandler(
 			startProgressLoop()
 		}
 		updatePlaybackState()
+		emitPositionAnchor()
 	}
 
 	override fun onPlaybackStateChanged(playbackState: Int) {
 		updatePlaybackState()
+		emitPositionAnchor()
 	}
 
 	override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
@@ -691,6 +725,7 @@ class ExoControllerHandler(
 		val target = (controller.effectiveDurationMs() * normalized).toLong()
 		controller.seekTo(target)
 		state.update { it.copy(progress = normalized) }
+		emitPositionAnchor()
 	}
 
 	fun seek(positionMs: Long) {
@@ -698,6 +733,7 @@ class ExoControllerHandler(
 		val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
 		controller.seekTo(positionMs)
 		state.update { it.copy(progress = progress) }
+		emitPositionAnchor()
 	}
 
 	private fun updateProgress() {

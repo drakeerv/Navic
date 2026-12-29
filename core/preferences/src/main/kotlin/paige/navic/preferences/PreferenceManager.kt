@@ -33,6 +33,7 @@ import paige.navic.domain.model.settings.ExplicitContentPlayback
 import paige.navic.domain.model.settings.FontOption
 import paige.navic.domain.model.settings.GridSize
 import paige.navic.domain.model.settings.ListViewMode
+import paige.navic.domain.model.settings.LyricsKaraokeMode
 import paige.navic.domain.model.settings.MarqueeSpeed
 import paige.navic.domain.model.settings.MiniPlayerProgressStyle
 import paige.navic.domain.model.settings.MiniPlayerStyle
@@ -82,6 +83,7 @@ class PreferenceManager(
 	var enableRatings by preference(true)
 	var lyricsAutoscroll by preference(true)
 	var lyricsBeatByBeat by preference(true)
+	var lyricsKaraokeMode by preference(LyricsKaraokeMode.Auto)
 	var lyricsFakeBeatByBeat by preference(false)
 	var lyricsKeepAlive by preference(true)
 	var lyricsBlur by preference(false)

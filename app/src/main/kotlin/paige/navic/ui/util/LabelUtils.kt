@@ -28,6 +28,7 @@ import paige.navic.domain.model.settings.DownloadStorage
 import paige.navic.domain.model.settings.EqualizerMode
 import paige.navic.domain.model.settings.ExplicitContentPlayback
 import paige.navic.domain.model.settings.ListViewMode
+import paige.navic.domain.model.settings.LyricsKaraokeMode
 import paige.navic.domain.model.settings.MiniPlayerProgressStyle
 import paige.navic.domain.model.settings.MiniPlayerStyle
 import paige.navic.domain.model.settings.NowPlayingBackgroundStyle
@@ -204,6 +205,13 @@ fun ExplicitContentPlayback.label() = when (this) {
 fun ListViewMode.label() = when (this) {
 	ListViewMode.Grid -> stringResource(R.string.option_list_view_mode_grid)
 	ListViewMode.List -> stringResource(R.string.option_list_view_mode_list)
+}
+
+@Composable
+fun LyricsKaraokeMode.label() = when (this) {
+	LyricsKaraokeMode.Auto -> stringResource(R.string.option_lyrics_karaoke_mode_auto)
+	LyricsKaraokeMode.Simple -> stringResource(R.string.option_lyrics_karaoke_mode_simple)
+	LyricsKaraokeMode.Expressive -> stringResource(R.string.option_lyrics_karaoke_mode_expressive)
 }
 
 @Composable
