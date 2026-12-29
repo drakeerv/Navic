@@ -18,6 +18,7 @@ import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.DomainFilter
 import paige.navic.domain.model.DomainGenre
+import paige.navic.domain.model.settings.OfflineFilterMode
 import paige.navic.domain.repository.GenreRepository
 import paige.navic.ui.viewmodel.AsyncViewModel
 
@@ -39,7 +40,7 @@ class GenreListViewModel(
 			}
 		}
 		viewModelScope.launch {
-			reachability.isReachable.collect {
+			reachability.offlineFilterMode.collect {
 				refreshGenres(false)
 			}
 		}
@@ -48,10 +49,10 @@ class GenreListViewModel(
 	fun refreshGenres(fullRefresh: Boolean) {
 		execute {
 			val reachable = reachability.isReachable.value
-			val filters = if (reachable) {
-				emptySet()
-			} else {
+			val filters = if (reachability.offlineFilterMode.value == OfflineFilterMode.DownloadsOnly) {
 				setOf(DomainFilter.Downloaded)
+			} else {
+				emptySet()
 			}
 			repository.getGenres(fullRefresh && reachable, filters).cachedIn(viewModelScope)
 		}

@@ -27,6 +27,7 @@ import paige.navic.domain.model.DomainAlbumListType
 import paige.navic.domain.model.DomainSongListType
 import paige.navic.playback.PlayerRepository
 import paige.navic.ui.component.layout.RootBottomBarSpace
+import paige.navic.ui.navigation.ViewKeys
 import paige.navic.ui.screen.album.viewmodel.AlbumListViewModel
 import paige.navic.ui.screen.genre.component.GenreDetailScreenContent
 import paige.navic.ui.screen.library.dialog.LibraryDialog
@@ -53,7 +54,12 @@ fun GenreDetailScreen(
 
 	val albumsViewModel = koinViewModel<AlbumListViewModel>(
 		key = "genre_detail_albums_$genreName",
-		parameters = { parametersOf(DomainAlbumListType.ByGenre(genreName)) }
+		parameters = {
+			parametersOf(
+				DomainAlbumListType.ByGenre(genreName),
+				ViewKeys.albumList(true, DomainAlbumListType.ByGenre(genreName))
+			)
+		}
 	)
 	val albumsState by albumsViewModel.uiState.collectAsStateWithLifecycle()
 	val albumsLazyItems = albumsState.data?.items?.collectAsLazyPagingItems() ?: return

@@ -332,17 +332,12 @@ class NavicLibraryWriter(
 
 	private suspend fun materializeGenres(validGenreNames: MutableSet<String>) {
 		val songCounts = localScanDao.getGenreSongCounts().associate { it.genreKey to it.songCount }
-		val artistAlbumCounts = localScanDao.getArtistAlbumCounts().associate {
-			it.artistKey to it.albumCount
-		}
-		val genreArtists = localScanDao.getGenreArtistLinks().groupBy { it.genreKey }
+		val albumCounts = localScanDao.getGenreAlbumCounts().associate { it.genreKey to it.albumCount }
 		val entities =
 			localScanDao.getGenreMaps().mapNotNull { genre ->
 				genre.toEntity(
 					songCount = songCounts[genre.genreKey] ?: 0,
-					albumCount = genreArtists[genre.genreKey].orEmpty().sumOf {
-						artistAlbumCounts[it.artistKey] ?: 0
-					}
+					albumCount = albumCounts[genre.genreKey] ?: 0
 				)
 			}
 		genreDao.insertGenres(entities)

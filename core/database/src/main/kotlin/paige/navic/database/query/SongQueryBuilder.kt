@@ -29,7 +29,7 @@ fun DomainSongListType.toSqlQuery(
 		}
 
 		is DomainSongListType.ByGenre -> {
-			whereClauses.add("(genre = ? OR genres LIKE '%' || ? || '%')")
+			whereClauses.add(genreMatchSql("SongEntity", "?"))
 			args.add(genre)
 			args.add(genre)
 		}

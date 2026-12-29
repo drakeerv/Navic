@@ -9,27 +9,42 @@ package paige.navic.database.query
 import androidx.room3.RoomRawQuery
 import paige.navic.domain.model.DomainFilter
 
-fun toGenreSqlQuery(filters: Set<DomainFilter> = emptySet()): RoomRawQuery {
-	val albumMatch =
-		"(AlbumEntity.genre = GenreEntity.genreName " +
-			"OR AlbumEntity.genres LIKE '%' || GenreEntity.genreName || '%')"
-	val downloadedMatch = if (filters.contains(DomainFilter.Downloaded)) {
-		" AND EXISTS (" +
-			"SELECT 1 FROM AlbumEntity WHERE $albumMatch " +
-			"AND NOT EXISTS (" +
-			"SELECT 1 FROM SongEntity s WHERE s.belongsToAlbumId = AlbumEntity.albumId " +
-			"AND s.songId NOT IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED')" +
-			"))"
-	} else {
-		""
+fun toGenreSqlQuery(
+	filters: Set<DomainFilter> = emptySet(),
+	musicFolderId: String? = null
+): RoomRawQuery {
+	fun buildAlbumScope(tableAlias: String, args: MutableList<Any>): String {
+		val conditions = mutableListOf(genreMatchSql(tableAlias, "GenreEntity.genreName"))
+		if (filters.contains(DomainFilter.Downloaded)) {
+			conditions.add(
+				"NOT EXISTS (" +
+					"SELECT 1 FROM SongEntity s " +
+					"WHERE s.belongsToAlbumId = $tableAlias.albumId " +
+					"AND s.songId NOT IN (SELECT songId FROM DownloadEntity WHERE status = 'DOWNLOADED')" +
+					")"
+			)
+		}
+		if (musicFolderId != null) {
+			conditions.add("$tableAlias.musicFolderId = ?")
+			args.add(musicFolderId)
+		}
+		return conditions.joinToString(" AND ")
 	}
-	val sql = "SELECT GenreEntity.*, " +
-		"(SELECT AlbumEntity.coverArtId FROM AlbumEntity " +
-		"WHERE $albumMatch AND AlbumEntity.coverArtId IS NOT NULL LIMIT 1) AS firstCoverArtId, " +
-		"(SELECT AlbumEntity.coverArtId FROM AlbumEntity " +
-		"WHERE $albumMatch AND AlbumEntity.coverArtId IS NOT NULL LIMIT 1 OFFSET 1) AS secondCoverArtId " +
-		"FROM GenreEntity WHERE EXISTS (" +
-		"SELECT 1 FROM AlbumEntity WHERE $albumMatch" +
-		")$downloadedMatch ORDER BY albumCount DESC"
-	return createRoomRawQuery(sql, emptyList())
+
+	val args = mutableListOf<Any>()
+	val firstCoverScope = buildAlbumScope("a", args)
+	val secondCoverScope = buildAlbumScope("a", args)
+	val joinScope = buildAlbumScope("AlbumEntity", args)
+
+	val sql = "SELECT GenreEntity.genreName, GenreEntity.songCount, " +
+		"COUNT(AlbumEntity.albumId) AS albumCount, " +
+		"(SELECT a.coverArtId FROM AlbumEntity a " +
+		"WHERE $firstCoverScope AND a.coverArtId IS NOT NULL LIMIT 1) AS firstCoverArtId, " +
+		"(SELECT a.coverArtId FROM AlbumEntity a " +
+		"WHERE $secondCoverScope AND a.coverArtId IS NOT NULL LIMIT 1 OFFSET 1) AS secondCoverArtId " +
+		"FROM GenreEntity " +
+		"JOIN AlbumEntity ON $joinScope " +
+		"GROUP BY GenreEntity.genreName " +
+		"ORDER BY albumCount DESC, GenreEntity.genreName COLLATE NOCASE ASC"
+	return createRoomRawQuery(sql, args)
 }

@@ -123,6 +123,11 @@ data class ScanGenreSongCountRow(
 	val songCount: Int
 )
 
+data class ScanGenreAlbumCountRow(
+	val genreKey: String,
+	val albumCount: Int
+)
+
 data class ScanGenreArtistRow(
 	val genreKey: String,
 	val artistKey: String
@@ -475,6 +480,17 @@ interface LocalScanDao {
 		"""
 	)
 	suspend fun getGenreSongCounts(): List<ScanGenreSongCountRow>
+
+	@Query(
+		"""
+		SELECT g.genreKey AS genreKey, COUNT(DISTINCT k.albumKey) AS albumCount
+		FROM LocalScanGenre g
+		JOIN LocalScanSong s ON s.id = g.scanSongId
+		JOIN LocalScanAlbumKey k ON k.albumOccurrenceKey = s.albumOccurrenceKey
+		GROUP BY g.genreKey
+		"""
+	)
+	suspend fun getGenreAlbumCounts(): List<ScanGenreAlbumCountRow>
 
 	@Query(
 		"""

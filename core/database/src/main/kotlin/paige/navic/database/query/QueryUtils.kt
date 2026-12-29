@@ -65,3 +65,11 @@ internal fun sqlLetterExpression(columnName: String): String {
 		END
 	""".trimIndent()
 }
+
+internal fun genreMatchSql(tableName: String, genreExpr: String): String {
+	return "($tableName.genre = $genreExpr COLLATE NOCASE " +
+		"OR CASE WHEN json_valid($tableName.genres) " +
+		"THEN EXISTS (SELECT 1 FROM json_each($tableName.genres) " +
+		"WHERE value = $genreExpr COLLATE NOCASE) " +
+		"ELSE 0 END)"
+}
