@@ -318,7 +318,10 @@ class SubsonicMusicServer(
 	}
 
 	override suspend fun getLyrics(songId: String): ServerLyrics? =
-		call { client.getLyrics(songId) }.firstOrNull()?.toDomainModel()
+		getLyricsList(songId).firstOrNull()
+
+	override suspend fun getLyricsList(songId: String): List<ServerLyrics> =
+		call { client.getLyrics(songId) }.map { it.toDomainModel() }
 
 	override suspend fun star(id: String) {
 		call { client.star(id) }

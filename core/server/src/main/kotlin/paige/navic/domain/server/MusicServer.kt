@@ -54,6 +54,9 @@ interface MusicServer : MusicProvider {
 
 	suspend fun getLyrics(songId: String): ServerLyrics?
 
+	suspend fun getLyricsList(songId: String): List<ServerLyrics> =
+		listOfNotNull(getLyrics(songId))
+
 	suspend fun star(id: String)
 
 	suspend fun unstar(id: String)

@@ -29,12 +29,14 @@ import paige.navic.icons.Icons
 import paige.navic.icons.outlined.ArrowBack
 import paige.navic.icons.outlined.Check
 import paige.navic.icons.outlined.KeyboardArrowDown
+import paige.navic.icons.outlined.Lyrics
 import paige.navic.icons.outlined.Share
 
 @Composable
 fun LyricsScreenToolbar(
 	onDismissRequest: () -> Unit,
 	onShare: () -> Unit,
+	onOpenSources: () -> Unit,
 	isSelecting: Boolean,
 	toggleIsSelecting: () -> Unit,
 	windowInsets: WindowInsets,
@@ -68,6 +70,18 @@ fun LyricsScreenToolbar(
 			)
 		},
 		actions = {
+			if (!isSelecting) {
+				TopBarButton(
+					onClick = onOpenSources,
+					shadowElevation = 4.dp
+				) {
+					Icon(
+						imageVector = Icons.Outlined.Lyrics,
+						contentDescription = stringResource(R.string.action_lyrics_sources),
+						modifier = Modifier.size(24.dp)
+					)
+				}
+			}
 			TopBarButton(
 				enabled = !isSelecting || selectedIndices.isNotEmpty(),
 				onClick = {

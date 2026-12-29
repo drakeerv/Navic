@@ -47,6 +47,7 @@ import paige.navic.ui.screen.lyrics.component.LyricsScreenLoadingView
 import paige.navic.ui.screen.lyrics.component.LyricsScreenPlaceholder
 import paige.navic.ui.screen.lyrics.component.LyricsScreenToolbar
 import paige.navic.ui.screen.lyrics.dialog.LyricsShareSheet
+import paige.navic.ui.screen.lyrics.dialog.LyricsSourceSheet
 import paige.navic.ui.screen.lyrics.viewmodel.LyricsScreenViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,14 +66,21 @@ fun LyricsScreen(
 		viewModelStoreOwner = koinInject<PersistentViewModelStoreOwner>()
 	)
 	val lyricsState by viewModel.lyricsState.collectAsStateWithLifecycle()
+	val sourcePickerState by viewModel.sourcePickerState.collectAsStateWithLifecycle()
 
 	var isSelecting by rememberSaveable { mutableStateOf(false) }
 	val selectedIndices = rememberSaveable { mutableStateListOf<Int>() }
 	var wasPlayingBeforeSelection by rememberSaveable { mutableStateOf(false) }
 	var shareSheetOpen by rememberSaveable { mutableStateOf(false) }
+	var sourceSheetOpen by rememberSaveable(song?.id) { mutableStateOf(false) }
+
+	val openSourceSheet = {
+		viewModel.openSourcePicker()
+		sourceSheetOpen = true
+	}
 
 	val song = song ?: return LyricsScreenPlaceholder(
-		onRefresh = { viewModel.refreshResults() }
+		onRefresh = { viewModel.refreshResults(forceRefresh = true) }
 	)
 	val duration = song.duration
 
@@ -115,6 +123,7 @@ fun LyricsScreen(
 			LyricsScreenToolbar(
 				onDismissRequest = { animateToDismiss() },
 				onShare = { shareSheetOpen = true },
+				onOpenSources = openSourceSheet,
 				isSelecting = isSelecting,
 				toggleIsSelecting = toggleIsSelecting,
 				windowInsets = windowInsets,
@@ -137,14 +146,15 @@ fun LyricsScreen(
 				is UiState.Error -> ErrorBox(
 					error = lyricsState,
 					modifier = Modifier.wrapContentSize(),
-					onRetry = { viewModel.refreshResults() }
+					onRetry = { viewModel.refreshResults(forceRefresh = true) }
 				)
 
 				is UiState.Loading -> LyricsScreenLoadingView()
 				is UiState.Success -> {
 					LyricsScreenContent(
 						data = lyricsState.data,
-						onRefresh = { viewModel.refreshResults() },
+						onRefresh = { viewModel.refreshResults(forceRefresh = true) },
+						onOpenSources = openSourceSheet,
 						isSelecting = isSelecting,
 						selectedIndices = selectedIndices.toImmutableList(),
 						onAddSelectedIndex = { idx -> selectedIndices.add(idx) },
@@ -183,6 +193,19 @@ fun LyricsScreen(
 					}
 				)
 			}
+		}
+
+		if (sourceSheetOpen) {
+			LyricsSourceSheet(
+				state = sourcePickerState,
+				activeLyrics = lyricsState.data,
+				songDurationMs = duration.inWholeMilliseconds,
+				onSelectProvider = viewModel::selectProviderTab,
+				onRefreshProvider = viewModel::refreshProvider,
+				onRefetchAll = viewModel::refetchAll,
+				onSelectCandidate = viewModel::selectCandidate,
+				onDismissRequest = { sourceSheetOpen = false }
+			)
 		}
 	}
 }

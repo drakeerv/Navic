@@ -12,7 +12,8 @@ import androidx.compose.runtime.Immutable
 data class LyricsResult(
 	val lines: List<LyricsLine>,
 	val providerName: String,
-	val rawContent: String? = null
+	val rawContent: String? = null,
+	val syncType: LyricsSyncType = lines.syncType()
 ) {
 	val isSynced: Boolean = lines.any { it.time != null }
 }

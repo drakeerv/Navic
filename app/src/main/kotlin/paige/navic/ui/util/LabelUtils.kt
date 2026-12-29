@@ -117,6 +117,13 @@ fun LyricsProvider.Id.label() = when (this) {
 	LyricsProvider.Id.LRCLIB -> "LRCLIB"
 }
 
+fun formatLyricsProviderName(name: String): String = when (name) {
+	LyricsProvider.Id.SERVER_PROVIDED.name -> "Server-provided"
+	LyricsProvider.Id.LYRICS_PLUS.name -> "LyricsPlus"
+	LyricsProvider.Id.LRCLIB.name -> "LRCLIB"
+	else -> name
+}
+
 @Composable
 fun ArtistMetadataHost.label() = when (this) {
 	ArtistMetadataHost.Server -> stringResource(R.string.option_provider_server)

@@ -21,7 +21,8 @@ import paige.navic.ui.component.common.ContentUnavailable
 
 @Composable
 fun LyricsScreenPlaceholder(
-	onRefresh: () -> Unit
+	onRefresh: () -> Unit,
+	onOpenSources: (() -> Unit)? = null
 ) {
 
 	Column(
@@ -37,6 +38,12 @@ fun LyricsScreenPlaceholder(
 			onRefresh()
 		}) {
 			Text(stringResource(R.string.action_refresh))
+		}
+
+		if (onOpenSources != null) {
+			TextButton(onClick = onOpenSources) {
+				Text(stringResource(R.string.action_lyrics_sources))
+			}
 		}
 	}
 }
