@@ -42,7 +42,6 @@ import paige.navic.domain.model.settings.NowPlayingSliderStyle
 import paige.navic.domain.model.settings.OfflineMode
 import paige.navic.domain.model.settings.QueueInfoType
 import paige.navic.domain.model.settings.ReplayGainMode
-import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.domain.model.settings.StatsCalculationMode
 import paige.navic.domain.model.settings.StreamingQuality
 import paige.navic.domain.model.settings.Theme
@@ -58,7 +57,7 @@ class PreferenceManager(
 	settings: KmpSettings
 ) : BasePreferenceManager(
 	settings,
-	migrations = listOf(::shiftQualityOrdinals, ::skipSilenceToMode)
+	migrations = listOf(::shiftQualityOrdinals)
 ) {
 	var queueInfoType by preference(QueueInfoType.Full)
 	var appIconVariant by preference(AppIconVariant.Default)
@@ -107,7 +106,6 @@ class PreferenceManager(
 	var ampGain by preference(0f)
 	var preventClipping by preference(true)
 	var gaplessPlayback by preference(true)
-	var skipSilenceMode by preference(SkipSilenceMode.Off)
 	var crossfadeMode by preference(CrossfadeMode.Off)
 	var crossfadeDuration by preference(6f)
 	var audioOffload by preference(false)
@@ -267,9 +265,4 @@ private fun shiftQualityOrdinals(settings: KmpSettings) {
 	}
 }
 
-// skipSilence was a boolean, now a SkipSilenceMode enum
-private fun skipSilenceToMode(settings: KmpSettings) {
-	val enabled = settings.getBoolean("skipSilence", false)
-	settings.remove("skipSilence")
-	if (enabled) settings.putInt("skipSilenceMode", SkipSilenceMode.Always.ordinal)
-}
+

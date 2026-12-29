@@ -36,7 +36,6 @@ import paige.navic.domain.model.settings.NowPlayingSliderStyle
 import paige.navic.domain.model.settings.OfflineMode
 import paige.navic.domain.model.settings.QueueInfoType
 import paige.navic.domain.model.settings.ReplayGainMode
-import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.domain.model.settings.StreamingQuality
 import paige.navic.domain.model.settings.Theme
 import paige.navic.domain.model.settings.ThemeMode
@@ -267,13 +266,6 @@ fun CrossfadeMode.label() = when (this) {
 	CrossfadeMode.Off -> stringResource(R.string.option_off)
 	CrossfadeMode.Automatic -> stringResource(R.string.option_crossfade_mode_automatic)
 	CrossfadeMode.Manual -> stringResource(R.string.option_crossfade_mode_manual)
-}
-
-@Composable
-fun SkipSilenceMode.label() = when (this) {
-	SkipSilenceMode.Off -> stringResource(R.string.option_off)
-	SkipSilenceMode.WithCrossfade -> stringResource(R.string.option_skip_silence_with_crossfade)
-	SkipSilenceMode.Always -> stringResource(R.string.option_always)
 }
 
 @Composable

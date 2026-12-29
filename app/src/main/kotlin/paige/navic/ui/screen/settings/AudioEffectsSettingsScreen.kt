@@ -39,7 +39,6 @@ import paige.navic.domain.manager.playback.AudioGainManager
 import paige.navic.domain.manager.ui.SnackBarManager
 import paige.navic.domain.model.settings.CrossfadeMode
 import paige.navic.domain.model.settings.ReplayGainMode
-import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.icons.Icons
 import paige.navic.icons.outlined.Info
 import paige.navic.playback.exoplayer.ExoStateHolder
@@ -195,26 +194,6 @@ fun AudioEffectsSettingsScreen() {
 								index = CrossfadeMode.entries.size,
 								count = crossfadeItemCount
 							)
-						)
-					}
-				}
-
-				SettingsGroup(
-					modifier = Modifier.selectableGroup(),
-					title = { Text(stringResource(R.string.option_skip_silence)) }
-				) {
-					SkipSilenceMode.entries.forEachIndexed { index, mode ->
-						SettingsRadioItem(
-							selected = preferenceManager.skipSilenceMode == mode,
-							onClick = {
-								preferenceManager.skipSilenceMode = mode
-								exoStateHolder.applySkipSilence()
-							},
-							shapes = SegmentedListItemDefaults.segmentedShapes(
-								index = index,
-								count = SkipSilenceMode.entries.count()
-							),
-							content = { Text(mode.label()) }
 						)
 					}
 				}

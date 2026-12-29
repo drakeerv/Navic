@@ -77,7 +77,6 @@ import paige.navic.domain.manager.session.SessionState
 import paige.navic.domain.manager.session.connectivity.ConnectivityManager
 import paige.navic.domain.manager.session.connectivity.ReachabilityFlow
 import paige.navic.domain.model.settings.CrossfadeMode
-import paige.navic.domain.model.settings.SkipSilenceMode
 import paige.navic.domain.recommendation.RecommenderFeedbackStore
 import paige.navic.domain.repository.PlayerStateRepository
 import paige.navic.domain.repository.QueueRepository
@@ -98,7 +97,6 @@ import paige.navic.playback.exoplayer.impl.listeners.RecommenderFeedbackTracker
 import paige.navic.playback.exoplayer.impl.listeners.ScrobbleExoListener
 import paige.navic.playback.exoplayer.impl.playback.ExoAudioGainProcessor
 import paige.navic.playback.exoplayer.impl.playback.ExoEqualizerManager
-import paige.navic.playback.exoplayer.impl.playback.ExoSilenceSkippingAudioProcessor
 import paige.navic.playback.exoplayer.impl.source.NavicMediaSourceFactory
 import paige.navic.preferences.PreferenceManager
 import kotlin.time.Duration.Companion.seconds
@@ -163,13 +161,6 @@ class ExoStateHolder(
 			ExoPlayer.CrossfadeConfiguration(crossfadeDurationUs, crossfadePlanProvider)
 		} else {
 			ExoPlayer.CrossfadeConfiguration.OFF
-		}
-
-	private val skipSilenceEnabled: Boolean
-		get() = when (preferenceManager.skipSilenceMode) {
-			SkipSilenceMode.Off -> false
-			SkipSilenceMode.WithCrossfade -> preferenceManager.crossfadeMode != CrossfadeMode.Off
-			SkipSilenceMode.Always -> true
 		}
 
 	// touching the player directly throws an IllegalStateException (one can't access another thread's)
@@ -239,12 +230,11 @@ class ExoStateHolder(
 			// they both don't work with anything that isn't 16 bit pcm,
 			// so exoplayer (our fork) will just happily ignore the replaygain processor
 			// that's why this below is being done
-			val silenceSkipper = ExoSilenceSkippingAudioProcessor()
 			audioSinkBuilder
 				.setEnableFloatOutput(useFloatOutput)
 				.setAudioProcessorChain(object : AudioProcessorChain {
 					override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
-						return arrayOf(*audioProcessors, silenceSkipper)
+						return audioProcessors
 					}
 
 					override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
@@ -252,8 +242,7 @@ class ExoStateHolder(
 					}
 
 					override fun applySkipSilenceEnabled(skipSilenceEnabled: Boolean): Boolean {
-						silenceSkipper.setEnabled(skipSilenceEnabled)
-						return skipSilenceEnabled
+						return false
 					}
 
 					override fun getMediaDuration(playoutDuration: Long): Long {
@@ -261,7 +250,7 @@ class ExoStateHolder(
 					}
 
 					override fun getSkippedOutputFrameCount(): Long {
-						return silenceSkipper.getSkippedFrames()
+						return 0L
 					}
 				})
 		} else {
@@ -395,7 +384,6 @@ class ExoStateHolder(
 			setHandleAudioBecomingNoisy(true)
 			setWakeMode(C.WAKE_MODE_NETWORK)
 			setCrossfadeConfiguration(crossfadeConfiguration)
-			setSkipSilenceEnabled(skipSilenceEnabled)
 		}.build()
 			.apply {
 				setAudioAttributes(
@@ -612,8 +600,7 @@ class ExoStateHolder(
 		Handler(playbackThread.looper).post {
 			if (!isInitialized) return@post
 			val configuration = crossfadeConfiguration
-			player.setCrossfadeConfiguration(configuration)
-			player.skipSilenceEnabled = skipSilenceEnabled
+			player.crossfadeConfiguration = configuration
 			prefetchCrossfadeAround(player)
 			Logger.i(TAG, "crossfade ${configuration.durationUs / 1_000_000}s")
 		}
@@ -626,16 +613,6 @@ class ExoStateHolder(
 		crossfadeAnalysisManager.prefetch(player.currentMediaItem)
 		if (index + 1 < player.mediaItemCount) {
 			crossfadeAnalysisManager.prefetch(player.getMediaItemAt(index + 1))
-		}
-	}
-
-	fun applySkipSilence() {
-		if (!isInitialized) return
-
-		Handler(playbackThread.looper).post {
-			if (!isInitialized) return@post
-			player.skipSilenceEnabled = skipSilenceEnabled
-			Logger.i(TAG, "skip silence ${player.skipSilenceEnabled}")
 		}
 	}
 
