@@ -25,6 +25,10 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
@@ -75,6 +79,11 @@ fun RootBottomBar(
 	val playerState by player.uiState.collectAsStateWithLifecycle()
 	val hasSong = playerState.currentSong != null
 
+	var displayedSong by remember { mutableStateOf(playerState.currentSong) }
+	if (playerState.currentSong != null) {
+		displayedSong = playerState.currentSong
+	}
+
 	val backStack = LocalNavStack.current
 
 	Column(
@@ -97,20 +106,26 @@ fun RootBottomBar(
 					)
 				}
 		) {
-			Swiper(
-				onSwipeLeft = { if (hasSong) player.next() },
-				onSwipeRight = { if (hasSong) player.previous() },
-				onSwipeUp = dropUnlessResumed {
-					if (Screen.NowPlaying !in backStack) {
-						backStack.navigate(Screen.NowPlaying)
-					}
-				},
-				onSwipeDown = { player.clearQueue() },
-				swipeLeftAccessibilityLabel = stringResource(R.string.action_previous_song),
-				swipeRightAccessibilityLabel = stringResource(R.string.action_next_song),
-				enabled = !scrolled
-			) {
-				MiniPlayer(enabled = !scrolled)
+			key(displayedSong?.id) {
+				Swiper(
+					onSwipeLeft = { if (hasSong) player.next() },
+					onSwipeRight = { if (hasSong) player.previous() },
+					onSwipeUp = dropUnlessResumed {
+						if (Screen.NowPlaying !in backStack) {
+							backStack.navigate(Screen.NowPlaying)
+						}
+					},
+					onSwipeDown = { player.dismissPlayer() },
+					swipeLeftAccessibilityLabel = stringResource(R.string.action_previous_song),
+					swipeRightAccessibilityLabel = stringResource(R.string.action_next_song),
+					enabled = !scrolled,
+					currentSongId = playerState.currentSong?.id
+				) {
+					MiniPlayer(
+						enabled = !scrolled,
+						song = displayedSong
+					)
+				}
 			}
 		}
 		BottomBar(

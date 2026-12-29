@@ -641,6 +641,36 @@ class PlayerRepository(
 		notifier.queueCleared { restoreQueueState() }
 	}
 
+	fun dismissPlayer() = launch {
+		queueLoadGeneration++
+		isQueueLoading = false
+
+		val currentState = uiState.value
+		val queue = queueRepository.state.value
+
+		if (queue.size > 0) {
+			lastQueueSnapshot = SavedQueueSnapshot(
+				queue = queue,
+				currentIndex = currentState.currentIndex,
+				progress = currentState.progress,
+				isPaused = currentState.isPaused,
+				currentSong = currentState.currentSong?.toQueueSong(),
+				isQueueModified = currentState.isQueueModified
+			)
+		}
+
+		controller?.let { player ->
+			player.stop()
+			player.clearMediaItems()
+		}
+		queueRepository.clear()
+		markQueueModified(false)
+
+		if (queue.size > 0) {
+			notifier.queueCleared { restoreQueueState() }
+		}
+	}
+
 	private fun restoreQueueState() = launch {
 		val snapshot = lastQueueSnapshot ?: return@launch
 		lastQueueSnapshot = null

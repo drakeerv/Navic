@@ -295,15 +295,24 @@ class ExoControllerHandler(
 			}
 		}
 
-		currentSong?.toDomainSong()?.let { song ->
-			applyAudioGain(song)
+		val domainSong = currentSong?.toDomainSong()
+		if (domainSong != null) {
+			applyAudioGain(domainSong)
 			state.update {
 				it.copy(
-					currentSong = song,
+					currentSong = domainSong,
 					currentCollection = derivedCollection ?: it.currentCollection,
 					isTranscode = PlaybackTranscodeTracker.isTranscode(
-						song.id
+						domainSong.id
 					)
+				)
+			}
+		} else {
+			state.update {
+				it.copy(
+					currentSong = null,
+					currentCollection = null,
+					isTranscode = false
 				)
 			}
 		}

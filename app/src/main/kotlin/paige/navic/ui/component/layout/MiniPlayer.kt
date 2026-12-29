@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import org.koin.compose.koinInject
 import paige.navic.R
+import paige.navic.domain.model.DomainSong
 import paige.navic.core.navigation.LocalNavStack
 import paige.navic.core.navigation.Screen
 import paige.navic.core.navigation.navigate
@@ -128,14 +129,15 @@ fun MiniPlayer(
 	modifier: Modifier = Modifier,
 	colors: MiniPlayerColors = MiniPlayerDefaults.colors(),
 	shapes: MiniPlayerShapes = MiniPlayerDefaults.shapes(),
-	enabled: Boolean = true
+	enabled: Boolean = true,
+	song: DomainSong? = null
 ) {
 	val backStack = LocalNavStack.current
 
 	val player = koinInject<PlayerRepository>()
 	val playerState by player.uiState.collectAsStateWithLifecycle()
-	val song = playerState.currentSong
-	val isInteractive = enabled && song != null
+	val activeSong = song ?: playerState.currentSong
+	val isInteractive = enabled && activeSong != null
 
 	val preferenceManager = koinInject<PreferenceManager>()
 	val isDetached = preferenceManager.miniPlayerStyle == MiniPlayerStyle.Detached
@@ -218,7 +220,7 @@ fun MiniPlayer(
 						.size(coverArtSize)
 						.padding(if (playerState.isLoading) 8.dp else 0.dp),
 					placeholderIcon = CoverArtPlaceholderIcon.Song,
-					coverArtId = song?.coverArtId,
+					coverArtId = activeSong?.coverArtId,
 					shape = coverArtShape
 				)
 				this@Row.AnimatedVisibility(
@@ -237,7 +239,7 @@ fun MiniPlayer(
 			}
 
 			Column(modifier = Modifier.weight(1f)) {
-				song?.title?.let { title ->
+				activeSong?.title?.let { title ->
 					MarqueeText(
 						text = title,
 						style = MaterialTheme.typography.bodyMedium
@@ -246,8 +248,8 @@ fun MiniPlayer(
 				val notPlayingString = stringResource(R.string.info_not_playing)
 				MarqueeText(
 					text = buildAnnotatedString {
-						if (song != null) {
-							appendArtists(song.artists, fallbackName = song.artistName.orEmpty())
+						if (activeSong != null) {
+							appendArtists(activeSong.artists, fallbackName = activeSong.artistName.orEmpty())
 						} else {
 							append(notPlayingString)
 						}

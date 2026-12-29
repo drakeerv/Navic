@@ -62,6 +62,7 @@ fun Swiper(
 	swipeThresholdX: Float = 200f,
 	swipeThresholdY: Float = 100f,
 	enabled: Boolean = true,
+	currentSongId: String? = null,
 	background: @Composable (BoxScope.() -> Unit)? = null,
 	content: @Composable BoxScope.() -> Unit
 ) {
@@ -111,6 +112,13 @@ fun Swiper(
 			} else {
 				offsetY.animateTo(0f)
 			}
+		}
+	}
+
+	LaunchedEffect(currentSongId) {
+		if (currentSongId != null) {
+			offsetX.snapTo(0f)
+			offsetY.snapTo(0f)
 		}
 	}
 
