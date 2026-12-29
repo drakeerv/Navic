@@ -12,6 +12,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,12 +54,13 @@ import paige.navic.playback.PlayerRepository
 import paige.navic.preferences.PreferenceManager
 import paige.navic.ui.screen.lyrics.model.LyricsRow
 import paige.navic.ui.screen.lyrics.model.buildLyricsRows
+import paige.navic.ui.util.formatLyricsProviderName
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SCROLL_LEAD_MS = 300L
-private const val ANCHOR_FRACTION = 0.2f
+private const val ANCHOR_FRACTION = 0.5f
 private val OVERSCAN = 240.dp
 
 private fun findRow(rows: List<LyricsRow>, t: Long): Int {
@@ -85,6 +87,7 @@ private fun findRow(rows: List<LyricsRow>, t: Long): Int {
 fun LyricsScreenContent(
 	data: LyricsResult?,
 	onRefresh: () -> Unit,
+	onOpenSources: () -> Unit,
 	isSelecting: Boolean,
 	selectedIndices: ImmutableList<Int>,
 	onAddSelectedIndex: (Int) -> Unit,
@@ -121,7 +124,10 @@ fun LyricsScreenContent(
 		buildLyricsRows(lyrics, isSynced)
 	}
 
-	if (lyrics.isNullOrEmpty()) return LyricsScreenPlaceholder(onRefresh = onRefresh)
+	if (lyrics.isNullOrEmpty()) return LyricsScreenPlaceholder(
+		onRefresh = onRefresh,
+		onOpenSources = onOpenSources
+	)
 
 	val activeRowIndex by remember(rows, isSynced) {
 		derivedStateOf {
@@ -158,7 +164,8 @@ fun LyricsScreenContent(
 			.firstOrNull { it.index == scrollRowIndex }
 
 		if (activeItem != null) {
-			val distance = activeItem.offset - layoutInfo.viewportStartOffset - target
+			val itemCenter = activeItem.offset + activeItem.size / 2f
+			val distance = itemCenter - layoutInfo.viewportStartOffset - target
 
 			if (abs(distance) > with(density) { 4.dp.toPx() }) {
 				val consumed = listState.scrollBy(distance)
@@ -350,11 +357,14 @@ fun LyricsScreenContent(
 				Text(
 					text = stringResource(
 						R.string.info_lyrics_provider,
-						name
+						formatLyricsProviderName(name)
 					),
 					textAlign = TextAlign.Center,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
 					modifier = Modifier
 						.fillMaxWidth()
+						.clickable(onClick = onOpenSources)
+						.padding(vertical = 12.dp)
 						.graphicsLayer { translationY = cascade.offsetFor(rows.size) },
 				)
 			}
