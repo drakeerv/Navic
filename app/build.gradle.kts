@@ -43,6 +43,13 @@ android {
 
 	androidResources {
 		generateLocaleConfig = true
+		localeFilters += listOf(
+			"en", "ar", "bg", "bn", "ca", "cs", "de", "de-rCH", "el",
+			"en-rAU", "en-rCA", "en-rGB", "es", "et", "fa", "fil", "fr",
+			"in", "id", "it", "iw", "he", "ja", "ko", "la", "lv",
+			"nb", "nb-rNO", "nl", "nn", "pl", "pt", "pt-rBR", "ro",
+			"ru", "sv", "ta", "tr", "uk", "vi", "zh-rCN", "zh-rTW"
+		)
 	}
 
 	lint {
@@ -78,7 +85,14 @@ android {
 
 	buildTypes {
 		release {
-			optimization.enable = true
+			optimization {
+				enable = true
+				keepRules {
+					// jellyfin-core-android ships a blanket `-keep class org.jellyfin.sdk.model.**.* { *; }`
+					// which retains 1,240+ unused API models; scoped replacements live in proguard-rules.pro.
+					ignoreFrom("org.jellyfin.sdk:jellyfin-core-android")
+				}
+			}
 			signingConfig = signingConfigs.findByName("release")?.takeIf { it.storeFile != null }
 			proguardFiles("proguard-rules.pro")
 		}
@@ -158,6 +172,13 @@ android {
 			excludes += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
 			excludes += "/org/bouncycastle/**"
 			excludes += "/META-INF/{AL2.0,LGPL2.1}"
+			excludes += "/META-INF/androidx/**/LICENSE.txt"
+			excludes += "/META-INF/jsoup/LICENSE"
+		}
+		jniLibs {
+			if (isTaskRelease) {
+				useLegacyPackaging = true
+			}
 		}
 	}
 
